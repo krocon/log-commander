@@ -7,6 +7,7 @@ import {
   input,
   output,
 } from '@angular/core';
+import { tr } from '../../core/i18n/i18n';
 
 export interface RowMenuItem {
   id: RowMenuAction;
@@ -53,43 +54,55 @@ export function rowMenuItems(context: RowMenuContext): RowMenuItem[] {
   const items: RowMenuItem[] = [];
   const text = context.selectedText.trim().replace(/\s+/g, ' ');
   if (text) {
-    items.push({ id: 'filter-text', label: `Filtern auf „${short(text)}“`, key: 'I' });
-    items.push({ id: 'exclude-text', label: `Ausschließen: „${short(text)}“`, key: 'Shift+I' });
+    items.push({
+      id: 'filter-text',
+      label: tr('rowMenu.filterOn', { text: short(text) }),
+      key: 'I',
+    });
+    items.push({
+      id: 'exclude-text',
+      label: tr('rowMenu.exclude', { text: short(text) }),
+      key: 'Shift+I',
+    });
     // Prompt 013: the same as a filter tab, the view of this tab stays.
     items.push({
       id: 'filter-text-tab',
-      label: `In neuem Tab filtern auf „${short(text)}“`,
+      label: tr('rowMenu.filterInNewTab', { text: short(text) }),
       ...tabState(context),
     });
     // Prompt 011: the marked value as a column of its own.
-    if (context.hasLine) items.push({ id: 'column-from-selection', label: 'Spalte aus Auswahl …' });
+    if (context.hasLine) {
+      items.push({ id: 'column-from-selection', label: tr('rowMenu.columnFromSelection') });
+    }
   }
   if (context.cell) {
     const value = context.cell.value.trim();
     items.push({
       id: 'filter-value',
-      label: `Filtern nach ${context.cell.label} = „${short(value)}“`,
+      label: tr('rowMenu.filterCell', { label: context.cell.label, value: short(value) }),
     });
     items.push({
       id: 'filter-value-tab',
-      label: `In neuem Tab: ${context.cell.label} = „${short(value)}“`,
+      label: tr('rowMenu.filterCellNewTab', { label: context.cell.label, value: short(value) }),
       ...tabState(context),
     });
   }
   // Prompt 018: Windows events, the same event ID wherever the line was clicked.
   const eventId = context.eventId?.trim();
-  if (eventId) items.push({ id: 'same-event-id', label: `Gleiche Event-ID (${short(eventId)})` });
+  if (eventId) {
+    items.push({ id: 'same-event-id', label: tr('rowMenu.sameEventId', { id: short(eventId) }) });
+  }
   if (context.hasLine) {
-    items.push({ id: 'from-here', label: 'Abschnitt ab hier', key: '>' });
-    items.push({ id: 'to-here', label: 'Abschnitt bis hier', key: '<' });
+    items.push({ id: 'from-here', label: tr('rowMenu.sectionFrom'), key: '>' });
+    items.push({ id: 'to-here', label: tr('rowMenu.sectionTo'), key: '<' });
     // Prompt 015: a note on the entry, the selection for a ticket.
     items.push({
       id: 'note',
-      label: context.hasNote ? 'Notiz bearbeiten …' : 'Notiz …',
+      label: context.hasNote ? tr('rowMenu.editNote') : tr('rowMenu.addNote'),
       key: 'Shift+M',
     });
-    items.push({ id: 'share-markdown', label: 'Als Markdown kopieren' });
-    items.push({ id: 'share-jira', label: 'Als Jira kopieren' });
+    items.push({ id: 'share-markdown', label: tr('rowMenu.copyMarkdown') });
+    items.push({ id: 'share-jira', label: tr('rowMenu.copyJira') });
   }
   return items;
 }
@@ -107,7 +120,7 @@ function tabState(context: RowMenuContext): Pick<RowMenuItem, 'disabled' | 'titl
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     role: 'menu',
-    'aria-label': 'Zeile',
+    '[attr.aria-label]': "tr('rowMenu.aria')",
     class: 'lt-rowmenu',
     '[style.left.px]': 'x()',
     '[style.top.px]': 'y()',
@@ -186,6 +199,7 @@ export class RowMenuComponent {
   readonly choose = output<RowMenuAction>();
   readonly closed = output<void>();
 
+  protected readonly tr = tr;
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
   constructor() {

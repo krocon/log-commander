@@ -6,6 +6,7 @@ import {
   input,
   viewChild,
 } from '@angular/core';
+import { tr } from '../../core/i18n/i18n';
 import { McpProposal } from './mcp.service';
 
 /**
@@ -23,7 +24,7 @@ import { McpProposal } from './mcp.service';
       aria-describedby="mcp-proposal-details"
       (cancel)="$event.preventDefault(); decide(false)"
     >
-      <p class="badge">Vorschlag der KI</p>
+      <p class="badge">{{ tr('mcp.proposalTitle') }}</p>
       <h2 id="mcp-proposal-title">{{ proposal().title }}</h2>
       <ul id="mcp-proposal-details" class="details">
         @for (line of proposal().details; track $index) {
@@ -33,10 +34,10 @@ import { McpProposal } from './mcp.service';
       @if (proposal().note; as note) {
         <p class="note">{{ note }}</p>
       }
-      <p class="hint">Escape lehnt ab · ⌘/Strg+Enter erlaubt</p>
+      <p class="hint">{{ tr('mcp.proposalHint') }}</p>
       <div class="actions">
-        <button #decline type="button" (click)="decide(false)">Ablehnen</button>
-        <button type="button" class="primary" (click)="decide(true)">Erlauben</button>
+        <button #decline type="button" (click)="decide(false)">{{ tr('mcp.decline') }}</button>
+        <button type="button" class="primary" (click)="decide(true)">{{ tr('mcp.allow') }}</button>
       </div>
     </dialog>
   `,
@@ -103,6 +104,7 @@ import { McpProposal } from './mcp.service';
   `,
 })
 export class McpProposalDialogComponent implements OnInit {
+  protected readonly tr = tr;
   private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
   private readonly decline = viewChild.required<ElementRef<HTMLButtonElement>>('decline');
 

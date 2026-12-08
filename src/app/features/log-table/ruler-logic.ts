@@ -1,3 +1,4 @@
+import { tr } from '../../core/i18n/i18n';
 import { Level } from '../../core/log/log.models';
 import { formatCount } from '../../shared/format';
 
@@ -309,9 +310,13 @@ export function rulerTooltip(y: number, view: RulerView): string {
   const pin = pinAt(view.pins, y, view.count, view.height);
   if (pin) {
     const what =
-      pin.kind === 'bookmark' ? 'Lesezeichen' : pin.kind === 'note' ? 'Notiz' : 'Gewählte Zeile';
-    const hidden = pin.visible ? '' : ' (vom Filter ausgeblendet)';
-    return `${what}: Zeile ${formatCount(pin.line + 1)}${hidden}`;
+      pin.kind === 'bookmark'
+        ? tr('ruler.bookmark')
+        : pin.kind === 'note'
+          ? tr('ruler.note')
+          : tr('ruler.selectedLine');
+    const hidden = pin.visible ? '' : tr('ruler.filteredOutSuffix');
+    return tr('ruler.pinTooltip', { what, line: formatCount(pin.line + 1), hidden });
   }
   const here = hereAt(y, view);
   if (here) {
@@ -324,9 +329,9 @@ export function rulerTooltip(y: number, view: RulerView): string {
     const { start, end } = bucketPositions(here.from, here.to, view.buckets, view.count);
     const range =
       end - start > 1
-        ? `Zeilen ${formatCount(start + 1)}–${formatCount(end)} der Ansicht`
-        : `Zeile ${formatCount(start + 1)} der Ansicht`;
-    return `Dichte ${levels} · ${range} · Klick springt zum ersten Eintrag`;
+        ? tr('ruler.viewLinesRange', { start: formatCount(start + 1), end: formatCount(end) })
+        : tr('ruler.viewLineSingle', { line: formatCount(start + 1) });
+    return tr('ruler.densityTooltip', { levels, range });
   }
-  return 'Klick springt an diese Stelle';
+  return tr('ruler.clickJump');
 }

@@ -11,6 +11,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { describeError, toAppError } from '../../core/errors/app-error';
+import { tr, trPlural } from '../../core/i18n/i18n';
 import { LogApi } from '../../core/log/log-api';
 import { EntryDetail } from '../../core/log/log.models';
 import { SettingsService } from '../../core/settings/settings.service';
@@ -34,7 +35,7 @@ import { EntryKey, lineRangeLabel, needsReload } from './detail-logic';
   host: {
     class: 'detail',
     role: 'region',
-    'aria-label': 'Detail des Eintrags',
+    '[attr.aria-label]': "tr('detail.aria')",
     '[style.--detail-font-size.px]': 'fontSize()',
   },
   template: `
@@ -52,15 +53,15 @@ import { EntryKey, lineRangeLabel, needsReload } from './detail-logic';
           >
         }
       } @else {
-        <span class="title">Detail</span>
+        <span class="title">{{ tr('detail.heading') }}</span>
       }
       @if (loading()) {
         <span class="loading" aria-hidden="true">…</span>
       }
       <span class="spacer"></span>
-      <div class="group" role="group" aria-label="Darstellung">
+      <div class="group" role="group" [attr.aria-label]="tr('detail.viewModeAria')">
         <button type="button" [attr.aria-pressed]="!showFormatted()" (click)="formatted.set(false)">
-          Roh
+          {{ tr('detail.raw') }}
         </button>
         <button
           type="button"
@@ -68,52 +69,49 @@ import { EntryKey, lineRangeLabel, needsReload } from './detail-logic';
           [disabled]="!formattedView()"
           [title]="
             formattedView()
-              ? formattedView()!.kind.toUpperCase() + ' eingerückt'
-              : 'Kein JSON oder XML erkannt'
+              ? tr('detail.formattedTitle', { kind: formattedView()!.kind.toUpperCase() })
+              : tr('detail.noStructured')
           "
           (click)="formatted.set(true)"
         >
-          Formatiert
+          {{ tr('detail.formatted') }}
         </button>
       </div>
       <button
         type="button"
-        title="Lange Zeilen umbrechen"
+        [title]="tr('detail.wrapTitle')"
         [attr.aria-pressed]="wrap()"
         (click)="toggleWrap()"
       >
-        ↵ Umbruch
+        {{ tr('detail.wrapButton') }}
       </button>
       @if (session().keptFilter()) {
         <button
           type="button"
           class="full-log"
-          [title]="'Zurück zum gemerkten Filter' + actions.hint('TOGGLE_FULL_LOG')"
+          [title]="tr('detail.backToFilterTitle') + actions.hint('TOGGLE_FULL_LOG')"
           (click)="toggleFullLog()"
         >
-          ↩ Zurück zum Filter
+          {{ tr('toolbar.backToFilterButton') }}
         </button>
       } @else if (session().filterActive() && session().selection()) {
         <button
           type="button"
           class="full-log"
-          [title]="
-            'Diese Zeile im ungefilterten Log zeigen, der Filter wird gemerkt' +
-            actions.hint('TOGGLE_FULL_LOG')
-          "
+          [title]="tr('detail.fullLogTitle') + actions.hint('TOGGLE_FULL_LOG')"
           (click)="toggleFullLog()"
         >
-          ⇱ Im Gesamtlog
+          {{ tr('toolbar.fullLogButton') }}
         </button>
       }
-      <button type="button" title="Ganzen Eintrag kopieren" [disabled]="!entry()" (click)="copy()">
-        Kopieren
+      <button type="button" [title]="tr('detail.copyTitle')" [disabled]="!entry()" (click)="copy()">
+        {{ tr('common.copy') }}
       </button>
       <button
         type="button"
         class="close"
-        aria-label="Detail schließen"
-        [title]="'Schließen' + actions.hint('TOGGLE_DETAIL')"
+        [attr.aria-label]="tr('detail.closeAria')"
+        [title]="tr('common.close') + actions.hint('TOGGLE_DETAIL')"
         (click)="close()"
       >
         ×
@@ -126,14 +124,14 @@ import { EntryKey, lineRangeLabel, needsReload } from './detail-logic';
       <!-- Prompt 015: the note of the entry. -->
       <div class="note-row">
         <span class="note-icon" aria-hidden="true">✎</span>
-        <span class="sr-only">Notiz:</span>
+        <span class="sr-only">{{ tr('detail.noteLabel') }}</span>
         <span class="note-text">{{ text }}</span>
         <button
           type="button"
-          [title]="'Notiz bearbeiten' + actions.hint('EDIT_NOTE')"
+          [title]="tr('detail.editNoteTitle') + actions.hint('EDIT_NOTE')"
           (click)="editNote()"
         >
-          Bearbeiten
+          {{ tr('common.edit') }}
         </button>
       </div>
     }
@@ -144,7 +142,7 @@ import { EntryKey, lineRangeLabel, needsReload } from './detail-logic';
       #body
       class="body"
       tabindex="0"
-      aria-label="Text des Eintrags"
+      [attr.aria-label]="tr('detail.textAria')"
       [class.wrap]="wrap()"
       [hidden]="!entry()"
     ></pre>
@@ -320,6 +318,7 @@ import { EntryKey, lineRangeLabel, needsReload } from './detail-logic';
 export class DetailPanelComponent {
   readonly session = input.required<SessionState>();
 
+  protected readonly tr = tr;
   private readonly api = inject(LogApi);
   private readonly sessions = inject(LogSessionService);
   private readonly settingsService = inject(SettingsService);
@@ -365,7 +364,9 @@ export class DetailPanelComponent {
   protected readonly sizeLabel = computed(() => {
     const entry = this.entry();
     if (!entry) return '';
-    const lines = entry.lineCount === 1 ? '1 Zeile' : `${formatCount(entry.lineCount)} Zeilen`;
+    const lines = trPlural('detail.linesCount', entry.lineCount, {
+      count: formatCount(entry.lineCount),
+    });
     return `${lines} · ${formatBytes(entry.totalBytes)}`;
   });
   /** A merge: the file of the entry and where its head starts in it (no line number of that file). */
@@ -374,7 +375,7 @@ export class DetailPanelComponent {
     const session = this.session();
     if (!entry || !session.isMerge) return '';
     const file = session.sources[entry.source]?.fileName ?? '?';
-    return `${file} @ Byte ${formatCount(entry.byteOffset)}`;
+    return tr('detail.sourceAtByte', { file, offset: formatCount(entry.byteOffset) });
   });
   protected readonly sourcePath = computed(() => {
     const entry = this.entry();
@@ -389,14 +390,14 @@ export class DetailPanelComponent {
     const notes: string[] = [];
     const error = this.error();
     if (error) notes.push(error);
-    if (this.entry()?.truncated) notes.push('Anzeige nach 1 MB gekürzt, Kopieren liefert alles');
+    if (this.entry()?.truncated) notes.push(tr('detail.cutNotice'));
     if (this.session().update().frozenStale) {
-      notes.push('Datei wurde im Freeze geleert: der Text kann abweichen');
+      notes.push(tr('detail.frozenStaleNotice'));
     }
     return notes.join(' · ');
   });
   protected readonly emptyText = computed(() =>
-    this.anchor() === null ? 'Zeile anklicken, um den Eintrag zu sehen' : 'Eintrag wird geladen …',
+    this.anchor() === null ? tr('detail.emptySelectLine') : tr('detail.loadingEntry'),
   );
 
   /** What the shown entry was asked for, and its last line once the answer is in. */

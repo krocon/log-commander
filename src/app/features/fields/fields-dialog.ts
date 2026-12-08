@@ -11,6 +11,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { describeError, toAppError } from '../../core/errors/app-error';
+import { tr } from '../../core/i18n/i18n';
 import { LogApi } from '../../core/log/log-api';
 import { ExtractRule, FieldSuggestion, LogLine, ValueKind } from '../../core/log/log.models';
 import { MAX_EXTRACT_RULES } from '../../core/settings/settings.models';
@@ -56,26 +57,28 @@ interface Preview {
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <dialog #dialog (close)="closed.emit()" aria-labelledby="fields-title" class="fields">
-      <h2 id="fields-title">Felder aus der Nachricht</h2>
+      <h2 id="fields-title">{{ tr('fields.title') }}</h2>
       <p class="intro">
-        Regeln holen Werte wie <code>cpu=72%</code> als eigene Spalte aus dem Text. Sie gelten für
-        alle Dateien des Formats <b>{{ profileId() }}</b
-        >, die Datei bleibt unverändert.
+        {{ tr('fields.introBefore') }}<code>cpu=72%</code>{{ tr('fields.introMiddle')
+        }}<b>{{ profileId() }}</b
+        >{{ tr('fields.introAfter') }}
       </p>
 
       <section aria-labelledby="fields-suggestions">
-        <h3 id="fields-suggestions">Vorschläge</h3>
+        <h3 id="fields-suggestions">{{ tr('fields.suggestions') }}</h3>
         @if (suggesting()) {
-          <p class="quiet" role="status">Suche Felder …</p>
+          <p class="quiet" role="status">{{ tr('fields.searching') }}</p>
         } @else if (picks().length) {
           <table class="grid">
             <thead>
               <tr>
-                <th scope="col"><span class="sr">Übernehmen</span></th>
-                <th scope="col">Name</th>
-                <th scope="col">Typ</th>
-                <th scope="col">Beispiele</th>
-                <th scope="col" class="num">Anteil</th>
+                <th scope="col">
+                  <span class="sr">{{ tr('fields.acceptColumn') }}</span>
+                </th>
+                <th scope="col">{{ tr('common.name') }}</th>
+                <th scope="col">{{ tr('common.type') }}</th>
+                <th scope="col">{{ tr('fields.examples') }}</th>
+                <th scope="col" class="num">{{ tr('fields.share') }}</th>
               </tr>
             </thead>
             <tbody>
@@ -85,7 +88,7 @@ interface Preview {
                     <input
                       type="checkbox"
                       [checked]="pick.picked"
-                      [attr.aria-label]="'Vorschlag ' + pick.name + ' übernehmen'"
+                      [attr.aria-label]="tr('fields.acceptSuggestionAria', { name: pick.name })"
                       (change)="editPick(i, { picked: checked($event) })"
                     />
                   </td>
@@ -93,13 +96,16 @@ interface Preview {
                     <input
                       type="text"
                       class="name"
-                      aria-label="Name"
+                      [attr.aria-label]="tr('common.name')"
                       [value]="pick.name"
                       (input)="editPick(i, { name: value($event) })"
                     />
                   </td>
                   <td>
-                    <select aria-label="Typ" (change)="editPick(i, { kind: kindOf($event) })">
+                    <select
+                      [attr.aria-label]="tr('common.type')"
+                      (change)="editPick(i, { kind: kindOf($event) })"
+                    >
                       @for (k of kinds; track k.kind) {
                         <option [value]="k.kind" [selected]="k.kind === pick.kind">
                           {{ k.label }}
@@ -123,28 +129,32 @@ interface Preview {
               [disabled]="busy() || !anyPicked()"
               (click)="acceptPicks()"
             >
-              Ausgewählte übernehmen
+              {{ tr('fields.acceptSelected') }}
             </button>
           </div>
         } @else {
-          <p class="quiet">Keine Vorschläge für diese Datei.</p>
+          <p class="quiet">{{ tr('fields.noSuggestions') }}</p>
         }
       </section>
 
       <section aria-labelledby="fields-rules">
-        <h3 id="fields-rules">Regeln ({{ rules().length }} von {{ maxRules }})</h3>
+        <h3 id="fields-rules">
+          {{ tr('fields.rulesHeading', { count: rules().length, max: maxRules }) }}
+        </h3>
         @if (!rules().length) {
-          <p class="quiet">Noch keine Regeln für dieses Format.</p>
+          <p class="quiet">{{ tr('fields.noRules') }}</p>
         } @else {
           <table class="grid rules">
             <thead>
               <tr>
-                <th scope="col">Name</th>
-                <th scope="col">Quelle</th>
-                <th scope="col">Muster (eine Gruppe)</th>
-                <th scope="col">Typ</th>
-                <th scope="col">Einheit</th>
-                <th scope="col"><span class="sr">Aktion</span></th>
+                <th scope="col">{{ tr('common.name') }}</th>
+                <th scope="col">{{ tr('fields.source') }}</th>
+                <th scope="col">{{ tr('fields.patternOneGroup') }}</th>
+                <th scope="col">{{ tr('common.type') }}</th>
+                <th scope="col">{{ tr('fields.unit') }}</th>
+                <th scope="col">
+                  <span class="sr">{{ tr('fields.action') }}</span>
+                </th>
               </tr>
             </thead>
             <tbody>
@@ -154,14 +164,14 @@ interface Preview {
                     <input
                       type="text"
                       class="name"
-                      aria-label="Name"
+                      [attr.aria-label]="tr('common.name')"
                       [value]="rule.name"
                       (input)="editRule(i, { name: value($event) })"
                     />
                   </td>
                   <td>
                     <select
-                      aria-label="Quellspalte"
+                      [attr.aria-label]="tr('fields.sourceColumnAria')"
                       (change)="editRule(i, { column: value($event) })"
                     >
                       @for (c of sourceColumns(); track c.id) {
@@ -178,14 +188,17 @@ interface Preview {
                     <input
                       type="text"
                       class="mono pattern"
-                      aria-label="Muster"
+                      [attr.aria-label]="tr('fields.patternAria')"
                       spellcheck="false"
                       [value]="rule.pattern"
                       (input)="editRule(i, { pattern: value($event) })"
                     />
                   </td>
                   <td>
-                    <select aria-label="Typ" (change)="editRule(i, { kind: kindOf($event) })">
+                    <select
+                      [attr.aria-label]="tr('common.type')"
+                      (change)="editRule(i, { kind: kindOf($event) })"
+                    >
                       @for (k of kinds; track k.kind) {
                         <option [value]="k.kind" [selected]="k.kind === rule.kind">
                           {{ k.label }}
@@ -197,7 +210,7 @@ interface Preview {
                     <input
                       type="text"
                       class="unit"
-                      aria-label="Einheit ohne Angabe"
+                      [attr.aria-label]="tr('fields.unitDefaultAria')"
                       placeholder="–"
                       [value]="rule.unit ?? ''"
                       (input)="editRule(i, { unit: value($event) || null })"
@@ -206,17 +219,19 @@ interface Preview {
                   <td>
                     <button
                       type="button"
-                      [attr.aria-label]="'Regel ' + rule.name + ' löschen'"
+                      [attr.aria-label]="tr('fields.deleteRuleAria', { name: rule.name })"
                       [disabled]="busy()"
                       (click)="removeRule(i)"
                     >
-                      Löschen
+                      {{ tr('common.delete') }}
                     </button>
                   </td>
                 </tr>
                 @if (issueOf(rule.id); as issue) {
                   <tr class="issue">
-                    <td colspan="6" role="alert">{{ rule.name || 'Regel' }}: {{ issue }}</td>
+                    <td colspan="6" role="alert">
+                      {{ rule.name || tr('fields.ruleFallbackName') }}: {{ issue }}
+                    </td>
                   </tr>
                 }
               }
@@ -232,15 +247,15 @@ interface Preview {
             [disabled]="busy() || !dirty() || localIssues().size > 0"
             (click)="saveRules()"
           >
-            Änderungen speichern
+            {{ tr('fields.saveChanges') }}
           </button>
         </div>
       </section>
 
       <section aria-labelledby="fields-new">
-        <h3 id="fields-new">Spalte aus Markierung</h3>
+        <h3 id="fields-new">{{ tr('fields.fromSelection') }}</h3>
         <div class="form">
-          <label for="fields-sample">Zeile</label>
+          <label for="fields-sample">{{ tr('fields.line') }}</label>
           <input
             id="fields-sample"
             type="text"
@@ -249,7 +264,7 @@ interface Preview {
             [value]="sample()"
             (input)="sample.set(value($event))"
           />
-          <label for="fields-marked">Markierter Text</label>
+          <label for="fields-marked">{{ tr('fields.markedText') }}</label>
           <div class="inline">
             <input
               id="fields-marked"
@@ -261,7 +276,7 @@ interface Preview {
               (keydown.enter)="buildDraft(); $event.preventDefault()"
             />
             <button type="button" [disabled]="!marked().trim()" (click)="buildDraft()">
-              Muster bauen
+              {{ tr('fields.buildPattern') }}
             </button>
           </div>
         </div>
@@ -270,14 +285,14 @@ interface Preview {
         }
         @if (draft(); as d) {
           <div class="form draft">
-            <label for="fields-draft-name">Name</label>
+            <label for="fields-draft-name">{{ tr('common.name') }}</label>
             <input
               id="fields-draft-name"
               type="text"
               [value]="d.name"
               (input)="editDraft({ name: value($event) })"
             />
-            <label for="fields-draft-pattern">Muster</label>
+            <label for="fields-draft-pattern">{{ tr('fields.patternAria') }}</label>
             <input
               id="fields-draft-pattern"
               type="text"
@@ -286,7 +301,7 @@ interface Preview {
               [value]="d.pattern"
               (input)="editDraft({ pattern: value($event) })"
             />
-            <label for="fields-draft-kind">Typ</label>
+            <label for="fields-draft-kind">{{ tr('common.type') }}</label>
             <div class="inline">
               <select id="fields-draft-kind" (change)="editDraft({ kind: kindOf($event) })">
                 @for (k of kinds; track k.kind) {
@@ -296,8 +311,8 @@ interface Preview {
               <input
                 type="text"
                 class="unit"
-                aria-label="Einheit ohne Angabe"
-                placeholder="Einheit"
+                [attr.aria-label]="tr('fields.unitDefaultAria')"
+                [placeholder]="tr('fields.unit')"
                 [value]="d.unit ?? ''"
                 (input)="editDraft({ unit: value($event) || null })"
               />
@@ -307,12 +322,12 @@ interface Preview {
             @if (draftError(); as error) {
               <span class="error">{{ error }}</span>
             } @else if (preview(); as p) {
-              Treffer in {{ p.hits }} von {{ p.lines }} geladenen Zeilen
+              {{ tr('fields.previewHits', { hits: p.hits, lines: p.lines }) }}
               @if (p.values.length) {
                 : <span class="mono">{{ p.values.join(' · ') }}</span>
               }
             } @else {
-              Vorschau …
+              {{ tr('fields.previewLoading') }}
             }
           </p>
           <div class="row">
@@ -322,14 +337,14 @@ interface Preview {
               [disabled]="busy() || !!draftError() || !preview()"
               (click)="addDraft()"
             >
-              Als Spalte anlegen
+              {{ tr('fields.createColumn') }}
             </button>
           </div>
         }
       </section>
 
       <div class="actions">
-        <button type="button" (click)="dialog.close()">Schließen</button>
+        <button type="button" (click)="dialog.close()">{{ tr('common.close') }}</button>
       </div>
     </dialog>
   `,
@@ -469,6 +484,7 @@ export class FieldsDialogComponent implements OnInit {
   private readonly api = inject(LogApi);
   private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
 
+  protected readonly tr = tr;
   protected readonly kinds = VALUE_KINDS;
   protected readonly maxRules = MAX_EXTRACT_RULES;
   protected readonly share = formatShare;
@@ -604,7 +620,7 @@ export class FieldsDialogComponent implements OnInit {
     const picks = this.picks();
     const rules = acceptSuggestions(this.saved(), picks);
     if (rules.length > MAX_EXTRACT_RULES) {
-      this.pickError.set(`Höchstens ${MAX_EXTRACT_RULES} Regeln je Format`);
+      this.pickError.set(tr('fields.errMaxRules', { max: MAX_EXTRACT_RULES }));
       return;
     }
     const issues = ruleIssues(rules, this.formatCols());
@@ -652,7 +668,7 @@ export class FieldsDialogComponent implements OnInit {
     if (start === undefined || end === undefined) {
       const at = text.indexOf(marked.trim());
       if (!marked.trim() || at < 0) {
-        this.buildError.set('Der markierte Text kommt in der Zeile nicht vor');
+        this.buildError.set(tr('fields.errSelectionNotInLine'));
         this.draft.set(null);
         return;
       }
@@ -661,7 +677,7 @@ export class FieldsDialogComponent implements OnInit {
     }
     const built = ruleFromSelection(text, start, end);
     if (!built) {
-      this.buildError.set('Nichts markiert');
+      this.buildError.set(tr('fields.errNothingSelected'));
       this.draft.set(null);
       return;
     }

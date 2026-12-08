@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, inject, output } from '@angular/core';
+import { I18nService } from '../../core/i18n/i18n.service';
 import { SessionMarksComponent } from '../../shared/session-marks';
 import { LogSessionService } from '../sessions/log-session.service';
 import { WorkspaceService } from '../workspace/workspace.service';
@@ -10,7 +11,7 @@ import { McpService } from '../mcp/mcp.service';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [SessionMarksComponent],
   template: `
-    <div class="tabs" role="tablist" aria-label="Geöffnete Dateien">
+    <div class="tabs" role="tablist" [attr.aria-label]="i18n.t('tabs.openFilesAria')">
       @for (session of sessions.sessions(); track session.id) {
         <div
           class="tab"
@@ -35,8 +36,8 @@ import { McpService } from '../mcp/mcp.service';
                 <span
                   class="src"
                   role="img"
-                  aria-label="Windows-Ereignisse"
-                  title="Windows-Ereignisprotokoll (Spool)"
+                  [attr.aria-label]="i18n.t('tabs.wineventSr')"
+                  [title]="i18n.t('tabs.wineventTitle')"
                   >⊞</span
                 >
               } @else if (session.source?.kind === 'database') {
@@ -44,18 +45,28 @@ import { McpService } from '../mcp/mcp.service';
                 <span
                   class="src"
                   role="img"
-                  aria-label="Datenbank"
-                  title="Datenbank-Abfrage (Spool)"
+                  [attr.aria-label]="i18n.t('tabs.dbSr')"
+                  [title]="i18n.t('tabs.dbTitle')"
                   >⛁</span
                 >
               } @else if (session.source?.kind === 'sftp') {
                 <!-- Prompt 017: a file on a server, pulled over SFTP into a spool. -->
-                <span class="src" role="img" aria-label="Remote-Datei" title="Über SSH/SFTP (Spool)"
+                <span
+                  class="src"
+                  role="img"
+                  [attr.aria-label]="i18n.t('tabs.remoteSr')"
+                  [title]="i18n.t('tabs.remoteTitle')"
                   >⇅</span
                 >
               } @else {
                 <!-- A source without a file (prompt 016): received, not read from a file. -->
-                <span class="src" role="img" aria-label="Quelle" title="Empfangen (Spool)">⇣</span>
+                <span
+                  class="src"
+                  role="img"
+                  [attr.aria-label]="i18n.t('tabs.sourceSr')"
+                  [title]="i18n.t('tabs.sourceTitle')"
+                  >⇣</span
+                >
               }
             }
             <app-session-marks [session]="session" />
@@ -64,8 +75,8 @@ import { McpService } from '../mcp/mcp.service';
               <span
                 class="ai-hidden"
                 role="img"
-                aria-label="vor der KI verborgen"
-                title="Vor der KI verborgen"
+                [attr.aria-label]="i18n.t('tabs.hiddenFromAiSr')"
+                [title]="i18n.t('tabs.hiddenFromAiTitle')"
                 >⊘</span
               >
             }
@@ -74,8 +85,8 @@ import { McpService } from '../mcp/mcp.service';
           <button
             type="button"
             class="close"
-            [attr.aria-label]="session.tabLabel() + ' schließen'"
-            [title]="'Schließen' + actions.hint('CLOSE_TAB')"
+            [attr.aria-label]="i18n.t('tabs.closeTabAria', { label: session.tabLabel() })"
+            [title]="i18n.t('common.close') + actions.hint('CLOSE_TAB')"
             (click)="sessions.close(session.id)"
           >
             ×
@@ -86,7 +97,7 @@ import { McpService } from '../mcp/mcp.service';
     <button
       type="button"
       class="open"
-      [title]="'Datei öffnen' + actions.hint('OPEN_FILE')"
+      [title]="i18n.t('tabs.openFileTitle') + actions.hint('OPEN_FILE')"
       (click)="openFile.emit()"
     >
       ＋
@@ -94,46 +105,44 @@ import { McpService } from '../mcp/mcp.service';
     <button
       type="button"
       class="open"
-      [title]="'Pfad eingeben und öffnen' + actions.hint('OPEN_PATH')"
+      [title]="i18n.t('tabs.openPathTitle') + actions.hint('OPEN_PATH')"
       (click)="openPath.emit()"
     >
-      Pfad …
+      {{ i18n.t('tabs.pathButton') }}
     </button>
     <button
       type="button"
       class="open"
-      [title]="'Mehrere Dateien nach Zeit zusammenführen' + actions.hint('MERGE_FILES')"
+      [title]="i18n.t('tabs.mergeTitle') + actions.hint('MERGE_FILES')"
       (click)="merge.emit()"
     >
-      Zusammenführen …
+      {{ i18n.t('tabs.mergeButton') }}
     </button>
     <button
       type="button"
       class="open"
-      [title]="'Syslog über UDP/TCP empfangen' + actions.hint('OPEN_SOURCE')"
+      [title]="i18n.t('tabs.sourceButtonTitle') + actions.hint('OPEN_SOURCE')"
       (click)="openSource.emit()"
     >
-      Quelle …
+      {{ i18n.t('tabs.sourceButton') }}
     </button>
     <button
       type="button"
       class="open"
-      [title]="
-        'Logdatei auf einem Server über SSH/SFTP live verfolgen' + actions.hint('OPEN_REMOTE')
-      "
+      [title]="i18n.t('tabs.remoteButtonTitle') + actions.hint('OPEN_REMOTE')"
       (click)="openRemote.emit()"
     >
-      Remote …
+      {{ i18n.t('tabs.remoteButton') }}
     </button>
     @if (sessions.sessions().length) {
       <button
         type="button"
         class="open workspace-save"
-        title="Arbeitsstand speichern: Dateien, Filter-Tabs, Lesezeichen, Notizen, Layout (Datei → Save Workspace…)"
+        [title]="i18n.t('tabs.saveWorkspaceTitle')"
         [disabled]="workspace.busy()"
         (click)="workspace.save()"
       >
-        ❖ Speichern …
+        {{ i18n.t('tabs.saveWorkspaceButton') }}
       </button>
     }
   `,
@@ -201,6 +210,7 @@ import { McpService } from '../mcp/mcp.service';
   `,
 })
 export class TabsComponent {
+  protected readonly i18n = inject(I18nService);
   protected readonly sessions = inject(LogSessionService);
   protected readonly workspace = inject(WorkspaceService);
   protected readonly actions = inject(ActionService);

@@ -1,4 +1,5 @@
 import { DestroyRef, Injectable, computed, effect, inject, signal } from '@angular/core';
+import { tr } from '../i18n/i18n';
 import { LogApi } from '../log/log-api';
 import { SettingsService } from '../settings/settings.service';
 import {
@@ -20,11 +21,29 @@ export interface ThemeCatalog {
   readonly applicable: (name: string, value: string) => boolean;
 }
 
+/** Localized display name of a scheme (the base `dark`/`light` follow the active UI language). */
+export function themeDisplayName(theme: Pick<Theme, 'id' | 'name'>): string {
+  if (theme.id === 'dark') return tr('theme.dark');
+  if (theme.id === 'light') return tr('theme.light');
+  return theme.name;
+}
+
+function localizeTheme(theme: Theme): Theme {
+  if (theme.id === 'dark' || theme.id === 'light') {
+    return { ...theme, name: themeDisplayName(theme) };
+  }
+  return theme;
+}
+
 /** dark and light before the schemes are loaded: their tokens are `styles.css` itself. */
-const BASE_STUB: Readonly<Record<'dark' | 'light', Theme>> = {
-  dark: { id: 'dark', name: 'Dunkel', dark: true, tokens: {} },
-  light: { id: 'light', name: 'Hell', dark: false, tokens: {} },
-};
+function baseStub(id: 'dark' | 'light'): Theme {
+  return {
+    id,
+    name: tr(id === 'dark' ? 'theme.dark' : 'theme.light'),
+    dark: id === 'dark',
+    tokens: {},
+  };
+}
 
 /**
  * Colour schemes (prompt 020): the selection (fixed, or following the system with a light and a dark scheme),
@@ -59,7 +78,8 @@ export class ThemeService {
     const catalog = this.catalog();
     const dark = BUILT_IN_DARK[id] ?? this.systemDark();
     if (catalog) {
-      return catalog.themes.find((t) => t.id === id) ?? this.base(dark);
+      const found = catalog.themes.find((t) => t.id === id);
+      return found ? localizeTheme(found) : this.base(dark);
     }
     return isBaseTheme(id) || this.failed() ? this.base(dark) : null;
   });
@@ -139,7 +159,8 @@ export class ThemeService {
 
   private base(dark: boolean): Theme {
     const id = dark ? 'dark' : 'light';
-    return this.catalog()?.themes.find((t) => t.id === id) ?? BASE_STUB[id];
+    const found = this.catalog()?.themes.find((t) => t.id === id);
+    return found ? localizeTheme(found) : baseStub(id);
   }
 
   private apply(theme: Theme, overrides: Readonly<Record<string, string>>): void {

@@ -1,4 +1,5 @@
 import { AppError, describeError } from '../../core/errors/app-error';
+import { currentIntlLocale, tr } from '../../core/i18n/i18n';
 import {
   RemoteAuth,
   RemoteHost,
@@ -109,26 +110,29 @@ const intIn = (text: string, min: number, max: number): number | null => {
 /** Checks the dialog; a configuration only if everything is fine. Empty port: from `~/.ssh/config`, else 22. */
 export function checkRemoteForm(form: RemoteForm): RemoteFormCheck {
   const errors: RemoteFormCheck['errors'] = {};
-  if (!isHostName(form.host)) errors.host = 'Hostname, Adresse oder Eintrag aus ~/.ssh/config';
+  const loc = currentIntlLocale();
+  if (!isHostName(form.host)) errors.host = tr('remote.err.host');
   const port = form.port.trim() === '' ? 0 : intIn(form.port, 1, 65535);
-  if (port === null) errors.port = 'Port von 1 bis 65535';
-  if (!isUserName(form.user)) errors.user = 'Benutzername ohne @, : und Leerzeichen';
+  if (port === null) errors.port = tr('remote.err.port');
+  if (!isUserName(form.user)) errors.user = tr('remote.err.user');
   const keyFile = form.keyFile.trim();
   if (
     form.auth === 'key' &&
     keyFile &&
     !(keyFile.startsWith('/') || /^[A-Za-z]:[\\/]/.test(keyFile))
   ) {
-    errors.keyFile = 'Absoluter Pfad der Schlüsseldatei';
+    errors.keyFile = tr('remote.err.keyFile');
   }
-  if (!isRemoteFilePath(form.path))
-    errors.path = 'Absoluter Pfad einer Datei, z. B. /var/log/app.log';
+  if (!isRemoteFilePath(form.path)) errors.path = tr('remote.err.path');
   const startMb = form.whole ? null : intIn(form.startMb, 1, MAX_START_MB);
   if (!form.whole && startMb === null)
-    errors.startMb = `1 bis ${MAX_START_MB.toLocaleString('de-DE')} MB`;
+    errors.startMb = tr('remote.err.startMb', { max: MAX_START_MB.toLocaleString(loc) });
   const pollMs = intIn(form.pollMs, MIN_POLL_MS, MAX_POLL_MS);
   if (pollMs === null)
-    errors.pollMs = `${MIN_POLL_MS} bis ${MAX_POLL_MS.toLocaleString('de-DE')} ms`;
+    errors.pollMs = tr('remote.err.pollMs', {
+      min: MIN_POLL_MS,
+      max: MAX_POLL_MS.toLocaleString(loc),
+    });
   if (Object.keys(errors).length) return { config: null, errors };
   return {
     config: {
@@ -284,13 +288,20 @@ export function browseStart(path: string): string {
 
 /** „1.234 Zeilen · 12,3 MB · 4 ms · lädt noch 30 MB“ for the status bar. */
 export function remoteCounters(status: SourceStatus): string {
-  const parts = [`${formatCount(status.received)} Zeilen`, formatBytes(status.bytes)];
+  const parts = [
+    tr('remote.counter.lines', { count: formatCount(status.received) }),
+    formatBytes(status.bytes),
+  ];
   if (status.latencyMs !== null) parts.push(`${status.latencyMs} ms`);
-  if (status.pendingBytes > 0) parts.push(`lädt noch ${formatBytes(status.pendingBytes)}`);
-  if (status.truncated) parts.push(`${formatCount(status.truncated)} gekürzt`);
+  if (status.pendingBytes > 0)
+    parts.push(tr('remote.counter.pending', { bytes: formatBytes(status.pendingBytes) }));
+  if (status.truncated)
+    parts.push(tr('remote.counter.truncated', { count: formatCount(status.truncated) }));
   return parts.join(' · ');
 }
 
-export const REMOTE_COUNTER_TITLE =
-  'Zeilen: aus der Datei auf dem Server · Bytes: übertragen · ms: Antwortzeit der letzten Prüfung · ' +
-  'gekürzt: Zeilen über 1 MB';
+export function remoteCounterTitle(): string {
+  return tr('remote.counterTitle');
+}
+
+export const REMOTE_COUNTER_TITLE = tr('remote.counterTitle');

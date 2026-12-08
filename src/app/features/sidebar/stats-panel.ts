@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import { tr } from '../../core/i18n/i18n';
 import { Level, LevelCounts } from '../../core/log/log.models';
 import { formatBytes, formatCount } from '../../shared/format';
 import { SEVERITIES, onlyLevel, toggleLevel } from '../sessions/filter-logic';
@@ -13,7 +14,12 @@ interface LevelRow {
 
 const LEVEL_ROWS: readonly LevelRow[] = [
   ...SEVERITIES.map((level) => ({ level, label: level as string })),
-  { level: 'UNKNOWN', label: 'Ohne Level' },
+  {
+    level: 'UNKNOWN',
+    get label() {
+      return tr('filter.unknownLevel');
+    },
+  },
 ];
 
 /**
@@ -27,17 +33,21 @@ const LEVEL_ROWS: readonly LevelRow[] = [
   template: `
     @let u = session().update();
     @let levels = session().levels();
-    <table aria-label="Statistik">
+    <table [attr.aria-label]="tr('stats.aria')">
       <thead>
         <tr>
-          <th scope="col"><span class="sr-only">Zeile</span></th>
-          <th scope="col">Alle</th>
-          <th scope="col" [title]="pending() ? 'Filter läuft …' : 'Nach dem Filter'">Ansicht</th>
+          <th scope="col">
+            <span class="sr-only">{{ tr('stats.rowHeader') }}</span>
+          </th>
+          <th scope="col">{{ tr('stats.allHeader') }}</th>
+          <th scope="col" [title]="pending() ? tr('stats.filterRunning') : tr('stats.afterFilter')">
+            {{ tr('stats.viewHeader') }}
+          </th>
         </tr>
       </thead>
       <tbody>
         <tr class="total">
-          <th scope="row">Zeilen</th>
+          <th scope="row">{{ tr('stats.linesRow') }}</th>
           <td>{{ count(u.totalLines) }}</td>
           <td>{{ pending() ? '…' : count(u.filteredLines) }}</td>
         </tr>
@@ -49,7 +59,7 @@ const LEVEL_ROWS: readonly LevelRow[] = [
                 class="level"
                 [attr.data-level]="row.level"
                 [attr.aria-pressed]="levels.has(row.level)"
-                [title]="row.label + ': Klick nur dieses Level · Alt-Klick an/aus'"
+                [title]="tr('stats.levelRowTitle', { label: row.label })"
                 (click)="onLevel($event, row.level)"
               >
                 {{ row.label }}
@@ -60,9 +70,9 @@ const LEVEL_ROWS: readonly LevelRow[] = [
           </tr>
         }
         <tr class="size">
-          <th scope="row">Dateigröße</th>
+          <th scope="row">{{ tr('stats.fileSize') }}</th>
           <td>{{ size(u.fileSize) }}</td>
-          <td><span aria-label="entfällt">–</span></td>
+          <td><span [attr.aria-label]="tr('stats.notApplicable')">–</span></td>
         </tr>
         @for (source of session().sources; track source.index; let first = $first) {
           <tr class="src-row" [class.first]="first">
@@ -73,7 +83,7 @@ const LEVEL_ROWS: readonly LevelRow[] = [
             <td [title]="lateTitle(u.sources[source.index]?.lateLines ?? 0)">
               {{ count(u.sources[source.index]?.lines ?? 0) }}
             </td>
-            <td><span aria-label="entfällt">–</span></td>
+            <td><span [attr.aria-label]="tr('stats.notApplicable')">–</span></td>
           </tr>
         }
       </tbody>
@@ -190,6 +200,7 @@ const LEVEL_ROWS: readonly LevelRow[] = [
   `,
 })
 export class StatsPanelComponent {
+  protected readonly tr = tr;
   private readonly sessions = inject(LogSessionService);
   readonly session = input.required<SessionState>();
 
@@ -211,8 +222,8 @@ export class StatsPanelComponent {
 
   protected lateTitle(late: number): string {
     return late
-      ? `Zeilen dieser Datei, davon ${formatCount(late)} verspätet`
-      : 'Zeilen dieser Datei';
+      ? tr('stats.sourceLinesLateTitle', { late: formatCount(late) })
+      : tr('stats.sourceLinesTitle');
   }
 
   protected size(bytes: number): string {

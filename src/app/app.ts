@@ -49,6 +49,7 @@ import { ToolbarComponent } from './features/toolbar/toolbar';
 import { SplitterComponent } from './shared/splitter';
 import { ActionService } from './core/actions/action.service';
 import type { ActionId } from './core/actions/action-catalog';
+import { I18nService } from './core/i18n/i18n.service';
 import { ShortcutDialogComponent } from './features/shortcuts/shortcut-dialog';
 import { SessionState } from './features/sessions/session-state';
 import { McpService } from './features/mcp/mcp.service';
@@ -100,8 +101,8 @@ import { McpProposalDialogComponent } from './features/mcp/mcp-proposal-dialog';
           <app-splitter
             orientation="vertical"
             pane="before"
-            label="Breite der Seitenleiste"
-            title="Breite ziehen, Pfeiltasten verschieben, Doppelklick: Standardbreite"
+            [label]="i18n.t('app.sidebarWidthLabel')"
+            [title]="i18n.t('app.sidebarWidthTitle')"
             controls="sidebar"
             [size]="sidebarW()"
             [min]="sidebarMin"
@@ -128,8 +129,8 @@ import { McpProposalDialogComponent } from './features/mcp/mcp-proposal-dialog';
               <app-splitter
                 orientation="horizontal"
                 pane="after"
-                label="Höhe des Detail-Panels"
-                title="Höhe ziehen, Pfeiltasten verschieben, Doppelklick: Standardhöhe"
+                [label]="i18n.t('app.detailHeightLabel')"
+                [title]="i18n.t('app.detailHeightTitle')"
                 controls="detail-panel"
                 [size]="panelH()"
                 [min]="panelMin"
@@ -151,7 +152,7 @@ import { McpProposalDialogComponent } from './features/mcp/mcp-proposal-dialog';
               @defer (on immediate) {
                 <app-dashboard class="dash-layer" [session]="s" />
               } @placeholder {
-                <p class="dash-layer loading">Dashboard wird geladen …</p>
+                <p class="dash-layer loading">{{ i18n.t('app.dashboardLoading') }}</p>
               }
             }
           }
@@ -172,13 +173,19 @@ import { McpProposalDialogComponent } from './features/mcp/mcp-proposal-dialog';
     @if (sessions.error(); as error) {
       <div class="error" role="alert">
         <span>{{ error }}</span>
-        <button type="button" aria-label="Meldung schließen" (click)="sessions.error.set(null)">
+        <button
+          type="button"
+          [attr.aria-label]="i18n.t('app.closeAlert')"
+          (click)="sessions.error.set(null)"
+        >
           ×
         </button>
       </div>
     }
     @if (dropActive()) {
-      <div class="drop" aria-hidden="true"><span>Datei hier ablegen</span></div>
+      <div class="drop" aria-hidden="true">
+        <span>{{ i18n.t('app.dropFileHere') }}</span>
+      </div>
     }
     <!-- Rarely used dialogs load on first use (keeps the initial bundle under its budget). -->
     @if (theme.pickerOpen()) {
@@ -374,6 +381,7 @@ import { McpProposalDialogComponent } from './features/mcp/mcp-proposal-dialog';
 export class App implements OnInit, OnDestroy {
   protected readonly sessions = inject(LogSessionService);
   protected readonly settings = inject(SettingsService);
+  protected readonly i18n = inject(I18nService);
   /** Prompt 020: created first, it puts the colour scheme on screen and shows the window. */
   protected readonly theme = inject(ThemeService);
   protected readonly sidebar = inject(SidebarState);
@@ -538,7 +546,10 @@ export class App implements OnInit, OnDestroy {
     if (this.dialogOpen) return;
     this.dialogOpen = true;
     try {
-      const chosen = await openDialog({ multiple: true, title: 'Logdatei öffnen' });
+      const chosen = await openDialog({
+        multiple: true,
+        title: this.i18n.t('app.openLogDialogTitle'),
+      });
       for (const path of chosen ?? []) void this.sessions.open(path);
     } catch (e) {
       this.sessions.showError(String(e));

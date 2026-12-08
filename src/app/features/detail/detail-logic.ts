@@ -1,4 +1,5 @@
 /** Layout and loading rules of the detail panel (prompt 004), without DOM. */
+import { currentIntlLocale, tr } from '../../core/i18n/i18n';
 
 /** Below this the panel is not worth showing; the log view keeps at least `LOG_MIN`. */
 export const PANEL_MIN = 80;
@@ -57,7 +58,8 @@ export function needsReload(
 
 /** "Zeile 812–840" for the header, one-based like the gutter. */
 export function lineRangeLabel(first: number, last: number): string {
-  const from = (first + 1).toLocaleString('de-DE');
-  if (first === last) return `Zeile ${from}`;
-  return `Zeile ${from}–${(last + 1).toLocaleString('de-DE')}`;
+  const loc = currentIntlLocale();
+  const from = (first + 1).toLocaleString(loc);
+  if (first === last) return tr('detail.lineSingle', { from });
+  return tr('detail.lineRange', { from, to: (last + 1).toLocaleString(loc) });
 }

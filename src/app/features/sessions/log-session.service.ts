@@ -1,4 +1,5 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
+import { tr } from '../../core/i18n/i18n';
 import { LogApi } from '../../core/log/log-api';
 import {
   ExtractRule,
@@ -558,7 +559,7 @@ export class LogSessionService {
     const first = text.split(/\r?\n/).find((l) => l.trim()) ?? '';
     const trimmed = first.trim().slice(0, 4096);
     if (!trimmed) {
-      this.showFindMessage(session, 'Kein Text markiert');
+      this.showFindMessage(session, tr('session.noTextSelected'));
       return;
     }
     this.addCondition(
@@ -566,14 +567,14 @@ export class LogSessionService {
       { type: 'text', text: trimmed, isRegex: false, caseSensitive: false },
       { negate },
     );
-    this.showFindMessage(session, `Gefiltert auf „${trimmed.slice(0, 40)}“`);
+    this.showFindMessage(session, tr('session.filteredOn', { text: trimmed.slice(0, 40) }));
   }
 
   /** Quick way: the section from the selected entry on, or up to its end (line numbers). */
   filterSection(session: SessionState, edge: 'from' | 'to'): void {
     const selection = session.selection();
     if (!selection) {
-      this.showFindMessage(session, 'Keine Zeile gewählt');
+      this.showFindMessage(session, tr('session.noLineSelected'));
       return;
     }
     this.addCondition(
@@ -608,11 +609,11 @@ export class LogSessionService {
     const hinted = hint && session.scroll() === hint.mark.scroll ? hint.line : null;
     const selection = hinted !== null ? { anchor: hinted } : session.selection();
     if (!selection) {
-      this.showFindMessage(session, 'Keine Zeile gewählt');
+      this.showFindMessage(session, tr('session.noLineSelected'));
       return;
     }
     if (!session.filterActive()) {
-      this.showFindMessage(session, 'Kein Filter aktiv');
+      this.showFindMessage(session, tr('session.noFilterActive'));
       return;
     }
     const kept = {
@@ -660,13 +661,10 @@ export class LogSessionService {
           line,
           mark: session.jumpMark as NonNullable<typeof session.jumpMark>,
         };
-        this.showFindMessage(
-          session,
-          `Zeile ${line + 1} ist ausgefiltert – G zeigt sie im Gesamtlog`,
-        );
+        this.showFindMessage(session, tr('session.lineFilteredOut', { line: line + 1 }));
       } else {
         session.revealHint = null;
-        this.showFindMessage(session, `Zeile ${line + 1}`);
+        this.showFindMessage(session, tr('session.lineNumber', { line: line + 1 }));
       }
     } catch (e) {
       this.showError(toAppError(e));
@@ -777,7 +775,7 @@ export class LogSessionService {
       if (!hit) {
         this.showFindMessage(
           session,
-          kind === 'error' ? 'Keine Fehler in der Ansicht' : 'Keine Warnungen in der Ansicht',
+          kind === 'error' ? tr('session.noErrorsInView') : tr('session.noWarningsInView'),
         );
         return;
       }
@@ -826,7 +824,7 @@ export class LogSessionService {
       const hit = await this.api.positionAtTime(session.sessionId, ts, session.viewId);
       if (!sameView(session, view)) return;
       if (hit) session.jumpTo(hit.position, hit.line);
-      else this.showFindMessage(session, 'Keine Zeitstempel im Log');
+      else this.showFindMessage(session, tr('session.noTimestamps'));
     } catch (e) {
       this.showError(toAppError(e));
     }
@@ -835,19 +833,19 @@ export class LogSessionService {
   /** Timeline: a time window as a condition of the tab's own filter tree (texts as the log writes times). */
   filterTimeWindow(session: SessionState, from: string, to: string): void {
     this.addCondition(session, { type: 'time', from, to });
-    this.showFindMessage(session, `Gefiltert auf Zeit ${from} – ${to}`);
+    this.showFindMessage(session, tr('session.filteredOnTime', { from, to }));
   }
 
   /** `M`: bookmark on the head of the selected entry, or off again. */
   toggleBookmark(session: SessionState): void {
     const selection = session.selection();
     if (!selection) {
-      this.showFindMessage(session, 'Keine Zeile gewählt');
+      this.showFindMessage(session, tr('session.noLineSelected'));
       return;
     }
     const had = session.bookmarks().has(selection.anchor);
     session.bookmarks.set(toggleBookmark(session.bookmarks(), selection.anchor));
-    this.showFindMessage(session, had ? 'Lesezeichen entfernt' : 'Lesezeichen gesetzt');
+    this.showFindMessage(session, had ? tr('session.bookmarkRemoved') : tr('session.bookmarkSet'));
   }
 
   // ---------------------------------------------------------------- notes and sharing (prompt 015)
@@ -855,7 +853,7 @@ export class LogSessionService {
   /** `Shift+M`: the note of the selected entry (its head line), to write, change or delete. */
   openNote(session: SessionState, line: number | null = session.selection()?.anchor ?? null): void {
     if (line === null) {
-      this.showFindMessage(session, 'Keine Zeile gewählt');
+      this.showFindMessage(session, tr('session.noLineSelected'));
       return;
     }
     this.noteRequest.set({ session, line });
@@ -871,7 +869,13 @@ export class LogSessionService {
     session.notes.set(next);
     this.showFindMessage(
       session,
-      clean ? (had ? 'Notiz geändert' : 'Notiz gesetzt') : had ? 'Notiz entfernt' : null,
+      clean
+        ? had
+          ? tr('session.noteUpdated')
+          : tr('session.noteSet')
+        : had
+          ? tr('session.noteRemoved')
+          : null,
     );
   }
 
@@ -882,7 +886,7 @@ export class LogSessionService {
   async shareSelection(session: SessionState, kind: ShareKind): Promise<void> {
     const selection = session.selection();
     if (!selection) {
-      this.showFindMessage(session, 'Keine Zeile gewählt');
+      this.showFindMessage(session, tr('session.noLineSelected'));
       return;
     }
     const last = Math.min(selection.last, selection.first + SHARE_MAX_LINES - 1);
@@ -932,8 +936,8 @@ export class LogSessionService {
       this.showFindMessage(
         session,
         result.truncated
-          ? `Als ${what} kopiert, gekürzt auf 64 KB – mehr per Export`
-          : `Als ${what} kopiert`,
+          ? tr('session.copiedShareCut', { what })
+          : tr('session.copiedShare', { what }),
       );
     } catch (e) {
       this.showError(toAppError(e));
@@ -948,7 +952,7 @@ export class LogSessionService {
       exact && mark ? mark.line : (session.cache.line(session.scroll().top)?.line ?? null);
     const next = nextBookmark(session.bookmarks(), from, forward, !exact && forward);
     if (!next) {
-      this.showFindMessage(session, 'Keine Lesezeichen');
+      this.showFindMessage(session, tr('session.noBookmarks'));
       return;
     }
     try {
@@ -989,14 +993,14 @@ export class LogSessionService {
       // Another search or filter since: the hit belongs to neither.
       if (!sameView(session, view) || !sameQuery(session.query(), query)) return;
       if (!hit) {
-        this.showFindMessage(session, 'Keine Treffer');
+        this.showFindMessage(session, tr('session.noMatches'));
         return;
       }
       session.setFollow(false);
       session.currentHitLine.set(hit.line);
       session.selection.set({ anchor: hit.line, first: hit.line, last: hit.line });
       session.scroll.set({ top: Math.max(0, hit.position - 5), subPx: 0 });
-      this.showFindMessage(session, hit.wrapped ? 'Suche von vorn fortgesetzt' : null);
+      this.showFindMessage(session, hit.wrapped ? tr('session.searchWrappedStart') : null);
     } catch (e) {
       const err = toAppError(e);
       if (err.code === 'invalid_search') session.searchError.set(err.message);
@@ -1186,7 +1190,7 @@ function tabOfFile(tabs: readonly SessionState[]): SessionState | undefined {
 }
 
 function wrappedText(forward: boolean): string {
-  return forward ? 'Von vorn fortgesetzt' : 'Von hinten fortgesetzt';
+  return forward ? tr('session.wrappedForward') : tr('session.wrappedBackward');
 }
 
 async function writeClipboard(text: string): Promise<void> {

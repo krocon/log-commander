@@ -8,6 +8,7 @@ import {
   inject,
   signal,
 } from '@angular/core';
+import { tr } from '../../core/i18n/i18n';
 import { SettingsService } from '../../core/settings/settings.service';
 import { SessionMarksComponent } from '../../shared/session-marks';
 import { ALL_LEVELS } from '../sessions/filter-logic';
@@ -50,7 +51,7 @@ import {
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [SessionMarksComponent, ConditionDialogComponent],
   template: `
-    <div class="tree" role="tree" aria-label="Dateien und Filter">
+    <div class="tree" role="tree" [attr.aria-label]="tr('tree.aria')">
       @for (node of nodes(); track node.id) {
         <div
           role="treeitem"
@@ -69,7 +70,7 @@ import {
           [class.off]="node.enabled === false"
           [class.invalid]="!!node.error"
           [class.drop]="dropTarget() === node.id"
-          [title]="node.error ? node.title + ' – Fehler: ' + node.error : node.title"
+          [title]="node.error ? node.title + tr('tree.errorSeparator') + node.error : node.title"
           [style.padding-left.px]="4 + (node.level - 1) * 14"
           [attr.draggable]="isDraggable(node)"
           (click)="onClick(node, $event)"
@@ -91,8 +92,12 @@ import {
               class="onoff"
               tabindex="-1"
               [checked]="node.enabled"
-              [attr.aria-label]="node.label + (node.enabled ? ' ausschalten' : ' einschalten')"
-              title="An/aus (Leertaste)"
+              [attr.aria-label]="
+                node.enabled
+                  ? tr('tree.disableAria', { label: node.label })
+                  : tr('tree.enableAria', { label: node.label })
+              "
+              [title]="tr('tree.toggleTitle')"
               (click)="$event.stopPropagation()"
               (change)="toggle(node)"
             />
@@ -101,13 +106,13 @@ import {
             <span class="joiner">{{ node.joiner }}</span>
           }
           @if (node.negate) {
-            <span class="joiner not">NICHT</span>
+            <span class="joiner not">{{ tr('tree.not') }}</span>
           }
           @if (editing() === node.id) {
             <input
               #nameInput
               class="name"
-              aria-label="Name des Filters, Enter speichert, Escape bricht ab"
+              [attr.aria-label]="tr('tree.filterNameAria')"
               maxlength="80"
               [value]="draftName()"
               (click)="$event.stopPropagation()"
@@ -131,7 +136,7 @@ import {
             }
           }
           @if (node.error) {
-            <span class="err-mark" aria-hidden="true">Fehler</span>
+            <span class="err-mark" aria-hidden="true">{{ tr('common.error') }}</span>
           }
           @if (node.kind === 'expr-group') {
             <button
@@ -139,19 +144,21 @@ import {
               class="op"
               tabindex="-1"
               [attr.aria-label]="
-                'Verknüpfung ' + (node.op === 'and' ? 'UND' : 'ODER') + ', umschalten'
+                tr('tree.toggleOpAria', {
+                  op: node.op === 'and' ? tr('tree.opAnd') : tr('tree.opOr'),
+                })
               "
-              title="UND/ODER umschalten (Enter)"
+              [title]="tr('tree.toggleOpTitle')"
               (click)="toggleGroupOp(node, $event)"
             >
-              {{ node.op === 'and' ? 'UND' : 'ODER' }}
+              {{ node.op === 'and' ? tr('tree.opAnd') : tr('tree.opOr') }}
             </button>
             <button
               type="button"
               class="add"
               tabindex="-1"
-              title="Bedingung hinzufügen (A)"
-              aria-label="Bedingung hinzufügen"
+              [title]="tr('tree.addConditionTitle')"
+              [attr.aria-label]="tr('tree.addConditionAria')"
               (click)="startAdd(node, $event)"
             >
               +
@@ -160,8 +167,8 @@ import {
               type="button"
               class="add"
               tabindex="-1"
-              title="Gruppe hinzufügen (Shift+A)"
-              aria-label="Gruppe hinzufügen"
+              [title]="tr('tree.addGroupTitle')"
+              [attr.aria-label]="tr('tree.addGroupAria')"
               (click)="addGroup(node, $event)"
             >
               +( )
@@ -172,8 +179,8 @@ import {
               type="button"
               class="add"
               tabindex="-1"
-              title="Bedingung hinzufügen (A)"
-              aria-label="Bedingung hinzufügen"
+              [title]="tr('tree.addConditionTitle')"
+              [attr.aria-label]="tr('tree.addConditionAria')"
               (click)="startAdd(node, $event)"
             >
               +
@@ -188,13 +195,10 @@ import {
               class="tab-open"
               tabindex="-1"
               [disabled]="!!sessions.filterTabLimit(session)"
-              [title]="
-                sessions.filterTabLimit(session) ??
-                'Als Tab öffnen: das Ergebnis in einem neuen Tab weiter filtern (T)'
-              "
+              [title]="sessions.filterTabLimit(session) ?? tr('tree.openAsTabTitle')"
               (click)="openTab(node, $event)"
             >
-              ⧉ Tab
+              {{ tr('tree.openAsTabButton') }}
             </button>
           }
           @if (node.kind === 'active-filter' && editing() !== node.id) {
@@ -202,10 +206,10 @@ import {
               type="button"
               class="save"
               tabindex="-1"
-              title="Filter unter einem Namen speichern (Enter)"
+              [title]="tr('tree.saveFilterTitle')"
               (click)="startSave(node, $event)"
             >
-              Speichern
+              {{ tr('common.save') }}
             </button>
           }
           @if (removable(node)) {
@@ -213,7 +217,7 @@ import {
               type="button"
               class="remove"
               tabindex="-1"
-              [attr.aria-label]="node.label + ' entfernen'"
+              [attr.aria-label]="tr('tree.removeNodeAria', { label: node.label })"
               [title]="removeTitle(node)"
               (click)="remove(node, $event)"
             >
@@ -363,6 +367,7 @@ import {
   `,
 })
 export class LogTreeComponent {
+  protected readonly tr = tr;
   protected readonly sessions = inject(LogSessionService);
   private readonly settingsService = inject(SettingsService);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
@@ -433,11 +438,11 @@ export class LogTreeComponent {
   }
 
   protected removeTitle(node: TreeNode): string {
-    if (node.kind === 'saved') return 'Gespeicherten Filter löschen (Entf)';
+    if (node.kind === 'saved') return tr('tree.removeSavedFilter');
     if (node.exprId) {
-      return node.exprRoot ? 'Alle Bedingungen entfernen (Entf)' : 'Entfernen (Entf)';
+      return node.exprRoot ? tr('tree.removeAllConditions') : tr('tree.removeGeneric');
     }
-    return node.kind === 'filter-levels' ? 'Alle Level zeigen (Entf)' : 'Suche entfernen (Entf)';
+    return node.kind === 'filter-levels' ? tr('tree.showAllLevels') : tr('tree.removeSearch');
   }
 
   // ---------------------------------------------------------------- filter tree (prompt 010)

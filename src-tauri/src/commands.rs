@@ -847,25 +847,72 @@ pub struct MenuAccelerator {
     pub shortcut: Option<String>,
 }
 
+/// Remembers the current menu accelerators so rebuilding the native menu on a language change keeps them.
+#[derive(Default)]
+pub struct MenuState {
+    accelerators: std::sync::Mutex<Vec<MenuAccelerator>>,
+}
+
 /// Prompt 021: the accelerators of the menu entries follow the keymap. Shortcuts a menu cannot carry (chords,
 /// plain keys) leave the entry without one; the page handles them. Unknown ids are refused.
 #[tauri::command]
-pub fn set_menu_accelerators(app: AppHandle, items: Vec<MenuAccelerator>) -> AppResult<()> {
-    use crate::menu_accel::{native_accelerator, MENU_ACTIONS};
+pub fn set_menu_accelerators(
+    app: AppHandle,
+    state: State<'_, MenuState>,
+    items: Vec<MenuAccelerator>,
+) -> AppResult<()> {
+    validate_menu_accelerators(&items)?;
+    *state.accelerators.lock().unwrap_or_else(|e| e.into_inner()) = items.clone();
+    apply_menu_accelerators(&app, &items)
+}
+
+/// Rebuilds the native menu in the chosen language (or system locale) and re-applies the active accelerators.
+#[tauri::command]
+pub fn set_menu_language(
+    app: AppHandle,
+    state: State<'_, MenuState>,
+    language: String,
+    system_lang: Option<String>,
+) -> AppResult<()> {
+    let locale = crate::i18n::resolve_locale(&language, system_lang.as_deref());
+    let menu = crate::build_menu_for(&app, locale)
+        .map_err(|e| AppError::new(ErrorCode::Io, e.to_string()))?;
+    app.set_menu(menu)
+        .map_err(|e| AppError::new(ErrorCode::Io, e.to_string()))?;
+    let saved = state
+        .accelerators
+        .lock()
+        .unwrap_or_else(|e| e.into_inner())
+        .clone();
+    if !saved.is_empty() {
+        apply_menu_accelerators(&app, &saved)?;
+    }
+    Ok(())
+}
+
+fn validate_menu_accelerators(items: &[MenuAccelerator]) -> AppResult<()> {
+    use crate::menu_accel::MENU_ACTIONS;
     if items.len() > MENU_ACTIONS.len() {
         return Err(AppError::new(
             ErrorCode::Unsupported,
             "too many menu entries",
         ));
     }
+    for item in items {
+        if !MENU_ACTIONS.contains(&item.id.as_str()) {
+            return Err(AppError::new(ErrorCode::Unsupported, "not a menu entry"));
+        }
+    }
+    Ok(())
+}
+
+fn apply_menu_accelerators(app: &AppHandle, items: &[MenuAccelerator]) -> AppResult<()> {
+    use crate::menu_accel::native_accelerator;
     let Some(menu) = app.menu() else {
         return Ok(());
     };
     let macos = cfg!(target_os = "macos");
     for item in items {
-        if !MENU_ACTIONS.contains(&item.id.as_str()) {
-            return Err(AppError::new(ErrorCode::Unsupported, "not a menu entry"));
-        }
         let accelerator = item
             .shortcut
             .as_deref()

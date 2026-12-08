@@ -4,6 +4,7 @@
  * evaluates per entry; disabled nodes and empty groups drop out. Levels and search of the toolbar stay
  * separate, they are an implicit AND above the tree.
  */
+import { tr } from '../../core/i18n/i18n';
 import {
   FieldOp,
   FilterCond,
@@ -222,21 +223,39 @@ export function sameTree(a: FilterGroupNode | null, b: FilterGroupNode | null): 
 // ------------------------------------------------------------------ texts
 
 export const COND_TYPE_LABELS: Record<FilterCondType, string> = {
-  text: 'Text',
-  level: 'Level',
-  field: 'Feld',
-  time: 'Zeit',
-  range: 'Abschnitt',
-  lines: 'Zeilen',
+  get text() {
+    return tr('condition.type.text');
+  },
+  get level() {
+    return tr('condition.type.levels');
+  },
+  get field() {
+    return tr('condition.type.field');
+  },
+  get time() {
+    return tr('condition.type.time');
+  },
+  get range() {
+    return tr('condition.type.section');
+  },
+  get lines() {
+    return tr('condition.type.lines');
+  },
 };
 
 export const FIELD_OP_LABELS: Record<FieldOp, string> = {
   eq: '=',
-  contains: 'enthält',
-  regex: 'Regex',
+  get contains() {
+    return tr('condition.op.contains');
+  },
+  get regex() {
+    return tr('condition.op.regex');
+  },
   gt: '>',
   lt: '<',
-  between: 'zwischen',
+  get between() {
+    return tr('condition.op.between');
+  },
 };
 
 function pattern(query: SearchQuery): string {
@@ -250,35 +269,44 @@ export function describeCond(cond: FilterCond, columnLabel?: (id: string) => str
     case 'text':
       return pattern(cond);
     case 'level':
-      return `Level ${describeLevels(new Set(cond.levels))}`;
+      return `${tr('condition.type.levels')} ${describeLevels(new Set(cond.levels))}`;
     case 'field': {
       const column = columnLabel?.(cond.column) ?? cond.column;
-      if (cond.op === 'between') return `${column} zwischen ${cond.value} und ${cond.value2 ?? ''}`;
+      if (cond.op === 'between') {
+        return `${column} ${FIELD_OP_LABELS.between} ${cond.value} ${tr('condition.and')} ${cond.value2 ?? ''}`;
+      }
       const value = cond.op === 'regex' ? `/${cond.value}/` : cond.value;
       return `${column} ${FIELD_OP_LABELS[cond.op]} ${value}`;
     }
     case 'time':
-      if (cond.from && cond.to) return `Zeit ${cond.from} – ${cond.to}`;
-      if (cond.from) return `Zeit ab ${cond.from}`;
-      return `Zeit bis ${cond.to ?? ''}`;
+      if (cond.from && cond.to) {
+        return tr('condition.desc.timeRange', { from: cond.from, to: cond.to });
+      }
+      if (cond.from) return tr('condition.desc.timeFrom', { from: cond.from });
+      return tr('condition.desc.timeTo', { to: cond.to ?? '' });
     case 'range': {
       const start = pattern(cond.start);
-      const end = cond.end?.text ? ` bis ${pattern(cond.end)}` : ' bis Ende';
-      return `Abschnitt ${start}${end}${cond.inclusive ? '' : ' (ohne Marken)'}`;
+      const end = cond.end?.text ? pattern(cond.end) : tr('condition.end');
+      const suffix = cond.inclusive ? '' : tr('condition.desc.withoutMarks');
+      return tr('condition.desc.section', { start, end, suffix });
     }
     case 'lines': {
       const first = cond.first ?? null;
       const last = cond.last ?? null;
-      if (first !== null && last !== null) return `Zeilen ${first + 1}–${last + 1}`;
-      if (first !== null) return `ab Zeile ${first + 1}`;
-      return `bis Zeile ${(last ?? 0) + 1}`;
+      if (first !== null && last !== null) {
+        return tr('condition.desc.linesRange', { from: first + 1, to: last + 1 });
+      }
+      if (first !== null) return tr('condition.desc.linesFrom', { from: first + 1 });
+      return tr('condition.desc.linesTo', { to: (last ?? 0) + 1 });
     }
   }
 }
 
 export function describeNode(node: FilterNode, columnLabel?: (id: string) => string): string {
   if (node.label) return node.label;
-  if (node.kind === 'group') return node.op === 'and' ? 'Gruppe (UND)' : 'Gruppe (ODER)';
+  if (node.kind === 'group') {
+    return node.op === 'and' ? tr('condition.desc.groupAnd') : tr('condition.desc.groupOr');
+  }
   return describeCond(node.cond, columnLabel);
 }
 
@@ -289,8 +317,10 @@ export function describeTree(tree: FilterGroupNode | null): string {
     const body =
       e.kind === 'cond'
         ? describeCond(e.cond)
-        : `(${e.children.map(text).join(e.op === 'and' ? ' UND ' : ' ODER ')})`;
-    return e.negate ? `NICHT ${body}` : body;
+        : `(${e.children
+            .map(text)
+            .join(e.op === 'and' ? ` ${tr('tree.opAnd')} ` : ` ${tr('tree.opOr')} `)})`;
+    return e.negate ? `${tr('tree.notPrefix')}${body}` : body;
   };
   if (!expr) return '';
   const all = text(expr);

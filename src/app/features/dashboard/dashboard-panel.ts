@@ -11,6 +11,7 @@ import {
   untracked,
 } from '@angular/core';
 import { toAppError } from '../../core/errors/app-error';
+import { tr } from '../../core/i18n/i18n';
 import { LogApi } from '../../core/log/log-api';
 import { ReportResult } from '../../core/log/log.models';
 import { HEIGHTS, PANEL_KINDS, PanelDef, resized } from './dashboard-model';
@@ -63,9 +64,9 @@ const TABLE_ROWS = 500;
         <h3 [title]="p.title">{{ p.title }}</h3>
         <span class="meta">
           @if (running()) {
-            <span class="busy">läuft …</span>
+            <span class="busy">{{ tr('dashboard.panel.running') }}</span>
           } @else if (result(); as r) {
-            {{ r.rows.length }} Zeilen · {{ fmt(r.elapsedMs) }} ms
+            {{ tr('dashboard.panel.meta', { rows: r.rows.length, ms: fmt(r.elapsedMs) }) }}
           }
         </span>
         <span class="tools">
@@ -74,18 +75,23 @@ const TABLE_ROWS = 500;
             class="edit"
             [attr.aria-expanded]="editing()"
             [attr.aria-controls]="'editor-' + p.id"
-            title="SQL, Titel und Diagrammart bearbeiten"
+            [title]="tr('dashboard.panel.editSqlTitle')"
             (click)="editing.set(!editing())"
           >
             ✎ SQL
           </button>
-          <button type="button" title="Neu ausführen" aria-label="Neu ausführen" (click)="run()">
+          <button
+            type="button"
+            [title]="tr('dashboard.panel.rerunTitle')"
+            [attr.aria-label]="tr('dashboard.panel.rerunTitle')"
+            (click)="run()"
+          >
             ↻
           </button>
           <button
             type="button"
-            aria-label="Schmaler"
-            title="Schmaler"
+            [attr.aria-label]="tr('dashboard.panel.narrower')"
+            [title]="tr('dashboard.panel.narrower')"
             [disabled]="p.width === 1"
             (click)="size('narrower')"
           >
@@ -93,8 +99,8 @@ const TABLE_ROWS = 500;
           </button>
           <button
             type="button"
-            aria-label="Breiter"
-            title="Breiter"
+            [attr.aria-label]="tr('dashboard.panel.wider')"
+            [title]="tr('dashboard.panel.wider')"
             [disabled]="p.width === 4"
             (click)="size('wider')"
           >
@@ -102,8 +108,8 @@ const TABLE_ROWS = 500;
           </button>
           <button
             type="button"
-            aria-label="Niedriger"
-            title="Niedriger"
+            [attr.aria-label]="tr('dashboard.panel.shorter')"
+            [title]="tr('dashboard.panel.shorter')"
             [disabled]="p.height === 's'"
             (click)="size('lower')"
           >
@@ -111,24 +117,34 @@ const TABLE_ROWS = 500;
           </button>
           <button
             type="button"
-            aria-label="Höher"
-            title="Höher"
+            [attr.aria-label]="tr('dashboard.panel.taller')"
+            [title]="tr('dashboard.panel.taller')"
             [disabled]="p.height === 'l'"
             (click)="size('taller')"
           >
             ⤓
           </button>
-          <button type="button" aria-label="Nach vorn" title="Nach vorn" (click)="move.emit(-1)">
+          <button
+            type="button"
+            [attr.aria-label]="tr('dashboard.panel.moveEarlier')"
+            [title]="tr('dashboard.panel.moveEarlier')"
+            (click)="move.emit(-1)"
+          >
             ↑
           </button>
-          <button type="button" aria-label="Nach hinten" title="Nach hinten" (click)="move.emit(1)">
+          <button
+            type="button"
+            [attr.aria-label]="tr('dashboard.panel.moveLater')"
+            [title]="tr('dashboard.panel.moveLater')"
+            (click)="move.emit(1)"
+          >
             ↓
           </button>
           <button
             type="button"
             class="remove"
-            aria-label="Panel entfernen"
-            title="Panel entfernen"
+            [attr.aria-label]="tr('dashboard.panel.remove')"
+            [title]="tr('dashboard.panel.remove')"
             (click)="remove.emit()"
           >
             ×
@@ -139,7 +155,7 @@ const TABLE_ROWS = 500;
         <form class="editor" [id]="'editor-' + p.id" (submit)="$event.preventDefault(); apply()">
           <div class="row">
             <label>
-              Titel
+              {{ tr('dashboard.panel.titleLabel') }}
               <input
                 type="text"
                 name="title"
@@ -149,7 +165,7 @@ const TABLE_ROWS = 500;
               />
             </label>
             <label>
-              Diagramm
+              {{ tr('dashboard.panel.chartLabel') }}
               <select name="kind" (change)="setKind($event)">
                 @for (k of kinds; track k.kind) {
                   <option [value]="k.kind" [selected]="k.kind === p.kind">{{ k.label }}</option>
@@ -158,7 +174,7 @@ const TABLE_ROWS = 500;
             </label>
           </div>
           <label class="sql">
-            SQL (SQLite) – Ausführen mit ⌘/Strg+Enter
+            {{ tr('dashboard.panel.sqlLabel') }}
             <textarea
               name="sql"
               rows="6"
@@ -169,7 +185,7 @@ const TABLE_ROWS = 500;
             ></textarea>
           </label>
           <div class="row">
-            <button type="submit" class="primary">Ausführen</button>
+            <button type="submit" class="primary">{{ tr('dashboard.panel.runButton') }}</button>
           </div>
         </form>
       }
@@ -183,7 +199,7 @@ const TABLE_ROWS = 500;
           }
           @if (suggestion(); as spec) {
             <button type="button" (click)="useInterval(spec)">
-              Mit bucket(ts, '{{ spec }}') ausführen
+              {{ tr('dashboard.panel.runWithBucket', { spec }) }}
             </button>
           }
         </p>
@@ -207,7 +223,9 @@ const TABLE_ROWS = 500;
                       <tr
                         [class.link]="line !== null"
                         [attr.tabindex]="line !== null ? 0 : null"
-                        [attr.title]="line !== null ? 'Zeile ' + line + ' im Log zeigen' : null"
+                        [attr.title]="
+                          line !== null ? tr('dashboard.panel.showLine', { line }) : null
+                        "
                         (click)="line !== null && openLine(line)"
                         (keydown.enter)="line !== null && openLine(line)"
                       >
@@ -235,7 +253,9 @@ const TABLE_ROWS = 500;
             }
           }
         } @else if (!error()) {
-          <p class="empty">{{ running() ? 'Abfrage läuft …' : 'Noch nicht ausgeführt' }}</p>
+          <p class="empty">
+            {{ running() ? tr('dashboard.panel.queryRunning') : tr('dashboard.panel.notRunYet') }}
+          </p>
         }
       </div>
     </section>
@@ -410,12 +430,17 @@ export class DashboardPanelComponent implements OnInit {
   readonly move = output<-1 | 1>();
   readonly picked = output<PanelPick>();
 
+  protected readonly tr = tr;
   protected readonly kinds = PANEL_KINDS;
   protected readonly editing = signal(false);
   protected readonly draft = signal('');
   protected readonly running = signal(false);
   protected readonly result = signal<ReportResult | null>(null);
-  protected readonly error = signal<string | null>(null);
+  private readonly rawError = signal<string | null>(null);
+  protected readonly error = computed(() => {
+    const m = this.rawError();
+    return m === null ? null : describeQueryError(m);
+  });
   protected readonly chart = computed(() => {
     const r = this.result();
     return r
@@ -442,16 +467,20 @@ export class DashboardPanelComponent implements OnInit {
     const notes: string[] = [];
     const r = this.result();
     const d = this.chart();
-    if (r?.truncated) notes.push('Nur die ersten 10 000 Zeilen (oder 32 MB) des Ergebnisses.');
+    if (r?.truncated) notes.push(tr('dashboard.panel.noteTruncated'));
     if (this.shown() === 'table' && (r?.rows.length ?? 0) > TABLE_ROWS) {
-      notes.push(`Tabelle zeigt die ersten ${TABLE_ROWS} Zeilen.`);
+      notes.push(tr('dashboard.panel.noteTableLimit', { max: TABLE_ROWS }));
     }
-    if (d.skipped > 0) notes.push(`${d.skipped} Zeilen ohne Zeit ausgelassen.`);
-    if (d.droppedSeries > 0) notes.push(`${d.droppedSeries} weitere Reihen nicht gezeigt.`);
+    if (d.skipped > 0) notes.push(tr('dashboard.panel.noteSkippedTime', { count: d.skipped }));
+    if (d.droppedSeries > 0) {
+      notes.push(tr('dashboard.panel.noteDroppedSeries', { count: d.droppedSeries }));
+    }
     if (this.panel().kind !== this.shown() && this.shown() === 'bars') {
-      notes.push('Ohne Zeitachse als Säulen.');
+      notes.push(tr('dashboard.panel.noteNoTimeAxis'));
     }
-    if (this.suggestion()) notes.push(`Mehr als ${formatNumber(MAX_POINTS)} Punkte je Reihe.`);
+    if (this.suggestion()) {
+      notes.push(tr('dashboard.panel.noteTooManyPoints', { max: formatNumber(MAX_POINTS) }));
+    }
     return notes;
   });
 
@@ -486,12 +515,12 @@ export class DashboardPanelComponent implements OnInit {
       const result = await this.api.runReport(this.sessionId(), sql, this.panel().id);
       if (sql !== this.lastSql) return;
       this.result.set(result);
-      this.error.set(null);
+      this.rawError.set(null);
     } catch (e) {
       if (sql !== this.lastSql) return;
       const err = toAppError(e);
       if (err.message.includes('cancelled by a newer query')) return;
-      this.error.set(describeQueryError(err.message));
+      this.rawError.set(err.message);
       this.result.set(null);
     } finally {
       if (sql === this.lastSql) {
@@ -518,7 +547,8 @@ export class DashboardPanelComponent implements OnInit {
   }
 
   protected setTitle(event: Event): void {
-    const title = (event.target as HTMLInputElement).value.trim().slice(0, 120) || 'Panel';
+    const title =
+      (event.target as HTMLInputElement).value.trim().slice(0, 120) || tr('dashboard.panelDefault');
     this.changed.emit({ ...this.panel(), title });
   }
 

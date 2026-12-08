@@ -30,6 +30,7 @@ import {
   TableOptionsIf,
   TrueFn,
 } from '@guiexpert/table';
+import { activeLocale, tr, trPlural } from '../../core/i18n/i18n';
 import { SettingsService } from '../../core/settings/settings.service';
 import { formatCount } from '../../shared/format';
 import {
@@ -128,21 +129,23 @@ interface ColumnMenu {
   returnTo: HTMLElement | null;
 }
 
-const BASE_OPTIONS: TableOptionsIf = {
-  ...new TableOptions(),
-  hoverRowVisible: false,
-  hoverColumnVisible: false,
-  columnsResizable: false,
-  columnsDraggable: false,
-  horizontalBorderVisible: false,
-  verticalBorderVisible: false,
-  headerSeparatorBorderVisible: false,
-  fixedWestSeparatorBorderVisible: false,
-  tableTopBorderVisible: false,
-  tableBottomBorderVisible: false,
-  shortcutActionsDisabled: true,
-  ariaLabel: 'Logzeilen',
-};
+function baseOptions(): TableOptionsIf {
+  return {
+    ...new TableOptions(),
+    hoverRowVisible: false,
+    hoverColumnVisible: false,
+    columnsResizable: false,
+    columnsDraggable: false,
+    horizontalBorderVisible: false,
+    verticalBorderVisible: false,
+    headerSeparatorBorderVisible: false,
+    fixedWestSeparatorBorderVisible: false,
+    tableTopBorderVisible: false,
+    tableBottomBorderVisible: false,
+    shortcutActionsDisabled: true,
+    ariaLabel: tr('table.ariaLabel'),
+  };
+}
 
 /**
  * The log in the GuiExpert Table (prompt 003). Own scroll model (line + pixel offset, `viewport-logic.ts`); the table
@@ -189,10 +192,16 @@ const BASE_OPTIONS: TableOptionsIf = {
     }
     @if (session().newLines() > 0) {
       <button type="button" class="new-lines" (click)="jumpToEnd()">
-        ▼ {{ formatCount(session().newLines()) }} neue Zeilen
+        {{
+          trPlural('table.newLines', session().newLines(), {
+            count: formatCount(session().newLines()),
+          })
+        }}
       </button>
     } @else if (!session().follow()) {
-      <button type="button" class="new-lines quiet" (click)="jumpToEnd()">▼ Ans Ende</button>
+      <button type="button" class="new-lines quiet" (click)="jumpToEnd()">
+        {{ tr('table.toEnd') }}
+      </button>
     }
     @if (menu(); as m) {
       <app-column-menu
@@ -229,6 +238,8 @@ export class LogTableViewComponent implements OnInit, OnDestroy {
   private readonly actions = inject(ActionService);
   private offActions: () => void = () => undefined;
 
+  protected readonly tr = tr;
+  protected readonly trPlural = trPlural;
   protected readonly formatCount = formatCount;
   protected readonly fontSize = computed(() => this.settings().fontSize);
   /** The gutter is shown: line numbers on, or a merge (it carries the source of each line). */
@@ -243,9 +254,10 @@ export class LogTableViewComponent implements OnInit, OnDestroy {
   );
   /** What the table is built from; equal keys keep the table (a new revision with the same columns, too). */
   private readonly structure = computed(() => {
+    const locale = activeLocale();
     const set = this.session().columns();
-    if (!this.columnView() || !set) return 'raw';
-    return `${set.profileId}\n${set.columns.map((c) => `${c.id}:${c.label}`).join('\n')}\n${this.headerH()}`;
+    if (!this.columnView() || !set) return `${locale}\nraw`;
+    return `${locale}\n${set.profileId}\n${set.columns.map((c) => `${c.id}:${c.label}`).join('\n')}\n${this.headerH()}`;
   });
   protected readonly config = computed<TableConfig>(() => {
     this.structure();
@@ -276,9 +288,9 @@ export class LogTableViewComponent implements OnInit, OnDestroy {
 
   protected readonly emptyText = computed(() => {
     const update = this.session().update();
-    if (update.filterPending) return 'Filter wird berechnet …';
-    if (update.totalLines === 0) return 'Datei ist leer, warte auf neue Zeilen …';
-    return `Keine passenden Zeilen (${formatCount(update.totalLines)} ausgeblendet)`;
+    if (update.filterPending) return tr('table.calculatingFilter');
+    if (update.totalLines === 0) return tr('table.emptyWaiting');
+    return tr('table.noMatchingLines', { total: formatCount(update.totalLines) });
   });
 
   /** What the table drew last; a hard repaint only when count or height changed. */
@@ -498,7 +510,7 @@ export class LogTableViewComponent implements OnInit, OnDestroy {
         area,
         profileId: null,
         columns: [],
-        options: BASE_OPTIONS,
+        options: baseOptions(),
         model: TableFactory.createTableModel({
           bodyAreaModel: area,
           columnDefs: [gutter, new ColumnDef(ID_TEXT, '', new Size(800, 'px'))],
@@ -528,7 +540,7 @@ export class LogTableViewComponent implements OnInit, OnDestroy {
       profileId: set.profileId,
       columns,
       options: {
-        ...BASE_OPTIONS,
+        ...baseOptions(),
         columnsResizable: true,
         columnsDraggable: true,
         columnResizeHandleWidthInPx: 6,
@@ -1099,7 +1111,7 @@ export class LogTableViewComponent implements OnInit, OnDestroy {
     const cell = base.find((c) => c.column.id === columnId);
     const at = locateSelection(line.text, marked, cell?.span ?? null);
     if (!at) {
-      this.sessions.showFindMessage(session, 'Markierung nicht in der Zeile gefunden');
+      this.sessions.showFindMessage(session, tr('table.selectionNotFound'));
       return;
     }
     const inside = (c: (typeof base)[number]) => c.span[0] <= at[0] && at[1] <= c.span[1];

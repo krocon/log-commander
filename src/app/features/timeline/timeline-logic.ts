@@ -1,3 +1,4 @@
+import { tr } from '../../core/i18n/i18n';
 import { TimeAnchor, TimeRange, Timeline, TimelineBucket } from '../../core/log/log.models';
 import { formatCount } from '../../shared/format';
 
@@ -315,15 +316,19 @@ export function bucketTooltip(timeline: Timeline, index: number): string {
   const when = `${formatTime(start, date)}–${formatTime(end)}`;
   const gap = outages(timeline).find((g) => g.from < end && g.to > start);
   if (gap) {
-    return `keine Einträge ${formatTime(gap.from, date)}–${formatTime(gap.to)}`;
+    return tr('timeline.gapTooltip', {
+      from: formatTime(gap.from, date),
+      to: formatTime(gap.to),
+    });
   }
-  if (!(b.all > 0)) return `${when}: keine Einträge`;
+  if (!(b.all > 0)) return tr('timeline.bucketEmpty', { when });
   const levels = [
     b.fatal > 0 ? `${approx(b.fatal)} FATAL` : '',
     b.error > 0 ? `${approx(b.error)} ERROR` : '',
     b.warn > 0 ? `${approx(b.warn)} WARN` : '',
   ].filter(Boolean);
-  return `${when}: ${approx(b.all)} Einträge${levels.length ? ` (${levels.join(', ')})` : ''}`;
+  const base = tr('timeline.bucketCount', { when, count: approx(b.all) });
+  return levels.length ? `${base} (${levels.join(', ')})` : base;
 }
 
 /** Entries outside the axis, for the hint at its edges (outliers like a year 1970 line). */
@@ -331,14 +336,20 @@ export function outsideText(timeline: Timeline): string {
   const parts: string[] = [];
   const date = true;
   if (timeline.before > 0) {
-    const since = timeline.min !== null ? ` ab ${formatTime(timeline.min, date)}` : '';
-    parts.push(`${formatCount(timeline.before)} früher${since}`);
+    const since =
+      timeline.min !== null
+        ? tr('timeline.outsideSince', { time: formatTime(timeline.min, date) })
+        : '';
+    parts.push(tr('timeline.outsideEarlier', { count: formatCount(timeline.before), since }));
   }
   if (timeline.after > 0) {
-    const until = timeline.max !== null ? ` bis ${formatTime(timeline.max, date)}` : '';
-    parts.push(`${formatCount(timeline.after)} später${until}`);
+    const until =
+      timeline.max !== null
+        ? tr('timeline.outsideUntil', { time: formatTime(timeline.max, date) })
+        : '';
+    parts.push(tr('timeline.outsideLater', { count: formatCount(timeline.after), until }));
   }
-  return parts.length ? `Außerhalb der Achse: ${parts.join(', ')}` : '';
+  return parts.length ? tr('timeline.outsideAxis', { parts: parts.join(', ') }) : '';
 }
 
 /**
@@ -346,11 +357,14 @@ export function outsideText(timeline: Timeline): string {
  * errors and the longest outage, e.g. „Spitze 10:42 mit 312 Fehlern“.
  */
 export function timelineSummary(timeline: Timeline): string {
-  if (!timeline.hasTimes) return 'Zeitstrahl: keine Zeitstempel erkannt';
+  if (!timeline.hasTimes) return tr('timeline.summaryNoTimestamps');
   const date = needsDate(timeline.from, timeline.to);
   const parts = [
-    `Zeitstrahl ${formatTime(timeline.from, date, false)}–${formatTime(timeline.to, date, false)}`,
-    `${formatCount(timeline.entries)} Einträge`,
+    tr('timeline.summarySpan', {
+      from: formatTime(timeline.from, date, false),
+      to: formatTime(timeline.to, date, false),
+    }),
+    tr('timeline.summaryEntries', { count: formatCount(timeline.entries) }),
   ];
   const n = timeline.buckets.length;
   if (n > 0) {
@@ -365,14 +379,20 @@ export function timelineSummary(timeline: Timeline): string {
     });
     if (best >= 0 && most >= 0.5) {
       const at = timeline.from + ((best + 0.5) * (timeline.to - timeline.from)) / n;
-      parts.push(`Spitze ${formatTime(at, date, false)} mit ${approx(most)} Fehlern`);
+      parts.push(
+        tr('timeline.summaryPeak', { when: formatTime(at, date, false), count: approx(most) }),
+      );
     }
   }
   const gaps = outages(timeline);
   if (gaps.length > 0) {
     const longest = gaps.reduce((a, b) => (b.to - b.from > a.to - a.from ? b : a));
+    const from = formatTime(longest.from, date, false);
+    const to = formatTime(longest.to, false, false);
     parts.push(
-      `${gaps.length === 1 ? 'Lücke' : `${gaps.length} Lücken, längste`} ${formatTime(longest.from, date, false)}–${formatTime(longest.to, false, false)}`,
+      gaps.length === 1
+        ? tr('timeline.summaryGapSingle', { from, to })
+        : tr('timeline.summaryGapMany', { count: gaps.length, from, to }),
     );
   }
   return parts.join(', ');

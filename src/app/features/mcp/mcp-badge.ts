@@ -6,6 +6,7 @@ import {
   inject,
   viewChild,
 } from '@angular/core';
+import { tr, trPlural } from '../../core/i18n/i18n';
 import { LogSessionService } from '../sessions/log-session.service';
 import { McpService } from './mcp.service';
 import { historyResult, historyTime } from './mcp-texts';
@@ -31,13 +32,19 @@ import { historyResult, historyTime } from './mcp-texts';
         [title]="title()"
         (click)="open.set(!open())"
       >
-        <span class="dot" aria-hidden="true"></span>KI
+        <span class="dot" aria-hidden="true"></span>{{ tr('mcp.badgeLabel') }}
         @if (connections() > 1) {
           <span>({{ connections() }})</span>
         }
       </button>
       @if (open()) {
-        <div class="panel" role="dialog" aria-label="KI-Steuerung" tabindex="-1" #panel>
+        <div
+          class="panel"
+          role="dialog"
+          [attr.aria-label]="tr('mcp.badgeAria')"
+          tabindex="-1"
+          #panel
+        >
           <p class="state" role="status">{{ title() }}</p>
           @if (sessions.active(); as tab) {
             <label class="hide">
@@ -47,10 +54,10 @@ import { historyResult, historyTime } from './mcp-texts';
                 [disabled]="mcp.isHidden(tab) && !tab.aiHidden()"
                 (change)="mcp.toggleHidden(tab)"
               />
-              „{{ tab.tabLabel() }}“ vor der KI verbergen
+              {{ tr('mcp.hideTabFromAi', { label: tab.tabLabel() }) }}
             </label>
           }
-          <h3>Letzte Aufrufe</h3>
+          <h3>{{ tr('mcp.recentCalls') }}</h3>
           @if (mcp.history().length) {
             <ol class="history">
               @for (h of mcp.history(); track $index) {
@@ -65,14 +72,14 @@ import { historyResult, historyTime } from './mcp-texts';
               }
             </ol>
           } @else {
-            <p class="empty">Noch keine Aufrufe.</p>
+            <p class="empty">{{ tr('mcp.noCallsYet') }}</p>
           }
           <div class="actions">
             <button type="button" [disabled]="!mcp.history().length" (click)="mcp.clearHistory()">
-              Verlauf leeren
+              {{ tr('mcp.clearHistory') }}
             </button>
             <button type="button" [disabled]="!mcp.connected()" (click)="mcp.disconnect()">
-              KI trennen
+              {{ tr('mcp.disconnect') }}
             </button>
           </div>
         </div>
@@ -181,6 +188,7 @@ import { historyResult, historyTime } from './mcp-texts';
   `,
 })
 export class McpBadgeComponent {
+  protected readonly tr = tr;
   protected readonly mcp = inject(McpService);
   protected readonly sessions = inject(LogSessionService);
   private readonly toggle = viewChild<ElementRef<HTMLButtonElement>>('toggle');
@@ -188,13 +196,9 @@ export class McpBadgeComponent {
   protected readonly connections = computed(() => this.mcp.info()?.connections ?? 0);
   protected readonly title = computed(() => {
     const info = this.mcp.info();
-    if (!info?.enabled) return 'KI-Steuerung aus (Einstellungen)';
+    if (!info?.enabled) return tr('mcp.titleOff');
     const n = info.connections;
-    return n === 0
-      ? 'KI-Steuerung an, keine KI verbunden'
-      : n === 1
-        ? 'Eine KI verbunden'
-        : `${n} KIs verbunden`;
+    return n === 0 ? tr('mcp.titleNoneConnected') : trPlural('mcp.titleConnected', n);
   });
   protected readonly time = historyTime;
   protected readonly result = historyResult;

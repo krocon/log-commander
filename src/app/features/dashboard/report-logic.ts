@@ -1,3 +1,4 @@
+import { currentIntlLocale, tr } from '../../core/i18n/i18n';
 import { LEVELS, Level, ReportResult, ReportValue } from '../../core/log/log.models';
 
 /** Points per series above which a larger bucket is suggested (not thinned out silently). */
@@ -71,7 +72,7 @@ function numericColumns(result: ReportResult): number[] {
 }
 
 function label(value: ReportValue): string {
-  if (value === null) return '(leer)';
+  if (value === null) return tr('dashboard.chart.emptyLabel');
   return String(value);
 }
 
@@ -99,11 +100,11 @@ const empty = (result: ReportResult, message: string): ChartData => ({
  * Missing combinations and NULL are gaps (`null`).
  */
 export function toChartData(result: ReportResult, stepHint: number | null = null): ChartData {
-  if (result.columns.length === 0) return empty(result, 'Keine Spalten');
-  if (result.rows.length === 0) return empty(result, 'Keine Zeilen');
+  if (result.columns.length === 0) return empty(result, tr('dashboard.err.noColumns'));
+  if (result.rows.length === 0) return empty(result, tr('dashboard.err.noRows'));
   const numeric = numericColumns(result);
   if (numeric.length === 0) {
-    return empty(result, 'Keine Zahlenspalte: Diagramme brauchen nach der ersten Spalte eine Zahl');
+    return empty(result, tr('dashboard.err.noNumericColumn'));
   }
   const time = isTimeAxis(result);
   let splitIndex: number | null = null;
@@ -189,7 +190,7 @@ export function toChartData(result: ReportResult, stepHint: number | null = null
     step: time ? (stepHint ?? smallestStep(x)) : null,
     skipped,
     droppedSeries: dropped.size,
-    message: x.length === 0 ? 'Keine Zeilen mit Zeit' : null,
+    message: x.length === 0 ? tr('dashboard.err.noTimeRows') : null,
   };
 }
 
@@ -244,7 +245,10 @@ export function pieSlices(data: ChartData): Slice[] {
   if (slices.length <= MAX_SLICES) return slices;
   const kept = slices.slice(0, MAX_SLICES - 1);
   const rest = slices.slice(MAX_SLICES - 1).reduce((sum, s) => sum + s.value, 0);
-  return [...kept, { label: 'Sonstige', value: rest, level: null, splitValue: null }];
+  return [
+    ...kept,
+    { label: tr('dashboard.chart.otherSlice'), value: rest, level: null, splitValue: null },
+  ];
 }
 
 /** The value of a single-value panel: the first number of the first row. */
@@ -256,10 +260,16 @@ export function singleValue(result: ReportResult): number | string | null {
   return row[0] ?? null;
 }
 
-const NUMBER = new Intl.NumberFormat('de-DE', { maximumFractionDigits: 3 });
+let numberFormatLocale = '';
+let numberFormat: Intl.NumberFormat | null = null;
 
 export function formatNumber(value: number): string {
-  return NUMBER.format(value);
+  const loc = currentIntlLocale();
+  if (!numberFormat || numberFormatLocale !== loc) {
+    numberFormatLocale = loc;
+    numberFormat = new Intl.NumberFormat(loc, { maximumFractionDigits: 3 });
+  }
+  return numberFormat.format(value);
 }
 
 /** A time (ms, UTC) as local date and time, like the log shows it. */
@@ -358,23 +368,29 @@ export function withInterval(sql: string, spec: string): string {
 
 /** Error texts of the backend in German where they are known; the engine's own text stays as detail. */
 export function describeQueryError(message: string): string {
-  const known: [RegExp, string][] = [
-    [/time limit of ([\d.]+) s exceeded/, 'Zeitlimit von $1 s überschritten'],
-    [/only reading queries/, 'Nur lesende Abfragen (SELECT, WITH) sind erlaubt'],
-    [/only one statement/, 'Nur eine Anweisung je Abfrage'],
-    [/^not authorized$/, 'Nicht erlaubt: nur Lesen aus log und sources'],
-    [/cancelled by a newer query.*/, 'Abgebrochen (neuere Abfrage oder Dashboard geschlossen)'],
-    [/too many queries at once \(at most (\d+)\)/, 'Zu viele Abfragen zugleich (höchstens $1)'],
-    [/out of memory/, 'Speichergrenze der Abfragen erreicht'],
-    [/string or blob too big/, 'Wert zu groß (höchstens 64 KB je Wert)'],
-    [/LIKE or GLOB pattern too complex/, 'Muster zu lang (höchstens 256 Zeichen)'],
-    [/the dashboard of this tab is not open/, 'Dashboard nicht geöffnet'],
-    [/^empty query$/, 'Keine Abfrage'],
-    [/disk full|disk almost full/, 'Laufwerk (fast) voll, Aufbau angehalten'],
-    [/not enough disk space/, 'Zu wenig freier Speicher für die Datenbank'],
+  const known: [RegExp, (...args: string[]) => string][] = [
+    [
+      /time limit of ([\d.]+) s exceeded/,
+      (_m, seconds) => tr('dashboard.err.timeout', { seconds }),
+    ],
+    [/only reading queries/, () => tr('dashboard.err.readOnly')],
+    [/only one statement/, () => tr('dashboard.err.singleStatement')],
+    [/^not authorized$/, () => tr('dashboard.err.onlyLogSources')],
+    [/cancelled by a newer query.*/, () => tr('dashboard.err.cancelled')],
+    [
+      /too many queries at once \(at most (\d+)\)/,
+      (_m, max) => tr('dashboard.err.tooManyQueries', { max }),
+    ],
+    [/out of memory/, () => tr('dashboard.err.memoryLimit')],
+    [/string or blob too big/, () => tr('dashboard.err.valueTooLarge')],
+    [/LIKE or GLOB pattern too complex/, () => tr('dashboard.err.patternTooLong')],
+    [/the dashboard of this tab is not open/, () => tr('dashboard.err.notOpen')],
+    [/^empty query$/, () => tr('dashboard.err.emptyQuery')],
+    [/disk full|disk almost full/, () => tr('dashboard.err.diskFull')],
+    [/not enough disk space/, () => tr('dashboard.err.lowSpace')],
   ];
-  for (const [pattern, text] of known) {
-    if (pattern.test(message)) return message.replace(pattern, text);
+  for (const [pattern, format] of known) {
+    if (pattern.test(message)) return message.replace(pattern, format);
   }
   return message;
 }

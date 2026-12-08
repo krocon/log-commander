@@ -1,5 +1,6 @@
 import { Injectable, computed, effect, inject, signal, untracked } from '@angular/core';
 import { call } from '../backend/call';
+import { tr } from '../i18n/i18n';
 import { SettingsService } from '../settings/settings.service';
 import type { ActionId } from './action-catalog';
 import type { DispatchEvent, KeyboardDispatcher } from './keyboard-dispatcher';
@@ -175,7 +176,7 @@ export class ActionService {
   startNotice(): string | null {
     const own = this.settings.keymapNotice();
     const mine = Object.keys(this.override()).length ? this.keymap().problems.length : 0;
-    const more = mine ? `Tastenkürzel: ${mine} Hinweis(e), siehe Hilfe ▸ Tastenkürzel.` : null;
+    const more = mine ? tr('keymap.startNotice', { count: mine }) : null;
     return [own, more].filter((p) => p).join(' ') || null;
   }
 }

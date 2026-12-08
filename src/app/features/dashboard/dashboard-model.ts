@@ -1,3 +1,4 @@
+import { tr } from '../../core/i18n/i18n';
 import { ReportSchema, SchemaColumn } from '../../core/log/log.models';
 import { PanelKind } from './report-logic';
 
@@ -25,13 +26,48 @@ export interface DashboardDef {
 }
 
 export const PANEL_KINDS: readonly { kind: PanelKind; label: string }[] = [
-  { kind: 'line', label: 'Linie' },
-  { kind: 'area', label: 'Fläche' },
-  { kind: 'bars', label: 'Säulen' },
-  { kind: 'stacked', label: 'Gestapelte Säulen' },
-  { kind: 'pie', label: 'Kreis' },
-  { kind: 'table', label: 'Tabelle' },
-  { kind: 'value', label: 'Einzelwert' },
+  {
+    kind: 'line',
+    get label() {
+      return tr('dashboard.kind.line');
+    },
+  },
+  {
+    kind: 'area',
+    get label() {
+      return tr('dashboard.kind.area');
+    },
+  },
+  {
+    kind: 'bars',
+    get label() {
+      return tr('dashboard.kind.bar');
+    },
+  },
+  {
+    kind: 'stacked',
+    get label() {
+      return tr('dashboard.kind.stacked');
+    },
+  },
+  {
+    kind: 'pie',
+    get label() {
+      return tr('dashboard.kind.pie');
+    },
+  },
+  {
+    kind: 'table',
+    get label() {
+      return tr('dashboard.kind.table');
+    },
+  },
+  {
+    kind: 'value',
+    get label() {
+      return tr('dashboard.kind.stat');
+    },
+  },
 ];
 
 export const HEIGHTS: Record<PanelHeight, number> = { s: 180, m: 260, l: 380 };
@@ -82,7 +118,7 @@ export function templates(schema: ReportSchema | null): Template[] {
   const list: Template[] = [
     {
       id: 'levels-per-minute',
-      title: 'Einträge je Level je Minute',
+      title: tr('dashboard.tpl.entriesPerLevel'),
       kind: 'stacked',
       width: 4,
       sql: [
@@ -95,7 +131,7 @@ export function templates(schema: ReportSchema | null): Template[] {
     },
     {
       id: 'error-rate',
-      title: 'Fehlerrate je Minute (%)',
+      title: tr('dashboard.tpl.errorRate'),
       kind: 'line',
       width: 2,
       sql: [
@@ -109,21 +145,21 @@ export function templates(schema: ReportSchema | null): Template[] {
     },
     {
       id: 'levels-total',
-      title: 'Level insgesamt',
+      title: tr('dashboard.tpl.levelsTotal'),
       kind: 'pie',
       width: 2,
       sql: 'SELECT level, count(*) AS n\nFROM log\nGROUP BY level\nORDER BY n DESC',
     },
     {
       id: 'errors-total',
-      title: 'Fehler insgesamt',
+      title: tr('dashboard.tpl.errorsTotal'),
       kind: 'value',
       width: 1,
       sql: "SELECT count(*) AS fehler\nFROM log\nWHERE level IN ('ERROR', 'FATAL')",
     },
     {
       id: 'last-errors',
-      title: 'Letzte Fehler',
+      title: tr('dashboard.tpl.recentErrors'),
       kind: 'table',
       width: 2,
       sql: [
@@ -138,7 +174,7 @@ export function templates(schema: ReportSchema | null): Template[] {
   if ((schema?.sources.length ?? 0) > 1) {
     list.push({
       id: 'per-source',
-      title: 'Einträge je Quelle je Minute',
+      title: tr('dashboard.tpl.entriesPerSource'),
       kind: 'line',
       width: 2,
       sql: [
@@ -158,7 +194,7 @@ export function templates(schema: ReportSchema | null): Template[] {
     const unit = baseUnit(field) ? ` (${baseUnit(field)})` : '';
     list.push({
       id: `field-${field.name}`,
-      title: `${field.description}${unit}: Mittel und Maximum je Minute`,
+      title: tr('dashboard.tpl.fieldMeanMax', { field: field.description, unit }),
       kind: 'line',
       width: 2,
       sql: [
@@ -221,7 +257,7 @@ export function defaultDashboard(schema: ReportSchema | null): DashboardDef {
 export function emptyPanel(): PanelDef {
   return {
     id: panelId(),
-    title: 'Neues Panel',
+    title: tr('dashboard.newPanel'),
     sql: "SELECT bucket(ts, '1m') AS t, count(*) AS n\nFROM log\nGROUP BY t\nORDER BY t",
     kind: 'line',
     width: 2,
@@ -253,7 +289,8 @@ export function mergeDashboards(saved: unknown): Record<string, DashboardDef> {
       ids.add(p.id);
       panels.push({
         id: p.id,
-        title: typeof p.title === 'string' ? p.title.slice(0, MAX_TITLE) : 'Panel',
+        title:
+          typeof p.title === 'string' ? p.title.slice(0, MAX_TITLE) : tr('dashboard.panelDefault'),
         sql: p.sql,
         kind: KINDS.includes(p.kind as PanelKind) ? (p.kind as PanelKind) : 'line',
         width: WIDTHS.includes(p.width as number) ? (p.width as PanelWidth) : 2,

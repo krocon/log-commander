@@ -13,6 +13,7 @@ import {
 } from '@angular/core';
 import { AppError, describeError, toAppError } from '../../core/errors/app-error';
 import { pickFile } from '../../core/dialog/native-dialog';
+import { tr } from '../../core/i18n/i18n';
 import { LogApi } from '../../core/log/log-api';
 import {
   RemoteAuth,
@@ -55,10 +56,10 @@ type Pending = { kind: 'open' } | { kind: 'list'; path: string };
   template: `
     <dialog #dialog (close)="closed.emit()" aria-labelledby="remote-title">
       <form (submit)="submit($event)" novalidate>
-        <h2 id="remote-title">Remote-Datei (SSH/SFTP)</h2>
+        <h2 id="remote-title">{{ tr('remote.title') }}</h2>
         @if (saved().length) {
-          <div class="saved" role="group" aria-label="Zuletzt geöffnete Remote-Dateien">
-            <span class="dim">Zuletzt:</span>
+          <div class="saved" role="group" [attr.aria-label]="tr('remote.recentAria')">
+            <span class="dim">{{ tr('common.recent') }}</span>
             @for (s of saved(); track $index) {
               <button type="button" class="chip" (click)="use(s.config, s.keep)">
                 {{ label(s.config) }}
@@ -67,14 +68,14 @@ type Pending = { kind: 'open' } | { kind: 'list'; path: string };
           </div>
         }
         <label class="row">
-          <span>Host</span>
+          <span>{{ tr('common.host') }}</span>
           <input
             id="remote-host"
             type="text"
             list="remote-hosts"
             autocomplete="off"
             spellcheck="false"
-            placeholder="server.example.com oder Eintrag aus ~/.ssh/config"
+            [placeholder]="tr('remote.hostPlaceholder')"
             [value]="form().host"
             [attr.aria-invalid]="!!shownErrors().host"
             aria-describedby="remote-host-note"
@@ -92,33 +93,36 @@ type Pending = { kind: 'open' } | { kind: 'list'; path: string };
             <span class="error">{{ message }}</span>
           } @else if (hostEntry(); as h) {
             @if (h.proxy) {
-              <span class="error"
-                >ProxyJump/ProxyCommand aus ~/.ssh/config wird nicht unterstützt.</span
-              >
+              <span class="error">{{ tr('remote.proxyUnsupported') }}</span>
             } @else {
-              Aus ~/.ssh/config: {{ h.hostName }}{{ h.user ? ', Benutzer ' + h.user : ''
-              }}{{ h.port ? ', Port ' + h.port : '' }}
+              {{
+                tr('remote.fromSshConfig', {
+                  host: h.hostName,
+                  user: h.user ? tr('remote.fromSshConfigUser', { user: h.user }) : '',
+                  port: h.port ? tr('remote.fromSshConfigPort', { port: h.port }) : '',
+                })
+              }}
             }
           } @else {
-            Nur SFTP, keine Shell. Bastion-Hosts (ProxyJump) gehen nicht.
+            {{ tr('remote.sftpOnlyNote') }}
           }
         </p>
         <div class="pair">
           <label class="row">
-            <span>Benutzer</span>
+            <span>{{ tr('common.user') }}</span>
             <input
               id="remote-user"
               type="text"
               autocomplete="off"
               spellcheck="false"
-              placeholder="aus ~/.ssh/config bzw. lokal"
+              [placeholder]="tr('remote.userPlaceholder')"
               [value]="form().user"
               [attr.aria-invalid]="!!shownErrors().user"
               (input)="patch({ user: value($event) })"
             />
           </label>
           <label class="row short">
-            <span>Port</span>
+            <span>{{ tr('common.port') }}</span>
             <input
               id="remote-port"
               type="number"
@@ -135,7 +139,7 @@ type Pending = { kind: 'open' } | { kind: 'list'; path: string };
           <p class="error">{{ message }}</p>
         }
         <fieldset>
-          <legend>Anmeldung</legend>
+          <legend>{{ tr('common.login') }}</legend>
           @for (a of auths; track a.id) {
             <label>
               <input
@@ -155,21 +159,22 @@ type Pending = { kind: 'open' } | { kind: 'list'; path: string };
                 id="remote-key"
                 type="text"
                 spellcheck="false"
-                placeholder="leer: IdentityFile aus ~/.ssh/config bzw. ~/.ssh/id_ed25519"
-                aria-label="Schlüsseldatei"
+                [placeholder]="tr('remote.keyPlaceholder')"
+                [attr.aria-label]="tr('remote.keyAria')"
                 [value]="form().keyFile"
                 [attr.aria-invalid]="!!shownErrors().keyFile"
                 (input)="patch({ keyFile: value($event) })"
               />
-              <button type="button" (click)="chooseKey()">Wählen …</button>
+              <button type="button" (click)="chooseKey()">
+                {{ tr('common.chooseEllipsis') }}
+              </button>
             </div>
             @if (shownErrors().keyFile; as message) {
               <p class="error">{{ message }}</p>
             }
           }
           <p class="dim note">
-            Passwort und Passphrase werden beim Verbinden abgefragt und nur auf Wunsch im
-            Schlüsselbund des Systems gespeichert, nie in Einstellungen oder Arbeitsstand.
+            {{ tr('remote.secretNote') }}
             <button
               type="button"
               class="link"
@@ -177,12 +182,12 @@ type Pending = { kind: 'open' } | { kind: 'list'; path: string };
               [disabled]="!target()"
               (click)="forget()"
             >
-              Gespeichertes vergessen
+              {{ tr('remote.forgetSaved') }}
             </button>
           </p>
         </fieldset>
         <label class="row">
-          <span>Pfad</span>
+          <span>{{ tr('remote.path') }}</span>
           <input
             id="remote-path"
             type="text"
@@ -200,7 +205,7 @@ type Pending = { kind: 'open' } | { kind: 'list'; path: string };
             aria-controls="remote-listing"
             (click)="browse(browseFrom())"
           >
-            Durchsuchen …
+            {{ tr('remote.browse') }}
           </button>
         </label>
         @if (shownErrors().path; as message) {
@@ -211,7 +216,7 @@ type Pending = { kind: 'open' } | { kind: 'list'; path: string };
             id="remote-listing"
             class="listing"
             role="group"
-            [attr.aria-label]="'Ordner ' + l.path"
+            [attr.aria-label]="tr('remote.folderAria', { path: l.path })"
           >
             <div class="where">
               <button
@@ -220,7 +225,7 @@ type Pending = { kind: 'open' } | { kind: 'list'; path: string };
                 [disabled]="l.path === '/' || busy()"
                 (click)="browse(parent(l.path))"
               >
-                ↑ Übergeordnet
+                {{ tr('remote.parentDir') }}
               </button>
               <bdi class="mono">{{ l.path }}</bdi>
             </div>
@@ -242,16 +247,16 @@ type Pending = { kind: 'open' } | { kind: 'list'; path: string };
                   </button>
                 </li>
               } @empty {
-                <li class="dim">Leer</li>
+                <li class="dim">{{ tr('remote.emptyDir') }}</li>
               }
             </ul>
             @if (l.truncated) {
-              <p class="dim note">Nur die ersten 10 000 Einträge.</p>
+              <p class="dim note">{{ tr('remote.truncatedDir') }}</p>
             }
           </div>
         }
         <fieldset>
-          <legend>Start</legend>
+          <legend>{{ tr('remote.startLegend') }}</legend>
           <label>
             <input
               type="radio"
@@ -260,13 +265,13 @@ type Pending = { kind: 'open' } | { kind: 'list'; path: string };
               [checked]="!form().whole"
               (change)="patch({ whole: false })"
             />
-            Die letzten
+            {{ tr('remote.lastMbBefore') }}
             <input
               id="remote-start-mb"
               class="num"
               type="number"
               min="1"
-              aria-label="Megabyte vom Ende"
+              [attr.aria-label]="tr('remote.lastMbAria')"
               [value]="form().startMb"
               [disabled]="form().whole"
               (input)="patch({ startMb: value($event) })"
@@ -281,17 +286,17 @@ type Pending = { kind: 'open' } | { kind: 'list'; path: string };
               [checked]="form().whole"
               (change)="patch({ whole: true })"
             />
-            Ganze Datei
+            {{ tr('remote.wholeFile') }}
           </label>
           <label>
-            Prüfen alle
+            {{ tr('remote.pollEvery') }}
             <input
               id="remote-poll"
               class="num"
               type="number"
               min="200"
               step="100"
-              aria-label="Intervall in Millisekunden"
+              [attr.aria-label]="tr('remote.pollAria')"
               [value]="form().pollMs"
               (input)="patch({ pollMs: value($event) })"
             />
@@ -308,45 +313,45 @@ type Pending = { kind: 'open' } | { kind: 'list'; path: string };
             [checked]="keep()"
             (change)="keep.set(checked($event))"
           />
-          Spool beim Schließen behalten
+          {{ tr('common.keepSpoolOnClose') }}
         </label>
         @if (step(); as st) {
           @switch (st.kind) {
             @case ('trust') {
               <div class="step" role="alert" id="remote-trust-box">
-                <strong>Unbekannter Server.</strong> Der Host-Schlüssel von {{ address() }} ist
-                weder in ~/.ssh/known_hosts noch in der Liste der App. Fingerabdruck mit dem des
-                Servers vergleichen (z. B.
-                <code>ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub</code> dort):
+                <strong>{{ tr('remote.unknownServerTitle') }}</strong
+                >{{ tr('remote.unknownServerBodyBefore', { address: address() })
+                }}<code>ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub</code
+                >{{ tr('remote.unknownServerBodyAfter') }}
                 <p class="mono print" id="remote-fingerprint">
                   {{ st.keyType }} {{ st.fingerprint }}
                 </p>
                 <div class="actions">
-                  <button type="button" (click)="step.set(null)">Abbrechen</button>
+                  <button type="button" (click)="step.set(null)">{{ tr('common.cancel') }}</button>
                   <button
                     type="button"
                     id="remote-trust"
                     class="primary"
                     (click)="trust(st.fingerprint)"
                   >
-                    Vertrauen und verbinden
+                    {{ tr('remote.trustAndConnect') }}
                   </button>
                 </div>
               </div>
             }
             @case ('changed') {
               <div class="step bad" role="alert" id="remote-changed">
-                <strong>Host-Schlüssel abgelehnt – Verbindung abgebrochen.</strong> Er ist geändert,
-                gesperrt oder sein Eintrag in known_hosts ist nicht verwendbar. Das kann ein Angriff
-                (Man-in-the-Middle) sein oder ein neu aufgesetzter Server. Die App verbindet nicht,
-                solange der Eintrag nicht von Hand geprüft und berichtigt ist.
+                <strong>{{ tr('remote.changedTitle') }}</strong
+                >{{ tr('remote.changedBody') }}
                 <p class="mono">{{ st.message }}</p>
               </div>
             }
             @case ('secret') {
               <div class="step" id="remote-secret-box">
                 <label class="row">
-                  <span>{{ st.secret === 'passphrase' ? 'Passphrase' : 'Passwort' }}</span>
+                  <span>{{
+                    st.secret === 'passphrase' ? tr('common.passphrase') : tr('common.password')
+                  }}</span>
                   <input
                     #secretInput
                     id="remote-secret"
@@ -362,8 +367,8 @@ type Pending = { kind: 'open' } | { kind: 'list'; path: string };
                   <p class="error" id="remote-secret-wrong">
                     {{
                       st.secret === 'passphrase'
-                        ? 'Falsche Passphrase.'
-                        : 'Passwort nicht angenommen.'
+                        ? tr('remote.wrongPassphrase')
+                        : tr('remote.wrongPassword')
                     }}
                   </p>
                 }
@@ -374,7 +379,7 @@ type Pending = { kind: 'open' } | { kind: 'list'; path: string };
                     [checked]="remember()"
                     (change)="remember.set(checked($event))"
                   />
-                  Im Schlüsselbund des Systems merken
+                  {{ tr('remote.rememberInSystemKeychain') }}
                 </label>
               </div>
             }
@@ -384,14 +389,14 @@ type Pending = { kind: 'open' } | { kind: 'list'; path: string };
           }
         }
         <div class="actions">
-          <button type="button" (click)="dialog.close()">Abbrechen</button>
+          <button type="button" (click)="dialog.close()">{{ tr('common.cancel') }}</button>
           <button
             id="remote-connect"
             type="submit"
             class="primary"
             [disabled]="busy() || !canSubmit()"
           >
-            {{ busy() ? 'Verbinde …' : 'Verbinden' }}
+            {{ busy() ? tr('common.connecting') : tr('common.connect') }}
           </button>
         </div>
       </form>
@@ -594,10 +599,26 @@ export class RemoteDialogComponent implements OnInit, OnDestroy {
   readonly startError = input<AppError | null>(null);
   readonly closed = output<void>();
 
+  protected readonly tr = tr;
   protected readonly auths: readonly { id: RemoteAuth; label: string }[] = [
-    { id: 'agent', label: 'SSH-Agent' },
-    { id: 'key', label: 'Schlüsseldatei' },
-    { id: 'password', label: 'Passwort' },
+    {
+      id: 'agent',
+      get label() {
+        return tr('remote.auth.agent');
+      },
+    },
+    {
+      id: 'key',
+      get label() {
+        return tr('remote.auth.key');
+      },
+    },
+    {
+      id: 'password',
+      get label() {
+        return tr('remote.auth.password');
+      },
+    },
   ];
   protected readonly label = sftpLabel;
   protected readonly bytes = formatBytes;
@@ -702,7 +723,7 @@ export class RemoteDialogComponent implements OnInit, OnDestroy {
   }
 
   protected async chooseKey(): Promise<void> {
-    const path = await pickFile('Schlüsseldatei wählen');
+    const path = await pickFile(tr('remote.pickKeyTitle'));
     if (path) this.patch({ keyFile: path });
   }
 
@@ -711,7 +732,7 @@ export class RemoteDialogComponent implements OnInit, OnDestroy {
     if (!target) return;
     try {
       await this.api.forgetRemoteSecret(target);
-      this.step.set({ kind: 'error', message: 'Gespeichertes Passwort bzw. Passphrase entfernt.' });
+      this.step.set({ kind: 'error', message: tr('remote.forgottenNotice') });
     } catch (e) {
       this.step.set({ kind: 'error', message: describeError(toAppError(e)) });
     }

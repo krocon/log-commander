@@ -10,9 +10,10 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
+import { I18nService } from '../../core/i18n/i18n.service';
 import { SettingsService } from '../../core/settings/settings.service';
 import { Theme } from '../../core/theme/theme.models';
-import { ThemeService } from '../../core/theme/theme.service';
+import { ThemeService, themeDisplayName } from '../../core/theme/theme.service';
 import { CardBox, PickerCard, moveInGrid, pickerSections } from './theme-picker-logic';
 import { ThemeThumb } from './theme-thumb';
 
@@ -37,36 +38,37 @@ const FALLBACK_COLUMNS = 4;
       (close)="closed.emit()"
     >
       <header>
-        <h2 id="theme-picker-title">Farbschema</h2>
-        <button type="button" aria-label="Schließen" (click)="cancel()">×</button>
+        <h2 id="theme-picker-title">{{ i18n.t('theme.title') }}</h2>
+        <button type="button" [attr.aria-label]="i18n.t('common.close')" (click)="cancel()">
+          ×
+        </button>
       </header>
       <div class="filter">
-        <label for="theme-filter">Filter</label>
+        <label for="theme-filter">{{ i18n.t('theme.filter') }}</label>
         <input
           #filterInput
           id="theme-filter"
           type="search"
           spellcheck="false"
           autocomplete="off"
-          placeholder="Name, „hell“ oder „dunkel“"
+          [placeholder]="i18n.t('theme.filterPlaceholder')"
           [value]="filter()"
           (input)="onFilter(filterInput.value)"
           (keydown)="onFilterKey($event)"
         />
-        <span class="count" role="status">{{ shown() }} von {{ total() }} Schemata</span>
+        <span class="count" role="status">{{
+          i18n.t('theme.shownCount', { shown: shown(), total: total() })
+        }}</span>
       </div>
       @if (overridesActive()) {
-        <p class="note" role="note">
-          Eigene Level-Farben sind aktiv und liegen über jedem Schema, auch in der Vorschau
-          (Einstellungen ▸ Farben zurücksetzen).
-        </p>
+        <p class="note" role="note">{{ i18n.t('theme.overridesNotice') }}</p>
       }
       <div
         #grid
         class="grid"
         role="listbox"
         tabindex="-1"
-        aria-label="Farbschemata"
+        [attr.aria-label]="i18n.t('theme.listAria')"
         [attr.aria-activedescendant]="current() ? optionId(current()!) : null"
         (keydown)="onGridKey($event)"
         (pointerleave)="hover(null)"
@@ -103,7 +105,9 @@ const FALLBACK_COLUMNS = 4;
                   }
                   <span class="name">{{ card.name }}</span>
                   @if (card.id !== 'system') {
-                    <span class="kind">{{ card.dark ? 'dunkel' : 'hell' }}</span>
+                    <span class="kind">{{
+                      card.dark ? i18n.t('theme.darkLower') : i18n.t('theme.lightLower')
+                    }}</span>
                   }
                 </div>
               }
@@ -111,36 +115,36 @@ const FALLBACK_COLUMNS = 4;
           </div>
         }
         @if (shown() === 0 && !systemShown()) {
-          <p class="none" role="status">Kein Schema passt zum Filter.</p>
+          <p class="none" role="status">{{ i18n.t('theme.noMatch') }}</p>
         }
       </div>
       @if (current() === 'system') {
         <div class="pair">
           <label>
-            Hell
+            {{ i18n.t('theme.light') }}
             <select id="theme-pair-light" (change)="setPair('light', $event)">
               @for (t of lightThemes(); track t.id) {
-                <option [value]="t.id" [selected]="t.id === pair().light">{{ t.name }}</option>
+                <option [value]="t.id" [selected]="t.id === pair().light">
+                  {{ themeName(t) }}
+                </option>
               }
             </select>
           </label>
           <label>
-            Dunkel
+            {{ i18n.t('theme.dark') }}
             <select id="theme-pair-dark" (change)="setPair('dark', $event)">
               @for (t of darkThemes(); track t.id) {
-                <option [value]="t.id" [selected]="t.id === pair().dark">{{ t.name }}</option>
+                <option [value]="t.id" [selected]="t.id === pair().dark">{{ themeName(t) }}</option>
               }
             </select>
           </label>
         </div>
       }
       <footer>
-        <span class="hint"
-          >Pfeiltasten zeigen ein Schema sofort, Enter behält es, Esc kehrt zurück.</span
-        >
-        <button type="button" (click)="cancel()">Abbrechen</button>
+        <span class="hint">{{ i18n.t('theme.keyboardHint') }}</span>
+        <button type="button" (click)="cancel()">{{ i18n.t('common.cancel') }}</button>
         <button type="button" class="primary" [disabled]="current() === null" (click)="ok()">
-          OK
+          {{ i18n.t('common.ok') }}
         </button>
       </footer>
     </dialog>
@@ -270,7 +274,9 @@ const FALLBACK_COLUMNS = 4;
   `,
 })
 export class ThemePickerComponent implements OnInit {
+  protected readonly i18n = inject(I18nService);
   protected readonly theme = inject(ThemeService);
+  protected readonly themeName = themeDisplayName;
   private readonly settings = inject(SettingsService);
   private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
   private readonly grid = viewChild.required<ElementRef<HTMLElement>>('grid');

@@ -1,3 +1,4 @@
+import { tr, trPlural } from '../../core/i18n/i18n';
 import {
   SourceConfig,
   SourceState,
@@ -137,18 +138,18 @@ export function splitAllow(text: string): string[] {
 export function checkSyslogForm(form: SyslogForm): FormCheck {
   const errors: FormCheck['errors'] = {};
   const address = form.address.trim();
-  if (!isIpAddress(address)) errors.address = 'Eine IP-Adresse, z. B. 127.0.0.1 (keine Hostnamen)';
+  if (!isIpAddress(address)) errors.address = tr('source.err.ipAddress');
   const port = Number(form.port.trim());
   if (!/^\d{1,5}$/.test(form.port.trim()) || port < 1 || port > 65535) {
-    errors.port = 'Port von 1 bis 65535';
+    errors.port = tr('source.err.port');
   }
   const allow = splitAllow(form.allowText);
   const bad = allow.filter((e) => !isNetEntry(e));
-  if (bad.length) errors.allow = `Keine Adresse oder kein Netz: ${bad.slice(0, 3).join(', ')}`;
+  if (bad.length) errors.allow = tr('source.err.allowInvalid', { bad: bad.slice(0, 3).join(', ') });
   else if (allow.length > MAX_ALLOW_ENTRIES)
-    errors.allow = `Höchstens ${MAX_ALLOW_ENTRIES} Einträge`;
+    errors.allow = tr('source.err.allowMax', { max: MAX_ALLOW_ENTRIES });
   if (!errors.address && !isLoopbackAddress(address) && !form.allowRemote) {
-    errors.remote = 'Lauschen über diesen Rechner hinaus ausdrücklich erlauben';
+    errors.remote = tr('source.err.allowRemote');
   }
   if (Object.keys(errors).length) return { config: null, errors };
   return {
@@ -260,19 +261,19 @@ export interface SourcePill {
 export function sourcePill(state: SourceState): SourcePill {
   switch (state.kind) {
     case 'connecting':
-      return { label: 'Verbinde …', cls: 'loading' };
+      return { label: tr('source.pill.connecting'), cls: 'loading' };
     case 'loading':
-      return { label: 'Lädt Bestand …', cls: 'loading' };
+      return { label: tr('source.pill.loading'), cls: 'loading' };
     case 'listening':
-      return { label: 'Lauscht', cls: 'live' };
+      return { label: tr('source.pill.listening'), cls: 'live' };
     case 'connected':
-      return { label: 'Verbunden', cls: 'live' };
+      return { label: tr('source.pill.connected'), cls: 'live' };
     case 'error':
-      return { label: `Quelle: ${state.message}`, cls: 'bad' };
+      return { label: tr('source.pill.failed', { message: state.message }), cls: 'bad' };
     case 'reconnecting':
-      return { label: `Getrennt, neuer Versuch in ${state.retryInS} s`, cls: 'warn' };
+      return { label: tr('source.pill.reconnecting', { seconds: state.retryInS }), cls: 'warn' };
     case 'stopped':
-      return { label: 'Gestoppt', cls: 'warn' };
+      return { label: tr('source.pill.stopped'), cls: 'warn' };
   }
 }
 
@@ -284,17 +285,22 @@ export function sourceCounters(
   if (kind === 'sftp') return remoteCounters(status);
   if (kind === 'winevent') return wineventCounters(status);
   if (kind === 'database') return databaseCounters(status);
-  const parts = [`${formatCount(status.received)} empfangen`];
-  if (status.dropped) parts.push(`${formatCount(status.dropped)} verworfen`);
-  if (status.truncated) parts.push(`${formatCount(status.truncated)} gekürzt`);
-  if (status.rejected) parts.push(`${formatCount(status.rejected)} abgewiesen`);
+  const parts = [tr('source.counter.received', { count: formatCount(status.received) })];
+  if (status.dropped)
+    parts.push(tr('source.counter.dropped', { count: formatCount(status.dropped) }));
+  if (status.truncated)
+    parts.push(tr('source.counter.truncated', { count: formatCount(status.truncated) }));
+  if (status.rejected)
+    parts.push(tr('source.counter.rejected', { count: formatCount(status.rejected) }));
   if (status.connections) {
-    parts.push(status.connections === 1 ? '1 Verbindung' : `${status.connections} Verbindungen`);
+    parts.push(trPlural('source.counter.connections', status.connections));
   }
   return parts.join(' · ');
 }
 
 /** Tooltip of the counters: what each one means. */
-export const COUNTER_TITLE =
-  'empfangen: angenommene Meldungen · verworfen: Spool kam nicht nach (Warteschlange voll oder Plattenfehler) · ' +
-  'gekürzt: über 64 KB · abgewiesen: Absender nicht erlaubt oder zu viele Verbindungen';
+export function sourceCounterTitle(): string {
+  return tr('source.counterTitle');
+}
+
+export const COUNTER_TITLE = tr('source.counterTitle');

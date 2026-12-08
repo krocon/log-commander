@@ -1,5 +1,7 @@
 # AI control (MCP)
 
+> **[English](mcp.md)** · [Deutsch](de/mcp.md) · [Français](fr/mcp.md) · [Español](es/mcp.md) · [Polski](pl/mcp.md) · [Русский](ru/mcp.md)
+
 Log Commander can be read and steered by an AI assistant – Claude Code, Claude Desktop, Cursor or any other client of
 the [Model Context Protocol](https://modelcontextprotocol.io) (prompt 022). The AI works with **the running app**: it
 sees the tabs you have open, their filters and your selection, and it uses the app's engines instead of reading whole

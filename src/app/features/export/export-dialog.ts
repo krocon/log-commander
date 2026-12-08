@@ -12,6 +12,7 @@ import {
 } from '@angular/core';
 import { pickSaveFile } from '../../core/dialog/native-dialog';
 import { describeError, toAppError } from '../../core/errors/app-error';
+import { tr } from '../../core/i18n/i18n';
 import { ExportFormat } from '../../core/log/log.models';
 import { SettingsService } from '../../core/settings/settings.service';
 import { formatCount } from '../../shared/format';
@@ -38,9 +39,9 @@ import { ExportService } from './export.service';
   template: `
     <dialog #dialog (close)="closed.emit()" aria-labelledby="export-title">
       <form (submit)="submit($event)">
-        <h2 id="export-title">Exportieren</h2>
+        <h2 id="export-title">{{ tr('export.title') }}</h2>
         <fieldset>
-          <legend>Bereich</legend>
+          <legend>{{ tr('export.scope') }}</legend>
           <label [class.off]="!selection()">
             <input
               type="radio"
@@ -50,11 +51,13 @@ import { ExportService } from './export.service';
               [disabled]="!selection()"
               (change)="scope.set('selection')"
             />
-            Auswahl
+            {{ tr('export.selection') }}
             @if (selection(); as sel) {
-              <span class="dim">Zeilen {{ sel.first + 1 }}–{{ sel.last + 1 }}</span>
+              <span class="dim">{{
+                tr('export.selectionRange', { first: sel.first + 1, last: sel.last + 1 })
+              }}</span>
             } @else {
-              <span class="dim">keine Zeile gewählt</span>
+              <span class="dim">{{ tr('export.noLineSelected') }}</span>
             }
           </label>
           <label>
@@ -65,8 +68,13 @@ import { ExportService } from './export.service';
               [checked]="scope() === 'view'"
               (change)="scope.set('view')"
             />
-            Ansicht
-            <span class="dim">{{ viewCount() }} Zeilen{{ filtered() ? ', gefiltert' : '' }}</span>
+            {{ tr('export.view') }}
+            <span class="dim">{{
+              tr('export.viewCount', {
+                count: viewCount(),
+                filtered: filtered() ? tr('export.filteredSuffix') : '',
+              })
+            }}</span>
           </label>
           <label>
             <input
@@ -76,11 +84,12 @@ import { ExportService } from './export.service';
               [checked]="scope() === 'all'"
               (change)="scope.set('all')"
             />
-            Ganze Datei <span class="dim">{{ allCount() }} Zeilen, ohne Filter</span>
+            {{ tr('export.wholeFile') }}
+            <span class="dim">{{ tr('export.allCount', { count: allCount() }) }}</span>
           </label>
         </fieldset>
         <fieldset>
-          <legend>Format</legend>
+          <legend>{{ tr('export.format') }}</legend>
           @for (f of formats; track f.id) {
             <label>
               <input
@@ -96,36 +105,30 @@ import { ExportService } from './export.service';
         </fieldset>
         @if (format() !== 'txt' && columns().length) {
           <fieldset class="columns">
-            <legend>Spalten</legend>
+            <legend>{{ tr('export.columns') }}</legend>
             @for (c of columns(); track c.id) {
               <label>
                 <input type="checkbox" [checked]="chosen().has(c.id)" (change)="toggle(c.id)" />
                 {{ c.label }}
               </label>
             }
-            <p class="dim note">
-              Ohne Spalte: Zeile, Level und der ganze Text. Stacktrace-Zeilen stehen in der
-              Nachricht.
-            </p>
+            <p class="dim note">{{ tr('export.columnsNote') }}</p>
           </fieldset>
         }
         @if (format() === 'csv') {
-          <p class="dim note">
-            Felder in Anführungszeichen, UTF-8 mit BOM; Zellen, die mit = + - &#64; beginnen,
-            bekommen ein ' davor (Schutz vor Formeln).
-          </p>
+          <p class="dim note">{{ tr('export.csvNote') }}</p>
         }
         @if (session().update().frozenStale) {
-          <p class="warn" role="alert">
-            Die Datei wurde während des Freeze geleert: der Text passt evtl. nicht mehr zur Anzeige.
-          </p>
+          <p class="warn" role="alert">{{ tr('export.frozenStaleWarning') }}</p>
         }
         @if (error(); as message) {
           <p class="error" role="alert">{{ message }}</p>
         }
         <div class="actions">
-          <button type="button" (click)="dialog.close()">Abbrechen</button>
-          <button type="submit" class="primary" [disabled]="busy()">Speichern unter …</button>
+          <button type="button" (click)="dialog.close()">{{ tr('common.cancel') }}</button>
+          <button type="submit" class="primary" [disabled]="busy()">
+            {{ tr('export.saveAs') }}
+          </button>
         </div>
       </form>
     </dialog>
@@ -214,6 +217,7 @@ export class ExportDialogComponent implements OnInit {
   readonly session = input.required<SessionState>();
   readonly closed = output<void>();
 
+  protected readonly tr = tr;
   protected readonly formats = EXPORT_FORMATS;
   protected readonly selection = computed(() => this.session().selection());
   protected readonly scope = signal<ExportScope>('view');
@@ -278,7 +282,7 @@ export class ExportDialogComponent implements OnInit {
       const name = exportFileName(session.fileName, this.scope(), format);
       const folder = session.path ? dirName(session.path) : '';
       const chosen = await pickSaveFile(
-        'Exportieren',
+        tr('export.title'),
         folder ? `${folder}${folder.includes('\\') ? '\\' : '/'}${name}` : name,
         [
           {

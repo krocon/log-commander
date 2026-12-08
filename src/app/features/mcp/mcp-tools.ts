@@ -2,6 +2,7 @@ import { effect, inject } from '@angular/core';
 import { ActionService } from '../../core/actions/action.service';
 import { ActionId, ACTIONS } from '../../core/actions/action-catalog';
 import { AppError, toAppError } from '../../core/errors/app-error';
+import { tr } from '../../core/i18n/i18n';
 import { LogApi } from '../../core/log/log-api';
 import {
   ExportFormat,
@@ -969,7 +970,7 @@ export class McpTools {
       timer = setTimeout(() => {
         if (this.host.proposal()?.answer !== answer) return;
         finish('timeout');
-        this.sessions.showNotice('Vorschlag der KI verfallen (5 Minuten ohne Antwort)');
+        this.sessions.showNotice(tr('mcp.proposalExpired'));
       }, L.proposalWaitMs);
       this.host.proposal.set({ ...p, answer });
     });
@@ -985,11 +986,9 @@ export class McpTools {
     const merge = bool(a, 'merge') && paths.length > 1;
     const outcome = await this.ask({
       kind: 'open',
-      title: merge
-        ? 'Die KI möchte diese Dateien zusammengeführt öffnen'
-        : 'Die KI möchte diese Dateien öffnen',
+      title: merge ? tr('mcp.propose.openMerged') : tr('mcp.propose.openFiles'),
       details: paths,
-      note: 'Die KI kann danach den Inhalt lesen.',
+      note: tr('mcp.propose.canReadAfter'),
     });
     if (outcome !== 'confirmed') return { outcome };
     const before = new Set(this.sessions.sessions().map((s) => s.id));
@@ -1020,10 +1019,10 @@ export class McpTools {
       const first = reqInt(a, 'first_line', { min: 1, max: MAX_LINE });
       const last = reqInt(a, 'last_line', { min: first, max: MAX_LINE });
       range = { kind: 'selection', first: first - 1, last: last - 1 };
-      what = `Zeilen ${first}–${last}`;
+      what = tr('mcp.propose.exportLines', { first, last });
     } else {
       range = { kind: scope === 'view' ? 'view' : 'all' };
-      what = scope === 'view' ? 'die Ansicht des Tabs' : 'alle Zeilen der Datei';
+      what = scope === 'view' ? tr('mcp.propose.exportView') : tr('mcp.propose.exportAll');
     }
     // Without asking only to a new file: an existing one could be a config or a script (review 022 #4).
     const exists = await this.api
@@ -1035,14 +1034,14 @@ export class McpTools {
         ? 'confirmed'
         : await this.ask({
             kind: 'export',
-            title: 'Die KI möchte exportieren',
+            title: tr('mcp.propose.export'),
             details: [
-              `Tab: ${s.tabLabel()}`,
-              `Umfang: ${what}`,
-              `Format: ${format.toUpperCase()}`,
-              `Ziel: ${path}`,
+              tr('mcp.propose.tab', { label: s.tabLabel() }),
+              tr('mcp.propose.scope', { scope: what }),
+              tr('mcp.propose.format', { format: format.toUpperCase() }),
+              tr('mcp.propose.target', { path }),
             ],
-            note: 'Eine vorhandene Datei am Ziel wird ersetzt.',
+            note: tr('mcp.propose.replaceExisting'),
           });
     if (outcome !== 'confirmed') return { outcome };
     const error = await this.exporter.start(s, range, format, null, path);
@@ -1060,17 +1059,26 @@ export class McpTools {
     if (!/^[a-z][a-z0-9_]{0,39}$/.test(rule.name))
       fail('invalid_args', 'name must match [a-z][a-z0-9_]{0,39}');
     const preview = await this.previewRule(s, a);
-    const examples = preview.results.slice(0, 5).map((r) => `Zeile ${r.line}: ${r.value}`);
+    const examples = preview.results
+      .slice(0, 5)
+      .map((r) => tr('mcp.propose.previewLine', { line: r.line, value: r.value ?? '' }));
     const outcome = await this.ask({
       kind: 'field_rule',
-      title: 'Die KI schlägt ein neues Feld vor',
+      title: tr('mcp.propose.fieldRule'),
       details: [
-        `Name: ${rule.name}`,
-        `Aus Spalte: ${rule.column}`,
-        `Muster: ${rule.pattern}`,
-        `Art: ${rule.kind}${rule.unit ? ` (${rule.unit})` : ''}`,
+        tr('mcp.propose.ruleName', { name: rule.name }),
+        tr('mcp.propose.ruleColumn', { column: rule.column }),
+        tr('mcp.propose.rulePattern', { pattern: rule.pattern }),
+        tr('mcp.propose.ruleKind', {
+          kind: rule.kind,
+          unit: rule.unit ? ` (${rule.unit})` : '',
+        }),
       ],
-      note: `Trifft ${preview.matched} von ${preview.tried} Zeilen.${examples.length ? '\n' + examples.join('\n') : ''}`,
+      note: tr('mcp.propose.rulePreview', {
+        matched: preview.matched,
+        tried: preview.tried,
+        samples: examples.length ? '.\n' + examples.join('\n') : '.',
+      }),
     });
     if (outcome !== 'confirmed') return { outcome };
     const error = await this.sessions.setExtractRules(s, [...this.sessions.rulesOf(s), rule]);

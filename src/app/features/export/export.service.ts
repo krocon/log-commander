@@ -1,5 +1,6 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { describeError, toAppError } from '../../core/errors/app-error';
+import { tr } from '../../core/i18n/i18n';
 import { LogApi } from '../../core/log/log-api';
 import { ExportFormat, ExportProgress, ExportRange } from '../../core/log/log.models';
 import { baseName, formatCount } from '../../shared/format';
@@ -87,12 +88,16 @@ export class ExportService {
     }
     this.jobs.update((all) => all.filter((j) => j.jobId !== p.jobId));
     if (p.state === 'done') {
-      this.sessions.showNotice(`Exportiert: ${job.fileName} (${formatCount(p.lines)} Zeilen)`);
+      this.sessions.showNotice(
+        tr('export.done', { fileName: job.fileName, lines: formatCount(p.lines) }),
+      );
     } else if (p.state === 'cancelled') {
-      this.sessions.showNotice(`Export abgebrochen: ${job.fileName}`);
+      this.sessions.showNotice(tr('export.cancelled', { fileName: job.fileName }));
     } else {
       this.sessions.showError(
-        p.error ? describeError(toAppError(p.error)) : `Export fehlgeschlagen: ${job.fileName}`,
+        p.error
+          ? describeError(toAppError(p.error))
+          : tr('export.failed', { fileName: job.fileName }),
       );
     }
   }

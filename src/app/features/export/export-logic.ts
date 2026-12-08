@@ -1,3 +1,4 @@
+import { tr } from '../../core/i18n/i18n';
 import { Column, ExportFormat, ExportProgress, ExportRange } from '../../core/log/log.models';
 import { formatBytes, formatCount } from '../../shared/format';
 
@@ -5,9 +6,27 @@ import { formatBytes, formatCount } from '../../shared/format';
 export type ExportScope = 'selection' | 'view' | 'all';
 
 export const EXPORT_FORMATS: readonly { id: ExportFormat; label: string; ext: string }[] = [
-  { id: 'txt', label: 'Text (TXT)', ext: 'txt' },
-  { id: 'csv', label: 'CSV', ext: 'csv' },
-  { id: 'jsonl', label: 'JSON Lines', ext: 'jsonl' },
+  {
+    id: 'txt',
+    get label() {
+      return tr('export.format.txt');
+    },
+    ext: 'txt',
+  },
+  {
+    id: 'csv',
+    get label() {
+      return tr('export.format.csv');
+    },
+    ext: 'csv',
+  },
+  {
+    id: 'jsonl',
+    get label() {
+      return tr('export.format.jsonl');
+    },
+    ext: 'jsonl',
+  },
 ];
 
 /** File name extensions the backend accepts per format. */
@@ -28,11 +47,16 @@ export function withExtension(path: string, format: ExportFormat): string {
   return ext && ACCEPTED[format].includes(ext) ? path : `${path}.${extensionOf(format)}`;
 }
 
-const SCOPE_SUFFIX: Record<ExportScope, string> = {
-  selection: 'auswahl',
-  view: 'ansicht',
-  all: 'alles',
-};
+function scopeSuffix(scope: ExportScope): string {
+  switch (scope) {
+    case 'selection':
+      return tr('export.scopeSuffix.selection');
+    case 'view':
+      return tr('export.scopeSuffix.view');
+    case 'all':
+      return tr('export.scopeSuffix.all');
+  }
+}
 
 /** Suggested file name: the log's name without extension, the scope, the extension of the format. */
 export function exportFileName(logName: string, scope: ExportScope, format: ExportFormat): string {
@@ -42,7 +66,7 @@ export function exportFileName(logName: string, scope: ExportScope, format: Expo
     .map((c) => (c.charCodeAt(0) < 32 || '\\/:*?"<>|'.includes(c) ? '_' : c))
     .join('')
     .slice(0, 120);
-  return `${safe}-${SCOPE_SUFFIX[scope]}.${extensionOf(format)}`;
+  return `${safe}-${scopeSuffix(scope)}.${extensionOf(format)}`;
 }
 
 /** The range the backend gets; null if the scope is not possible (no selection). */
@@ -74,5 +98,9 @@ export function exportColumns(
 /** „Export 42 % · 1,2 Mio. Zeilen“ while it runs. */
 export function progressText(p: ExportProgress): string {
   const share = p.total > 0 ? Math.min(100, Math.floor((p.lines / p.total) * 100)) : 0;
-  return `Export ${share} % · ${formatCount(p.lines)} Zeilen · ${formatBytes(p.bytes)}`;
+  return tr('export.progress', {
+    share,
+    lines: formatCount(p.lines),
+    bytes: formatBytes(p.bytes),
+  });
 }

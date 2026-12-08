@@ -3,7 +3,7 @@
   Log Commander – product site, keyboard and measurements. See index.html for how the site is built.
   The rows between the keymap markers are written by `node site/build.mjs` from README.md – do not edit them here.
 -->
-<html lang="en">
+<html lang="en" data-i18n-page="keyboard">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -16,43 +16,55 @@
 <meta property="og:image" content="img/shortcuts.webp">
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="stylesheet" href="site.css">
+<script src="i18n.js" defer></script>
 <script src="site.js" defer></script>
 </head>
 <body>
-<a class="skip" href="#main">Skip to the content</a>
+<a class="skip" href="#main" data-i18n="common.skip">Skip to the content</a>
 
 <header class="nav">
   <div class="wrap nav-in">
     <a class="brand" href="index.html"><img src="img/icon.png" width="30" height="30" alt=""><span>Log Commander</span></a>
-    <nav class="nav-links" aria-label="Pages">
-      <a href="features.html">Features</a>
-      <a href="sources.html">Sources</a>
-      <a href="ai.html">AI control</a>
-      <a href="keyboard.html" aria-current="page">Keyboard</a>
+    <nav class="nav-links" aria-label="Pages" data-i18n-aria-label="common.navAria">
+      <a href="features.html" data-i18n="common.navFeatures">Features</a>
+      <a href="sources.html" data-i18n="common.navSources">Sources</a>
+      <a href="ai.html" data-i18n="common.navAi">AI control</a>
+      <a href="keyboard.html" aria-current="page" data-i18n="common.navKeyboard">Keyboard</a>
       <a class="gh" href="https://github.com/krocon/log-commander">GitHub</a>
-      <a class="btn btn-primary btn-sm" href="https://github.com/krocon/log-commander/releases/latest">Download</a>
+      <a class="btn btn-primary btn-sm" href="https://github.com/krocon/log-commander/releases/latest" data-i18n="common.navDownload">Download</a>
     </nav>
+    <div class="lang-switcher">
+      <label for="site-lang-select" class="sr-only" data-i18n="common.langLabel">Language</label>
+      <select id="site-lang-select" class="lang-select">
+        <option value="en" lang="en">English</option>
+        <option value="de" lang="de">Deutsch</option>
+        <option value="fr" lang="fr">Français</option>
+        <option value="es" lang="es">Español</option>
+        <option value="pl" lang="pl">Polski</option>
+        <option value="ru" lang="ru">Русский</option>
+      </select>
+    </div>
   </div>
 </header>
 
 <main id="main">
-  <section class="sub-hero" id="top" data-lv="debug" data-title="Keyboard" style="--hue:var(--debug)">
+  <section class="sub-hero" id="top" data-lv="debug" data-title="Keyboard" data-i18n-data-title="common.navKeyboard" style="--hue:var(--debug)">
     <div class="wrap">
-      <p class="eyebrow reveal"><b class="lv lv-debug">DEBUG</b> keyboard</p>
-      <h1 class="h1 split">Hands on the keys.</h1>
-      <p class="lead reveal">Single letters for what you do all day: <kbd>E</kbd> next error, <kbd>F</kbd> follow, <kbd>P</kbd> freeze, <kbd>G</kbd> to the whole log. Every shortcut is an action you can rebind in the app.</p>
+      <p class="eyebrow reveal"><b class="lv lv-debug">DEBUG</b> <span data-i18n="keyboard.heroEyebrow">keyboard</span></p>
+      <h1 class="h1 split" data-i18n="keyboard.heroTitle">Hands on the keys.</h1>
+      <p class="lead reveal" data-i18n="keyboard.heroLead">Single letters for what you do all day: <kbd>E</kbd> next error, <kbd>F</kbd> follow, <kbd>P</kbd> freeze, <kbd>G</kbd> to the whole log. Every shortcut is an action you can rebind in the app.</p>
     </div>
   </section>
 
-  <section class="sec-tight" id="shortcuts" data-lv="info" data-title="Shortcuts">
+  <section class="sec-tight" id="shortcuts" data-lv="info" data-title="Shortcuts" data-i18n-data-title="keyboard.secShortcutsTitle">
     <div class="wrap">
-      <p class="eyebrow reveal"><b class="lv lv-info">INFO</b> default shortcuts</p>
-      <h2 class="h2 split">The defaults.</h2>
-      <p class="lead reveal">Plain keys act in the log only, not in text fields or dialogs. Change them under Help → Keyboard Shortcuts, <kbd>Cmd/Ctrl+Shift+K</kbd>.</p>
-      <input class="filter reveal" type="search" placeholder="Filter … try “bookmark”" aria-label="Filter the shortcuts" data-filter="#keymap tbody tr" data-none="#keymap-none" autocomplete="off" spellcheck="false">
+      <p class="eyebrow reveal"><b class="lv lv-info">INFO</b> <span data-i18n="keyboard.shortcutsEyebrow">default shortcuts</span></p>
+      <h2 class="h2 split" data-i18n="keyboard.shortcutsHeading">The defaults.</h2>
+      <p class="lead reveal" data-i18n="keyboard.shortcutsLead">Plain keys act in the log only, not in text fields or dialogs. Change them under Help → Keyboard Shortcuts, <kbd>Cmd/Ctrl+Shift+K</kbd>.</p>
+      <input class="filter reveal" type="search" placeholder="Filter … try “bookmark”" data-i18n-placeholder="keyboard.filterPlaceholder" aria-label="Filter the shortcuts" data-i18n-aria-label="keyboard.filterAria" data-filter="#keymap tbody tr" data-none="#keymap-none" autocomplete="off" spellcheck="false">
       <div class="table-scroll reveal">
         <table id="keymap">
-          <thead><tr><th scope="col">Key</th><th scope="col">Action</th></tr></thead>
+          <thead><tr><th scope="col" data-i18n="keyboard.thKey">Key</th><th scope="col" data-i18n="keyboard.thAction">Action</th></tr></thead>
           <tbody>
             <!-- keymap:start -->
             <tr><td><kbd>Cmd/Ctrl+O</kbd></td><td>Open a file</td></tr>
@@ -114,110 +126,110 @@
           </tbody>
         </table>
       </div>
-      <p class="note" id="keymap-none" hidden>No shortcut matches.</p>
+      <p class="note" id="keymap-none" hidden data-i18n="keyboard.noMatch">No shortcut matches.</p>
     </div>
   </section>
 
-  <section class="sec-tight sec-line" id="widgets" data-lv="info" data-title="Widgets">
+  <section class="sec-tight sec-line" id="widgets" data-lv="info" data-title="Widgets" data-i18n-data-title="keyboard.secWidgetsTitle">
     <div class="wrap">
-      <p class="eyebrow reveal"><b class="lv lv-info">INFO</b> keys of single widgets</p>
-      <h2 class="h2 split">Where the focus is.</h2>
-      <p class="lead reveal">These are fixed and stay with their widget.</p>
+      <p class="eyebrow reveal"><b class="lv lv-info">INFO</b> <span data-i18n="keyboard.widgetsEyebrow">keys of single widgets</span></p>
+      <h2 class="h2 split" data-i18n="keyboard.widgetsHeading">Where the focus is.</h2>
+      <p class="lead reveal" data-i18n="keyboard.widgetsLead">These are fixed and stay with their widget.</p>
       <div class="table-scroll reveal">
         <table>
-          <thead><tr><th scope="col">Where</th><th scope="col">Key</th><th scope="col">Action</th></tr></thead>
+          <thead><tr><th scope="col" data-i18n="keyboard.thWhere">Where</th><th scope="col" data-i18n="keyboard.thKey">Key</th><th scope="col" data-i18n="keyboard.thAction">Action</th></tr></thead>
           <tbody>
-            <tr><td>Timeline</td><td><kbd>←</kbd> <kbd>→</kbd> <kbd>Shift+←/→</kbd> <kbd>Enter</kbd> <kbd>+</kbd> <kbd>-</kbd> <kbd>Esc</kbd></td><td>Move the cursor, mark a window, jump to its time, zoom, drop the window</td></tr>
-            <tr><td>Bars between panes</td><td><kbd>↑</kbd> <kbd>↓</kbd> <kbd>Home</kbd> <kbd>End</kbd></td><td>Height of the detail panel, width of the sidebar. <kbd>Shift</kbd> for bigger steps, double click for the default</td></tr>
-            <tr><td>Tree</td><td><kbd>↑</kbd> <kbd>↓</kbd> <kbd>←</kbd> <kbd>→</kbd> <kbd>Enter</kbd> <kbd>Space</kbd> <kbd>Delete</kbd></td><td>Move, open and close nodes, activate, remove a filter</td></tr>
-            <tr><td>Filter tree</td><td><kbd>A</kbd> <kbd>Shift+A</kbd> <kbd>T</kbd> <kbd>N</kbd> <kbd>Alt+↑</kbd> <kbd>Alt+↓</kbd></td><td>Add a condition or a group, a filter as a new tab, negate, move among its siblings</td></tr>
-            <tr><td>Chart of the dashboard</td><td><kbd>←</kbd> <kbd>→</kbd> <kbd>Home</kbd> <kbd>End</kbd> <kbd>Enter</kbd></td><td>Pick a point, jump to its first line</td></tr>
-            <tr><td>SQL of a panel, note</td><td><kbd>Cmd/Ctrl+Enter</kbd></td><td>Run the query, save the note</td></tr>
-            <tr><td>Log</td><td>Click, <kbd>Shift</kbd>+click</td><td>Select an entry, or a range</td></tr>
-            <tr><td>Overview ruler</td><td>Click</td><td>Go to the next marked entry from there, a bookmark, the selection or that place</td></tr>
+            <tr><td data-i18n="keyboard.w1Where">Timeline</td><td><kbd>←</kbd> <kbd>→</kbd> <kbd>Shift+←/→</kbd> <kbd>Enter</kbd> <kbd>+</kbd> <kbd>-</kbd> <kbd>Esc</kbd></td><td data-i18n="keyboard.w1Action">Move the cursor, mark a window, jump to its time, zoom, drop the window</td></tr>
+            <tr><td data-i18n="keyboard.w2Where">Bars between panes</td><td><kbd>↑</kbd> <kbd>↓</kbd> <kbd>Home</kbd> <kbd>End</kbd></td><td data-i18n="keyboard.w2Action">Height of the detail panel, width of the sidebar. <kbd>Shift</kbd> for bigger steps, double click for the default</td></tr>
+            <tr><td data-i18n="keyboard.w3Where">Tree</td><td><kbd>↑</kbd> <kbd>↓</kbd> <kbd>←</kbd> <kbd>→</kbd> <kbd>Enter</kbd> <kbd>Space</kbd> <kbd>Delete</kbd></td><td data-i18n="keyboard.w3Action">Move, open and close nodes, activate, remove a filter</td></tr>
+            <tr><td data-i18n="keyboard.w4Where">Filter tree</td><td><kbd>A</kbd> <kbd>Shift+A</kbd> <kbd>T</kbd> <kbd>N</kbd> <kbd>Alt+↑</kbd> <kbd>Alt+↓</kbd></td><td data-i18n="keyboard.w4Action">Add a condition or a group, a filter as a new tab, negate, move among its siblings</td></tr>
+            <tr><td data-i18n="keyboard.w5Where">Chart of the dashboard</td><td><kbd>←</kbd> <kbd>→</kbd> <kbd>Home</kbd> <kbd>End</kbd> <kbd>Enter</kbd></td><td data-i18n="keyboard.w5Action">Pick a point, jump to its first line</td></tr>
+            <tr><td data-i18n="keyboard.w6Where">SQL of a panel, note</td><td><kbd>Cmd/Ctrl+Enter</kbd></td><td data-i18n="keyboard.w6Action">Run the query, save the note</td></tr>
+            <tr><td data-i18n="keyboard.w7Where">Log</td><td data-i18n="keyboard.w7Key">Click, <kbd>Shift</kbd>+click</td><td data-i18n="keyboard.w7Action">Select an entry, or a range</td></tr>
+            <tr><td data-i18n="keyboard.w8Where">Overview ruler</td><td data-i18n="keyboard.w8Key">Click</td><td data-i18n="keyboard.w8Action">Go to the next marked entry from there, a bookmark, the selection or that place</td></tr>
           </tbody>
         </table>
       </div>
     </div>
   </section>
 
-  <section class="sec sec-line" id="performance" data-lv="warn" data-title="Performance">
+  <section class="sec sec-line" id="performance" data-lv="warn" data-title="Performance" data-i18n-data-title="keyboard.secPerfTitle">
     <div class="wrap">
-      <p class="eyebrow reveal"><b class="lv lv-warn">WARN</b> took 0.13ms</p>
-      <h2 class="h2 split">Measured, not promised.</h2>
-      <p class="lead reveal">On an Apple Silicon Mac, release build, with a log of 500 MB and 5.1 million lines. The tests that measure this are in the repository.</p>
+      <p class="eyebrow reveal"><b class="lv lv-warn">WARN</b> <span data-i18n="keyboard.perfEyebrow">took 0.13ms</span></p>
+      <h2 class="h2 split" data-i18n="keyboard.perfHeading">Measured, not promised.</h2>
+      <p class="lead reveal" data-i18n="keyboard.perfLead">On an Apple Silicon Mac, release build, with a log of 500 MB and 5.1 million lines. The tests that measure this are in the repository.</p>
       <div class="stats reveal">
-        <div class="stat"><b data-count="25">25<small>ms</small></b><span>first lines</span></div>
-        <div class="stat"><b data-count="2.2">2.2<small>s</small></b><span>fully indexed</span></div>
-        <div class="stat"><b data-count="78">78<small>MB</small></b><span>index in memory</span></div>
-        <div class="stat"><b data-count="43">43<small>µs</small></b><span>200 lines at a random position</span></div>
+        <div class="stat"><b data-count="25">25<small>ms</small></b><span data-i18n="keyboard.stat1">first lines</span></div>
+        <div class="stat"><b data-count="2.2">2.2<small>s</small></b><span data-i18n="keyboard.stat2">fully indexed</span></div>
+        <div class="stat"><b data-count="78">78<small>MB</small></b><span data-i18n="keyboard.stat3">index in memory</span></div>
+        <div class="stat"><b data-count="43">43<small>µs</small></b><span data-i18n="keyboard.stat4">200 lines at a random position</span></div>
       </div>
       <div class="table-scroll reveal">
         <table>
-          <thead><tr><th scope="col">What</th><th scope="col" style="text-align:right">Time or size</th></tr></thead>
+          <thead><tr><th scope="col" data-i18n="keyboard.thWhat">What</th><th scope="col" style="text-align:right" data-i18n="keyboard.thTimeSize">Time or size</th></tr></thead>
           <tbody>
-            <tr><td>Level filter over all lines</td><td class="num">15 ms</td></tr>
-            <tr><td>Full text search over all lines</td><td class="num">0.7 s</td></tr>
-            <tr><td>Filter tree with 1 / 5 / 20 text conditions</td><td class="num">0.8 / 0.8 / 1.0 s</td></tr>
-            <tr><td>Overview ruler (800 px, 1000 bookmarks)</td><td class="num">0.3 ms</td></tr>
-            <tr><td>Next FATAL, none in 5.1 million lines</td><td class="num">0.13 ms</td></tr>
-            <tr><td>Timeline with 1000 buckets / position at a time</td><td class="num">0.6 ms / 0.13 ms</td></tr>
-            <tr><td>5000 lines with 0 / 4 / 16 extracted fields</td><td class="num">7.8 / 11.8 / 12.8 ms</td></tr>
-            <tr><td>Dashboard database: build / size / errors per minute</td><td class="num">12.8 s / 226 MB / 1.0 s</td></tr>
-            <tr><td>Read and filter with 1 / 4 / 8 filter tabs open</td><td class="num">2.2 / 3.6 / 4.6 s</td></tr>
-            <tr><td>Export of all lines as text / CSV with 5 columns</td><td class="num">0.55 / 9.8 s</td></tr>
-            <tr><td>Syslog over UDP without loss</td><td class="num">100,000 messages/s</td></tr>
+            <tr><td data-i18n="keyboard.p1">Level filter over all lines</td><td class="num">15 ms</td></tr>
+            <tr><td data-i18n="keyboard.p2">Full text search over all lines</td><td class="num">0.7 s</td></tr>
+            <tr><td data-i18n="keyboard.p3">Filter tree with 1 / 5 / 20 text conditions</td><td class="num">0.8 / 0.8 / 1.0 s</td></tr>
+            <tr><td data-i18n="keyboard.p4">Overview ruler (800 px, 1000 bookmarks)</td><td class="num">0.3 ms</td></tr>
+            <tr><td data-i18n="keyboard.p5">Next FATAL, none in 5.1 million lines</td><td class="num">0.13 ms</td></tr>
+            <tr><td data-i18n="keyboard.p6">Timeline with 1000 buckets / position at a time</td><td class="num">0.6 ms / 0.13 ms</td></tr>
+            <tr><td data-i18n="keyboard.p7">5000 lines with 0 / 4 / 16 extracted fields</td><td class="num">7.8 / 11.8 / 12.8 ms</td></tr>
+            <tr><td data-i18n="keyboard.p8">Dashboard database: build / size / errors per minute</td><td class="num">12.8 s / 226 MB / 1.0 s</td></tr>
+            <tr><td data-i18n="keyboard.p9">Read and filter with 1 / 4 / 8 filter tabs open</td><td class="num">2.2 / 3.6 / 4.6 s</td></tr>
+            <tr><td data-i18n="keyboard.p10">Export of all lines as text / CSV with 5 columns</td><td class="num">0.55 / 9.8 s</td></tr>
+            <tr><td data-i18n="keyboard.p11">Syslog over UDP without loss</td><td class="num" data-i18n="keyboard.p11Val">100,000 messages/s</td></tr>
           </tbody>
         </table>
       </div>
-      <p class="note reveal">At 10,000 lines per second the event loop of the UI was never blocked for more than 8 ms (debug build, end-to-end test).</p>
+      <p class="note reveal" data-i18n="keyboard.perfNote">At 10,000 lines per second the event loop of the UI was never blocked for more than 8 ms (debug build, end-to-end test).</p>
     </div>
   </section>
 
-  <section class="sec sec-line" id="faq" data-lv="info" data-title="Questions">
+  <section class="sec sec-line" id="faq" data-lv="info" data-title="Questions" data-i18n-data-title="keyboard.secFaqTitle">
     <div class="wrap">
-      <p class="eyebrow reveal"><b class="lv lv-info">INFO</b> questions</p>
-      <h2 class="h2 split">Good to know.</h2>
+      <p class="eyebrow reveal"><b class="lv lv-info">INFO</b> <span data-i18n="keyboard.faqEyebrow">questions</span></p>
+      <h2 class="h2 split" data-i18n="keyboard.faqHeading">Good to know.</h2>
       <div class="faq">
         <details class="reveal">
-          <summary>Is it free?</summary>
-          <p>Yes. Log Commander is open source under the MIT license. Use it at home and at work, read the code, change it.</p>
+          <summary data-i18n="keyboard.faq1Q">Is it free?</summary>
+          <p data-i18n="keyboard.faq1A">Yes. Log Commander is open source under the MIT license. Use it at home and at work, read the code, change it.</p>
         </details>
         <details class="reveal">
-          <summary>Where can I download it?</summary>
-          <p>Version 1.0.0 is on the <a href="https://github.com/krocon/log-commander/releases/latest">GitHub releases page</a>: a universal .dmg for macOS, an installer or .msi for Windows, .deb or AppImage for Linux. You can also build it from source with Node.js and Rust; the steps are in the <a href="https://github.com/krocon/log-commander#development">README</a>.</p>
+          <summary data-i18n="keyboard.faq2Q">Where can I download it?</summary>
+          <p data-i18n="keyboard.faq2A">Version 1.0.0 is on the <a href="https://github.com/krocon/log-commander/releases/latest">GitHub releases page</a>: a universal .dmg for macOS, an installer or .msi for Windows, .deb or AppImage for Linux. You can also build it from source with Node.js and Rust; the steps are in the <a href="https://github.com/krocon/log-commander#development">README</a>.</p>
         </details>
         <details class="reveal">
-          <summary>Are the packages signed?</summary>
-          <p>Not yet. On macOS open the app with right click, Open. On Windows choose More info, Run anyway in SmartScreen.</p>
+          <summary data-i18n="keyboard.faq3Q">Are the packages signed?</summary>
+          <p data-i18n="keyboard.faq3A">Not yet. On macOS open the app with right click, Open. On Windows choose More info, Run anyway in SmartScreen.</p>
         </details>
         <details class="reveal">
-          <summary>What happens with my logs?</summary>
-          <p>They stay on your computer. The app has no account, no telemetry and does not phone home. If you turn on AI control, what the AI reads goes to the provider of your AI app, and you can hide tabs from it.</p>
+          <summary data-i18n="keyboard.faq4Q">What happens with my logs?</summary>
+          <p data-i18n="keyboard.faq4A">They stay on your computer. The app has no account, no telemetry and does not phone home. If you turn on AI control, what the AI reads goes to the provider of your AI app, and you can hide tabs from it.</p>
         </details>
         <details class="reveal">
-          <summary>How large can a file be?</summary>
-          <p>Up to 2³² lines per file. The index takes 16 bytes per line, the text stays on disk. A line is shown up to 128 KB and searched up to 1 MB.</p>
+          <summary data-i18n="keyboard.faq5Q">How large can a file be?</summary>
+          <p data-i18n="keyboard.faq5A">Up to 2³² lines per file. The index takes 16 bytes per line, the text stays on disk. A line is shown up to 128 KB and searched up to 1 MB.</p>
         </details>
         <details class="reveal">
-          <summary>Can it sort by a column?</summary>
-          <p>No. The view stays in file order, because a log is a sequence. To see “the slowest requests”, filter on a field or ask the dashboard with SQL.</p>
+          <summary data-i18n="keyboard.faq6Q">Can it sort by a column?</summary>
+          <p data-i18n="keyboard.faq6A">No. The view stays in file order, because a log is a sequence. To see “the slowest requests”, filter on a field or ask the dashboard with SQL.</p>
         </details>
         <details class="reveal">
-          <summary>Which language is the interface?</summary>
-          <p>German for now, as the pictures on this site show.</p>
+          <summary data-i18n="keyboard.faq7Q">Which language is the interface?</summary>
+          <p data-i18n="keyboard.faq7A">Log Commander supports 6 languages — English, German, French, Spanish, Polish, and Russian — with automatic system language detection. You can switch the language live at any time in Settings.</p>
         </details>
       </div>
     </div>
   </section>
 
-  <section class="cta sec-line" id="get" data-lv="info" data-title="Download">
+  <section class="cta sec-line" id="get" data-lv="info" data-title="Download" data-i18n-data-title="common.sectionDownload">
     <div class="wrap">
       <p class="prompt reveal">$ log-commander /var/log/app.log</p>
-      <h2 class="h2 split">Open the log.</h2>
+      <h2 class="h2 split" data-i18n="common.ctaOpenLog">Open the log.</h2>
       <div class="actions reveal">
-        <a class="btn btn-primary" href="https://github.com/krocon/log-commander/releases/latest">Download 1.0 from GitHub</a>
-        <a class="btn btn-ghost" href="index.html">Back to the start</a>
+        <a class="btn btn-primary" href="https://github.com/krocon/log-commander/releases/latest" data-i18n="common.ctaDownloadGh">Download 1.0 from GitHub</a>
+        <a class="btn btn-ghost" href="index.html" data-i18n="keyboard.ctaBack">Back to the start</a>
       </div>
     </div>
   </section>
@@ -226,12 +238,12 @@
 <footer>
   <div class="wrap">
     <ul>
-      <li><a href="https://github.com/krocon/log-commander">Source on GitHub</a></li>
-      <li><a href="https://github.com/krocon/log-commander/issues">Report a problem</a></li>
-      <li><a href="https://github.com/krocon/log-commander/blob/main/LICENSE">MIT license</a></li>
-      <li><a href="https://krocon.de">Imprint and privacy (krocon.de)</a></li>
+      <li><a href="https://github.com/krocon/log-commander" data-i18n="common.footerGithub">Source on GitHub</a></li>
+      <li><a href="https://github.com/krocon/log-commander/issues" data-i18n="common.footerIssues">Report a problem</a></li>
+      <li><a href="https://github.com/krocon/log-commander/blob/main/LICENSE" data-i18n="common.footerLicense">MIT license</a></li>
+      <li><a href="https://krocon.de" data-i18n="common.footerImprint">Imprint and privacy (krocon.de)</a></li>
     </ul>
-    <p>© Marc Kronberg. This page loads nothing from other servers and sets no cookies.</p>
+    <p data-i18n="common.footerPrivacy">© Marc Kronberg. This page loads nothing from other servers and sets no cookies.</p>
   </div>
 </footer>
 </body>

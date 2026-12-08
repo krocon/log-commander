@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { I18nService } from '../../core/i18n/i18n.service';
 import { formatBytes, formatCount } from '../../shared/format';
 import { LogSessionService } from '../sessions/log-session.service';
 import { statusPill } from './status-pill';
@@ -8,10 +9,7 @@ import { countConditions } from '../sessions/filter-tree';
 import { hintText } from '../fields/fields-logic';
 import { ExportService } from '../export/export.service';
 import { progressText } from '../export/export-logic';
-import { COUNTER_TITLE, sourceCounters, sourcePill } from '../sources/source-logic';
-import { WINEVENT_COUNTER_TITLE } from '../winevent/winevent-logic';
-import { DATABASE_COUNTER_TITLE } from '../database/database-logic';
-import { REMOTE_COUNTER_TITLE } from '../remote/remote-logic';
+import { sourceCounters, sourcePill } from '../sources/source-logic';
 import { McpBadgeComponent } from '../mcp/mcp-badge';
 import { McpService } from '../mcp/mcp.service';
 
@@ -38,37 +36,36 @@ import { McpService } from '../mcp/mcp.service';
             <span class="dot"></span>{{ state.label }}
           </span>
         }
-        <span class="path" [title]="'Spool: ' + s.path"
+        <span class="path" [title]="i18n.t('status.spoolPath', { path: s.path })"
           ><bdi>{{ src.label }}</bdi></span
         >
         @if (counters(); as text) {
           <span [title]="counterTitle()">{{ text }}</span>
         }
         @if (s.update().sourceStatus?.spoolError; as problem) {
-          <span class="stale" role="alert">Spool: {{ problem }}</span>
+          <span class="stale" role="alert">{{
+            i18n.t('status.spoolPath', { path: problem })
+          }}</span>
         }
-        <label
-          class="keep"
-          title="Spool-Datei beim Schließen des Tabs nicht löschen (bleibt im Cache-Ordner unter spool/kept)"
-        >
+        <label class="keep" [title]="i18n.t('status.keepSpoolTitle')">
           <input
             type="checkbox"
             [checked]="s.keepSpool()"
             (change)="sessions.setSpoolKeep(s, $any($event.target).checked)"
           />
-          Spool behalten
+          {{ i18n.t('status.keepSpool') }}
         </label>
         <button
           type="button"
           class="link"
           [title]="
             src.kind === 'syslog'
-              ? 'Empfangenes als Datei speichern (Export)'
-              : 'Gelesenes als lokale Datei speichern (Export)'
+              ? i18n.t('status.saveReceivedTitle')
+              : i18n.t('status.saveReadTitle')
           "
           (click)="sessions.exportRequest.set(s)"
         >
-          Speichern unter …
+          {{ i18n.t('status.saveAs') }}
         </button>
       } @else {
         <span class="path" [title]="s.path"
@@ -76,51 +73,59 @@ import { McpService } from '../mcp/mcp.service';
         >
       }
       @if (s.update().frozenStale) {
-        <span class="stale">Datei wurde geleert, Anzeige ist evtl. unvollständig</span>
+        <span class="stale">{{ i18n.t('status.frozenStaleTitle') }}</span>
       }
       <span class="spring"></span>
       @if (s.fieldHint(); as found) {
         <button
           type="button"
           class="link hint"
-          title="Messwerte im Text als Spalten anlegen: Vorschläge ansehen"
+          [title]="i18n.t('status.fieldHintsTitle')"
           (click)="openFields()"
         >
           {{ hintText(found.length) }}
         </button>
       }
       @if (partly()) {
-        <span class="stale" [title]="formatTitle()">Format nur teilweise erkannt</span>
+        <span class="stale" [title]="formatTitle()">{{ i18n.t('status.partialFormat') }}</span>
       }
       @if (pending(); as bytes) {
-        <span title="Seit dem Einfrieren geschrieben, wird beim Fortsetzen nachgelesen"
-          >+{{ bytes }} warten</span
-        >
+        <span [title]="i18n.t('status.pendingBytesTitle')">{{
+          i18n.t('status.pendingBytes', { bytes })
+        }}</span>
       }
       @if (late(); as count) {
-        <span class="late" title="Zeilen, die nach späteren angezeigt wurden, stehen am Ende">
-          {{ count }} verspätet ·
-          <button type="button" class="link" (click)="resort()">Neu sortieren</button>
+        <span class="late" [title]="i18n.t('status.lateLinesTitle')">
+          {{ i18n.t('status.lateLines', { count }) }}
+          <button type="button" class="link" (click)="resort()">
+            {{ i18n.t('status.resort') }}
+          </button>
         </span>
       }
       @if (s.treeError(); as error) {
-        <span class="stale" role="alert" [title]="error.message">Bedingung ungültig</span>
+        <span class="stale" role="alert" [title]="error.message">{{
+          i18n.t('status.invalidCondition')
+        }}</span>
       }
       @if (s.update().filterPending) {
-        <span>Filter {{ percent(s.update().filterProgress) }}</span>
+        <span>{{
+          i18n.t('status.filterProgress', { percent: percent(s.update().filterProgress) })
+        }}</span>
       }
-      <span title="Encoding">{{ encodingLabel() }}</span>
+      <span [title]="i18n.t('status.encodingTitle')">{{ encodingLabel() }}</span>
       <span>{{ size() }}</span>
       <span>{{ lines() }}</span>
     } @else {
-      <span class="path">Keine Datei geöffnet</span>
+      <span class="path">{{ i18n.t('status.noFileOpen') }}</span>
       <span class="spring"></span>
     }
     <!-- Prompt 015: running exports with „Abbrechen“, and short messages (export done, workspace saved). -->
     @for (job of exports.jobs(); track job.jobId) {
       <span class="export" role="status" [title]="job.progress.path">
         {{ progressText(job.progress) }} ·
-        <button type="button" class="link" (click)="exports.cancel(job.jobId)">Abbrechen</button>
+        <button type="button" class="link" (click)="exports.cancel(job.jobId)">
+          {{ i18n.t('common.cancel') }}
+        </button>
       </span>
     }
     @if (sessions.notice(); as notice) {
@@ -213,6 +218,7 @@ import { McpService } from '../mcp/mcp.service';
   `,
 })
 export class StatusBarComponent {
+  protected readonly i18n = inject(I18nService);
   protected readonly sessions = inject(LogSessionService);
   protected readonly exports = inject(ExportService);
   protected readonly mcp = inject(McpService);
@@ -237,12 +243,12 @@ export class StatusBarComponent {
   });
   protected readonly counterTitle = computed(() =>
     this.session()?.source?.kind === 'sftp'
-      ? REMOTE_COUNTER_TITLE
+      ? this.i18n.t('remote.counterTitle')
       : this.session()?.source?.kind === 'winevent'
-        ? WINEVENT_COUNTER_TITLE
+        ? this.i18n.t('winevent.counterTitle')
         : this.session()?.source?.kind === 'database'
-          ? DATABASE_COUNTER_TITLE
-          : COUNTER_TITLE,
+          ? this.i18n.t('db.counterTitle')
+          : this.i18n.t('source.counterTitle'),
   );
 
   protected readonly partly = computed(() => partlyRecognised(this.session()?.columns() ?? null));
@@ -288,7 +294,7 @@ export class StatusBarComponent {
   }
 
   protected readonly encodingLabel = computed(() => {
-    if (this.session()?.isMerge) return 'gemischt';
+    if (this.session()?.isMerge) return this.i18n.t('status.encodingMixed');
     const encoding = this.session()?.update().encoding;
     const labels: Record<string, string> = {
       utf8: 'UTF-8',
@@ -305,12 +311,15 @@ export class StatusBarComponent {
     const total = formatCount(update.totalLines);
     const lines =
       update.filteredLines === update.totalLines
-        ? `${total} Zeilen`
-        : `${formatCount(update.filteredLines)} von ${total} Zeilen`;
+        ? this.i18n.plural('status.totalLines', update.totalLines, { total })
+        : this.i18n.t('status.filteredLines', {
+            filtered: formatCount(update.filteredLines),
+            total,
+          });
     // Prompt 010: how many conditions of the tree take part.
     const conditions = countConditions(this.session()?.filterTree() ?? null);
     if (!conditions) return lines;
-    return `${conditions} Bedingung${conditions === 1 ? '' : 'en'} · ${lines}`;
+    return this.i18n.plural('status.conditionsPrefix', conditions, { lines });
   });
 
   protected percent(progress: number): string {

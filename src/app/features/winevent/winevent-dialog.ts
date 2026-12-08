@@ -12,6 +12,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { AppError, toAppError } from '../../core/errors/app-error';
+import { tr, trPlural } from '../../core/i18n/i18n';
 import { LogApi } from '../../core/log/log-api';
 import { RemoteCredentials, WinAuth, WinEventConfig } from '../../core/log/log.models';
 import { SettingsService } from '../../core/settings/settings.service';
@@ -46,10 +47,10 @@ const SHOWN = 300;
   template: `
     <dialog #dialog (close)="closed.emit()" aria-labelledby="winevent-title">
       <form (submit)="submit($event)" novalidate>
-        <h2 id="winevent-title">Windows-Ereignisse</h2>
+        <h2 id="winevent-title">{{ tr('winevent.title') }}</h2>
         @if (saved().length) {
-          <div class="saved" role="group" aria-label="Zuletzt geöffnete Ereignisprotokolle">
-            <span class="dim">Zuletzt:</span>
+          <div class="saved" role="group" [attr.aria-label]="tr('winevent.recentAria')">
+            <span class="dim">{{ tr('common.recent') }}</span>
             @for (s of saved(); track $index) {
               <button type="button" class="chip" (click)="use(s.config, s.keep)">
                 {{ label(s.config) }}
@@ -58,13 +59,13 @@ const SHOWN = 300;
           </div>
         }
         <label class="row">
-          <span>Rechner</span>
+          <span>{{ tr('winevent.computer') }}</span>
           <input
             id="winevent-computer"
             type="text"
             autocomplete="off"
             spellcheck="false"
-            placeholder="leer: dieser Rechner"
+            [placeholder]="tr('winevent.computerPlaceholder')"
             [value]="form().computer"
             [attr.aria-invalid]="!!check().errors.computer"
             (input)="patch({ computer: value($event) })"
@@ -76,7 +77,7 @@ const SHOWN = 300;
         }
         @if (remote()) {
           <fieldset>
-            <legend>Anmeldung auf {{ computer() }}</legend>
+            <legend>{{ tr('winevent.loginOn', { computer: computer() }) }}</legend>
             @for (a of auths; track a.id) {
               <label>
                 <input
@@ -92,7 +93,7 @@ const SHOWN = 300;
             }
             @if (form().auth === 'password') {
               <label class="row">
-                <span>Benutzer</span>
+                <span>{{ tr('common.user') }}</span>
                 <input
                   id="winevent-user"
                   type="text"
@@ -108,13 +109,13 @@ const SHOWN = 300;
                 <p class="error">{{ message }}</p>
               }
               <label class="row">
-                <span>Passwort</span>
+                <span>{{ tr('common.password') }}</span>
                 <input
                   #secretInput
                   id="winevent-secret"
                   type="password"
                   autocomplete="current-password"
-                  placeholder="leer: aus dem Schlüsselbund"
+                  [placeholder]="tr('common.emptyKeychainPlaceholder')"
                   [value]="secret()"
                   (input)="secret.set(value($event))"
                 />
@@ -126,28 +127,26 @@ const SHOWN = 300;
                   [checked]="remember()"
                   (change)="remember.set(checked($event))"
                 />
-                Im Schlüsselbund merken (erst nach erfolgreicher Anmeldung)
+                {{ tr('common.rememberInKeychain') }}
               </label>
               <button type="button" class="link" id="winevent-forget" (click)="forget()">
-                Gespeichertes Passwort vergessen
+                {{ tr('common.forgetSavedPassword') }}
               </button>
             }
-            <p class="dim note">
-              Dort müssen die Firewall-Regel „Remoteereignisprotokollverwaltung“ freigegeben und das
-              Konto Mitglied von „Ereignisprotokollleser“ (Event Log Readers) oder Administrator
-              sein.
-            </p>
+            <p class="dim note">{{ tr('winevent.remoteNote') }}</p>
           </fieldset>
         }
         <fieldset>
-          <legend>Kanäle ({{ form().channels.length }} von höchstens {{ maxChannels }})</legend>
+          <legend>
+            {{ tr('winevent.channelsLegend', { count: form().channels.length, max: maxChannels }) }}
+          </legend>
           <div class="channel-tools">
             <input
               id="winevent-filter"
               type="search"
               spellcheck="false"
-              placeholder="Filtern, z. B. powershell"
-              aria-label="Kanäle filtern"
+              [placeholder]="tr('winevent.filterPlaceholder')"
+              [attr.aria-label]="tr('winevent.filterAria')"
               [value]="query()"
               (input)="query.set(value($event))"
             />
@@ -157,10 +156,15 @@ const SHOWN = 300;
               [disabled]="loading() || !check().target"
               (click)="loadChannels()"
             >
-              {{ loaded() ? 'Neu laden' : 'Alle Kanäle laden' }}
+              {{ loaded() ? tr('winevent.reload') : tr('winevent.loadAll') }}
             </button>
           </div>
-          <div class="channels" id="winevent-channels" role="group" aria-label="Kanäle">
+          <div
+            class="channels"
+            id="winevent-channels"
+            role="group"
+            [attr.aria-label]="tr('winevent.channelsAria')"
+          >
             @for (c of shown(); track c) {
               <label>
                 <input
@@ -172,25 +176,22 @@ const SHOWN = 300;
                 <bdi>{{ c }}</bdi>
               </label>
             } @empty {
-              <p class="dim note">Kein Kanal passt zum Filter.</p>
+              <p class="dim note">{{ tr('winevent.noChannelMatch') }}</p>
             }
             @if (more()) {
-              <p class="dim note">… {{ more() }} weitere, Filter eingeben</p>
+              <p class="dim note">{{ tr('winevent.moreChannels', { count: more() }) }}</p>
             }
           </div>
           @if (loading()) {
-            <p class="dim note" role="status">Lade Kanäle …</p>
+            <p class="dim note" role="status">{{ tr('winevent.loadingChannels') }}</p>
           }
           @if (touched() && check().errors.channels; as message) {
             <p class="error">{{ message }}</p>
           }
-          <p class="dim note">
-            „Security“ braucht Administratorrechte oder die Gruppe „Ereignisprotokollleser“; die App
-            fordert keine Rechteerhöhung an.
-          </p>
+          <p class="dim note">{{ tr('winevent.securityNote') }}</p>
         </fieldset>
         <label class="row">
-          <span>Zeitraum</span>
+          <span>{{ tr('winevent.period') }}</span>
           <select id="winevent-period" (change)="choosePeriod($event)">
             @for (p of periods; track $index) {
               <option [value]="$index" [selected]="form().hours === p.hours">{{ p.label }}</option>
@@ -204,7 +205,7 @@ const SHOWN = 300;
             [checked]="form().xml"
             (change)="patch({ xml: checked($event) })"
           />
-          Vollständiges XML anhängen (Detail-Panel; braucht mehr Platz im Spool)
+          {{ tr('winevent.includeXml') }}
         </label>
         @if (form().channels.length > 1) {
           <label>
@@ -214,7 +215,7 @@ const SHOWN = 300;
               [checked]="form().merge"
               (change)="patch({ merge: checked($event) })"
             />
-            Zusätzlich zu einem Tab zusammenführen (nach Zeit)
+            {{ tr('winevent.alsoMerge') }}
           </label>
         }
         <label>
@@ -224,20 +225,24 @@ const SHOWN = 300;
             [checked]="keep()"
             (change)="keep.set(checked($event))"
           />
-          Spool beim Schließen behalten
+          {{ tr('common.keepSpoolOnClose') }}
         </label>
         @if (error(); as message) {
           <p class="error" role="alert" id="winevent-error">{{ message }}</p>
         }
         <div class="actions">
-          <button type="button" (click)="dialog.close()">Abbrechen</button>
+          <button type="button" (click)="dialog.close()">{{ tr('common.cancel') }}</button>
           <button
             id="winevent-start"
             type="submit"
             class="primary"
             [disabled]="busy() || !check().configs.length"
           >
-            {{ form().channels.length > 1 ? form().channels.length + ' Kanäle öffnen' : 'Öffnen' }}
+            {{
+              form().channels.length > 1
+                ? trPlural('winevent.openChannels', form().channels.length)
+                : tr('common.open')
+            }}
           </button>
         </div>
       </form>
@@ -373,9 +378,21 @@ export class WinEventDialogComponent implements OnInit, OnDestroy {
   readonly startError = input<AppError | null>(null);
   readonly closed = output<void>();
 
+  protected readonly tr = tr;
+  protected readonly trPlural = trPlural;
   protected readonly auths: readonly { id: WinAuth; label: string }[] = [
-    { id: 'current', label: 'Angemeldete Windows-Identität' },
-    { id: 'password', label: 'Benutzer und Passwort' },
+    {
+      id: 'current',
+      get label() {
+        return tr('winevent.auth.current');
+      },
+    },
+    {
+      id: 'password',
+      get label() {
+        return tr('winevent.auth.password');
+      },
+    },
   ];
   protected readonly periods = PERIODS;
   protected readonly maxChannels = MAX_CHANNELS;
@@ -490,7 +507,7 @@ export class WinEventDialogComponent implements OnInit, OnDestroy {
     if (!target) return;
     try {
       await this.api.forgetWineventSecret(target);
-      this.error.set('Gespeichertes Passwort entfernt.');
+      this.error.set(tr('winevent.forgottenNotice'));
     } catch (e) {
       this.showError(toAppError(e));
     }

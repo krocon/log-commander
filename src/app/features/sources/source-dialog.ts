@@ -11,6 +11,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { describeError, toAppError } from '../../core/errors/app-error';
+import { currentIntlLocale, tr } from '../../core/i18n/i18n';
 import { SourceConfig, SyslogConfig, SyslogProtocol } from '../../core/log/log.models';
 import { SettingsService } from '../../core/settings/settings.service';
 import { LogSessionService } from '../sessions/log-session.service';
@@ -28,10 +29,30 @@ import {
 
 /** Addresses offered in the list; anything else is typed. */
 const ADDRESSES: readonly { value: string; label: string }[] = [
-  { value: '127.0.0.1', label: 'Nur dieser Rechner (127.0.0.1)' },
-  { value: '::1', label: 'Nur dieser Rechner, IPv6 (::1)' },
-  { value: '0.0.0.0', label: 'Alle Netzwerkschnittstellen, IPv4 (0.0.0.0)' },
-  { value: '::', label: 'Alle Netzwerkschnittstellen, IPv4 und IPv6 (::)' },
+  {
+    value: '127.0.0.1',
+    get label() {
+      return tr('source.address.loopback4');
+    },
+  },
+  {
+    value: '::1',
+    get label() {
+      return tr('source.address.loopback6');
+    },
+  },
+  {
+    value: '0.0.0.0',
+    get label() {
+      return tr('source.address.any4');
+    },
+  },
+  {
+    value: '::',
+    get label() {
+      return tr('source.address.any6');
+    },
+  },
 ];
 const OTHER = 'other';
 
@@ -45,10 +66,10 @@ const OTHER = 'other';
   template: `
     <dialog #dialog (close)="closed.emit()" aria-labelledby="source-title">
       <form (submit)="submit($event)" novalidate>
-        <h2 id="source-title">Quelle öffnen</h2>
+        <h2 id="source-title">{{ tr('source.title') }}</h2>
         @if (saved().length) {
-          <div class="saved" role="group" aria-label="Zuletzt geöffnete Quellen">
-            <span class="dim">Zuletzt:</span>
+          <div class="saved" role="group" [attr.aria-label]="tr('source.recentAria')">
+            <span class="dim">{{ tr('common.recent') }}</span>
             @for (s of saved(); track $index) {
               <button type="button" class="chip" (click)="useSaved(s.config, s.keep)">
                 {{ label(s.config) }}
@@ -57,19 +78,19 @@ const OTHER = 'other';
           </div>
         }
         <label class="row">
-          <span>Art</span>
+          <span>{{ tr('common.kind') }}</span>
           <select id="source-kind" (change)="chooseKind($event)">
-            <option value="syslog" selected>Syslog (UDP/TCP)</option>
-            <option value="sftp">Remote-Datei (SSH/SFTP) …</option>
-            <option value="database">Datenbank (PostgreSQL, MySQL, SQL Server, SQLite) …</option>
+            <option value="syslog" selected>{{ tr('source.kind.syslog') }}</option>
+            <option value="sftp">{{ tr('source.kind.sftp') }}</option>
+            <option value="database">{{ tr('source.kind.database') }}</option>
             @if (sessions.wineventSupported()) {
               <!-- Prompt 018: only on Windows; elsewhere the kind does not show. -->
-              <option value="winevent">Windows-Ereignisse …</option>
+              <option value="winevent">{{ tr('source.kind.winevent') }}</option>
             }
           </select>
         </label>
         <fieldset>
-          <legend>Protokoll</legend>
+          <legend>{{ tr('source.protocol') }}</legend>
           @for (p of protocols; track p.id) {
             <label>
               <input
@@ -82,24 +103,24 @@ const OTHER = 'other';
               {{ p.label }}
             </label>
           }
-          <p class="dim note">
-            RFC 3164 und 5424; TCP mit Octet-Counting oder Zeilenumbruch. Kein TLS.
-          </p>
+          <p class="dim note">{{ tr('source.protocolNote') }}</p>
         </fieldset>
         <label class="row">
-          <span>Adresse</span>
+          <span>{{ tr('source.address') }}</span>
           <select id="source-address" (change)="chooseAddress($event)">
             @for (a of addresses; track a.value) {
               <option [value]="a.value" [selected]="addressChoice() === a.value">
                 {{ a.label }}
               </option>
             }
-            <option [value]="other" [selected]="addressChoice() === other">Andere Adresse …</option>
+            <option [value]="other" [selected]="addressChoice() === other">
+              {{ tr('source.address.other') }}
+            </option>
           </select>
         </label>
         @if (addressChoice() === other) {
           <label class="row">
-            <span>IP-Adresse</span>
+            <span>{{ tr('source.ipAddress') }}</span>
             <input
               id="source-address-other"
               type="text"
@@ -116,7 +137,7 @@ const OTHER = 'other';
           <p id="source-address-error" class="error">{{ message }}</p>
         }
         <label class="row">
-          <span>Port</span>
+          <span>{{ tr('common.port') }}</span>
           <input
             id="source-port"
             type="number"
@@ -132,19 +153,14 @@ const OTHER = 'other';
           @if (check().errors.port; as message) {
             <span class="error">{{ message }}</span>
           } @else if (privileged()) {
-            Ports unter 1024 (z. B. 514) brauchen Administrator- bzw. Root-Rechte; ohne sie
-            scheitert das Lauschen. Üblich ist {{ defaultPort }}, dorthin kann der Sender oder ein
-            lokaler Weiterleiter schicken.
+            {{ tr('source.portPrivilegedNote', { defaultPort }) }}
           } @else {
-            Standard {{ defaultPort }}; 514 bräuchte Administrator- bzw. Root-Rechte.
+            {{ tr('source.portDefaultNote', { defaultPort }) }}
           }
         </p>
         @if (remote()) {
           <div class="remote" role="note" id="source-remote-warning">
-            <strong>Achtung:</strong> Auf dieser Adresse erreichen auch andere Rechner im Netz den
-            Port. Ohne Absender-Filter nimmt er alles an, was ihn erreicht, und schreibt es in den
-            Spool. macOS bzw. Windows fragen beim ersten Lauschen nach einer Freigabe in der
-            Firewall.
+            <strong>{{ tr('common.warningPrefix') }}</strong> {{ tr('source.remoteWarning') }}
             <label>
               <input
                 id="source-allow-remote"
@@ -153,11 +169,11 @@ const OTHER = 'other';
                 aria-describedby="source-remote-warning"
                 (change)="patch({ allowRemote: checked($event) })"
               />
-              Lauschen über diesen Rechner hinaus erlauben
+              {{ tr('source.allowRemote') }}
             </label>
           </div>
         }
-        <label class="block" for="source-allow">Absender-Filter (optional)</label>
+        <label class="block" for="source-allow">{{ tr('source.senderFilter') }}</label>
         <textarea
           id="source-allow"
           rows="3"
@@ -172,8 +188,7 @@ const OTHER = 'other';
           @if (check().errors.allow; as message) {
             <span class="error">{{ message }}</span>
           } @else {
-            Eine Adresse oder ein Netz je Zeile. Leer: jeder Absender, der den Port erreicht. Bei
-            UDP lässt sich der Absender fälschen: der Filter ist keine Authentifizierung.
+            {{ tr('source.senderFilterNote') }}
           }
         </p>
         <label>
@@ -183,25 +198,21 @@ const OTHER = 'other';
             [checked]="keep()"
             (change)="keep.set(checked($event))"
           />
-          Spool beim Schließen behalten
+          {{ tr('common.keepSpoolOnClose') }}
         </label>
-        <p class="dim note">
-          Meldungen landen in einer Spool-Datei im Cache-Ordner (je Quelle höchstens
-          {{ limit() }}, die älteste Datei fällt weg) und werden wie eine Datei angezeigt. Ohne
-          „Behalten“ wird der Spool beim Schließen gelöscht.
-        </p>
+        <p class="dim note">{{ tr('source.spoolNote', { limit: limit() }) }}</p>
         @if (error(); as message) {
           <p class="error" role="alert">{{ message }}</p>
         }
         <div class="actions">
-          <button type="button" (click)="dialog.close()">Abbrechen</button>
+          <button type="button" (click)="dialog.close()">{{ tr('common.cancel') }}</button>
           <button
             id="source-start"
             type="submit"
             class="primary"
             [disabled]="busy() || !check().config"
           >
-            Starten
+            {{ tr('common.start') }}
           </button>
         </div>
       </form>
@@ -331,10 +342,16 @@ export class SourceDialogComponent implements OnInit {
   readonly start = input<SourceConfig | null>(null);
   readonly closed = output<void>();
 
+  protected readonly tr = tr;
   protected readonly protocols: readonly { id: SyslogProtocol; label: string }[] = [
     { id: 'udp', label: 'UDP' },
     { id: 'tcp', label: 'TCP' },
-    { id: 'both', label: 'UDP und TCP' },
+    {
+      id: 'both',
+      get label() {
+        return tr('source.protocol.both');
+      },
+    },
   ];
   protected readonly addresses = ADDRESSES;
   protected readonly other = OTHER;
@@ -356,7 +373,7 @@ export class SourceDialogComponent implements OnInit {
   );
   protected readonly limit = computed(() => {
     const mb = this.settings.settings().spoolLimitMb;
-    return mb >= 1024 ? `${(mb / 1024).toLocaleString('de-DE')} GB` : `${mb} MB`;
+    return mb >= 1024 ? `${(mb / 1024).toLocaleString(currentIntlLocale())} GB` : `${mb} MB`;
   });
 
   protected readonly check = computed(() => checkSyslogForm(this.form()));

@@ -1,3 +1,5 @@
+import { tr, trPlural } from '../../core/i18n/i18n';
+
 /**
  * Sharing a selection for a ticket (prompt 015): a head with file, lines, time span and the active filter, the
  * text as a code block (Markdown fence or Jira `{code}`), notes as a list. At most `SHARE_LIMIT` bytes; for more
@@ -70,8 +72,9 @@ export function jiraBlock(text: string): { open: string; close: string; body: st
 function lineSpan(input: ShareInput): string {
   const a = input.first + 1;
   const b = input.last + 1;
-  const range = a === b ? `Zeile ${a}` : `Zeilen ${a}–${b}`;
-  const count = input.lineCount === 1 ? '1 Zeile' : `${input.lineCount} Zeilen`;
+  const range =
+    a === b ? tr('share.lineSingle', { line: a }) : tr('share.lineRange', { from: a, to: b });
+  const count = trPlural('share.lineCount', input.lineCount);
   return `${range} (${count})`;
 }
 
@@ -79,8 +82,6 @@ function timeSpan(input: ShareInput): string | null {
   if (!input.from) return null;
   return input.to && input.to !== input.from ? `${input.from} – ${input.to}` : input.from;
 }
-
-const CUT_NOTE = '… gekürzt (64 KB), den ganzen Bereich liefert der Export (⌘/Strg+⇧+E)';
 
 export function shareText(kind: ShareKind, input: ShareInput): ShareResult {
   const build = (code: string, cut: boolean): string => {
@@ -90,7 +91,7 @@ export function shareText(kind: ShareKind, input: ShareInput): ShareResult {
     const time = timeSpan(input);
     if (time) head.push(esc(time));
     const out = [head.join(' · ')];
-    if (input.filter) out.push(`Filter: ${esc(input.filter)}`);
+    if (input.filter) out.push(tr('share.filter', { filter: esc(input.filter) }));
     out.push('');
     if (kind === 'markdown') {
       const fence = markdownFence(code);
@@ -99,11 +100,13 @@ export function shareText(kind: ShareKind, input: ShareInput): ShareResult {
       const block = jiraBlock(code);
       out.push(`${block.open}\n${block.body}\n${block.close}`);
     }
-    if (cut) out.push(kind === 'markdown' ? `_${CUT_NOTE}_` : `_${CUT_NOTE}_`);
+    if (cut) out.push(`_${tr('share.cutNote')}_`);
     if (input.notes.length) {
-      out.push('', kind === 'markdown' ? '**Notizen**' : '*Notizen*');
+      out.push('', bold(tr('share.notes')));
       for (const note of input.notes) {
-        out.push(`${kind === 'markdown' ? '-' : '*'} Zeile ${note.line + 1}: ${esc(note.text)}`);
+        out.push(
+          `${kind === 'markdown' ? '-' : '*'} ${tr('share.noteLine', { line: note.line + 1, text: esc(note.text) })}`,
+        );
       }
     }
     return `${out.join('\n')}\n`;

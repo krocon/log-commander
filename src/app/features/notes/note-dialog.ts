@@ -10,6 +10,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
+import { tr } from '../../core/i18n/i18n';
 import { LogSessionService } from '../sessions/log-session.service';
 import { SessionState } from '../sessions/session-state';
 import { MAX_NOTE_LENGTH } from '../workspace/workspace-model';
@@ -21,28 +22,27 @@ import { MAX_NOTE_LENGTH } from '../workspace/workspace-model';
   template: `
     <dialog #dialog (close)="closed.emit()" aria-labelledby="note-label">
       <form (submit)="save($event)">
-        <label id="note-label" for="note-text">Notiz zu Zeile {{ line() + 1 }}</label>
+        <label id="note-label" for="note-text">{{ tr('note.title', { line: line() + 1 }) }}</label>
         <textarea
           #text
           id="note-text"
           rows="4"
           [attr.maxlength]="max"
-          placeholder="Was ist hier los?"
+          [placeholder]="tr('note.placeholder')"
           [value]="initial()"
           (input)="value.set(text.value)"
           (keydown)="onKey($event)"
         ></textarea>
-        <p class="hint">
-          {{ value().length }}/{{ max }} · ⌘/Strg+Enter speichert · gehört zur Datei, der
-          Arbeitsstand nimmt sie mit
-        </p>
+        <p class="hint">{{ tr('note.hint', { length: value().length, max }) }}</p>
         <div class="actions">
           @if (initial()) {
-            <button type="button" class="delete" (click)="remove()">Löschen</button>
+            <button type="button" class="delete" (click)="remove()">
+              {{ tr('common.delete') }}
+            </button>
           }
           <span class="spring"></span>
-          <button type="button" (click)="dialog.close()">Abbrechen</button>
-          <button type="submit" class="primary">Speichern</button>
+          <button type="button" (click)="dialog.close()">{{ tr('common.cancel') }}</button>
+          <button type="submit" class="primary">{{ tr('common.save') }}</button>
         </div>
       </form>
     </dialog>
@@ -103,6 +103,7 @@ export class NoteDialogComponent implements OnInit {
   readonly line = input.required<number>();
   readonly closed = output<void>();
 
+  protected readonly tr = tr;
   protected readonly max = MAX_NOTE_LENGTH;
   protected readonly initial = computed(() => this.session().notes().get(this.line()) ?? '');
   protected readonly value = signal('');

@@ -11,6 +11,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
+import { tr } from '../../core/i18n/i18n';
 import { FieldOp, FilterCondType, LEVELS, Level } from '../../core/log/log.models';
 import { describeLevels } from '../sessions/filter-logic';
 import {
@@ -51,10 +52,10 @@ const OPS: readonly FieldOp[] = ['eq', 'contains', 'regex', 'gt', 'lt', 'between
     <dialog #dialog (cancel)="cancel($event)" aria-labelledby="cond-title" aria-modal="true">
       <form (submit)="done($event)">
         <h2 id="cond-title">
-          {{ edit().original ? 'Bedingung bearbeiten' : 'Bedingung hinzufügen' }}
+          {{ edit().original ? tr('condition.editTitle') : tr('condition.addTitle') }}
         </h2>
         <div class="row">
-          <label for="cond-type">Art</label>
+          <label for="cond-type">{{ tr('common.kind') }}</label>
           <select id="cond-type" [value]="form().type" (change)="setType(value($event))">
             @for (t of types; track t) {
               <option [value]="t" [selected]="t === form().type">{{ typeLabels[t] }}</option>
@@ -66,13 +67,13 @@ const OPS: readonly FieldOp[] = ['eq', 'contains', 'regex', 'gt', 'lt', 'between
               [checked]="form().negate"
               (change)="set('negate', checked($event))"
             />
-            Nicht (ausschließen)
+            {{ tr('condition.notExclude') }}
           </label>
         </div>
         @switch (form().type) {
           @case ('text') {
             <div class="row">
-              <label for="cond-text">Text</label>
+              <label for="cond-text">{{ tr('condition.text') }}</label>
               <input
                 id="cond-text"
                 class="grow mono"
@@ -86,7 +87,7 @@ const OPS: readonly FieldOp[] = ['eq', 'contains', 'regex', 'gt', 'lt', 'between
           }
           @case ('level') {
             <fieldset class="levels">
-              <legend>Level (eine Zeile des Eintrags)</legend>
+              <legend>{{ tr('condition.levels') }}</legend>
               @for (level of levels; track level) {
                 <label class="check">
                   <input
@@ -101,13 +102,13 @@ const OPS: readonly FieldOp[] = ['eq', 'contains', 'regex', 'gt', 'lt', 'between
           }
           @case ('field') {
             <div class="row">
-              <label for="cond-column">Spalte</label>
+              <label for="cond-column">{{ tr('condition.column') }}</label>
               <select id="cond-column" (change)="set('column', value($event))">
                 @for (c of columns(); track c.id) {
                   <option [value]="c.id" [selected]="c.id === form().column">{{ c.label }}</option>
                 }
               </select>
-              <label for="cond-op" class="visually-hidden">Operator</label>
+              <label for="cond-op" class="visually-hidden">{{ tr('condition.operator') }}</label>
               <select id="cond-op" (change)="setOp(value($event))">
                 @for (op of ops; track op) {
                   <option [value]="op" [selected]="op === form().op">{{ opLabels[op] }}</option>
@@ -115,7 +116,7 @@ const OPS: readonly FieldOp[] = ['eq', 'contains', 'regex', 'gt', 'lt', 'between
               </select>
             </div>
             <div class="row">
-              <label for="cond-value">Wert</label>
+              <label for="cond-value">{{ tr('condition.value') }}</label>
               <input
                 id="cond-value"
                 class="grow mono"
@@ -125,7 +126,7 @@ const OPS: readonly FieldOp[] = ['eq', 'contains', 'regex', 'gt', 'lt', 'between
                 (input)="set('value', value($event))"
               />
               @if (form().op === 'between') {
-                <label for="cond-value2">und</label>
+                <label for="cond-value2">{{ tr('condition.and') }}</label>
                 <input
                   id="cond-value2"
                   class="grow mono"
@@ -135,11 +136,11 @@ const OPS: readonly FieldOp[] = ['eq', 'contains', 'regex', 'gt', 'lt', 'between
                 />
               }
             </div>
-            <p class="hint">Gilt für den Kopf des Eintrags. Zahlenspalten vergleichen als Zahl.</p>
+            <p class="hint">{{ tr('condition.fieldHint') }}</p>
           }
           @case ('time') {
             <div class="row">
-              <label for="cond-from">Von</label>
+              <label for="cond-from">{{ tr('condition.from') }}</label>
               <input
                 id="cond-from"
                 class="grow mono"
@@ -149,7 +150,7 @@ const OPS: readonly FieldOp[] = ['eq', 'contains', 'regex', 'gt', 'lt', 'between
               />
             </div>
             <div class="row">
-              <label for="cond-to">Bis</label>
+              <label for="cond-to">{{ tr('condition.to') }}</label>
               <input
                 id="cond-to"
                 class="grow mono"
@@ -158,11 +159,11 @@ const OPS: readonly FieldOp[] = ['eq', 'contains', 'regex', 'gt', 'lt', 'between
                 (input)="set('to', value($event))"
               />
             </div>
-            <p class="hint">Zeitstempel des Eintragskopfs; ein Ende darf offen bleiben.</p>
+            <p class="hint">{{ tr('condition.timeHint') }}</p>
           }
           @case ('range') {
             <div class="row">
-              <label for="cond-start">Start</label>
+              <label for="cond-start">{{ tr('condition.start') }}</label>
               <input
                 id="cond-start"
                 class="grow mono"
@@ -173,13 +174,13 @@ const OPS: readonly FieldOp[] = ['eq', 'contains', 'regex', 'gt', 'lt', 'between
               />
             </div>
             <div class="row">
-              <label for="cond-end">Ende</label>
+              <label for="cond-end">{{ tr('condition.end') }}</label>
               <input
                 id="cond-end"
                 class="grow mono"
                 autocomplete="off"
                 spellcheck="false"
-                placeholder="leer: bis zum Dateiende"
+                [placeholder]="tr('condition.endPlaceholder')"
                 [value]="form().end"
                 (input)="set('end', value($event))"
               />
@@ -191,12 +192,12 @@ const OPS: readonly FieldOp[] = ['eq', 'contains', 'regex', 'gt', 'lt', 'between
                 [checked]="form().inclusive"
                 (change)="set('inclusive', checked($event))"
               />
-              Start- und Endzeile zeigen
+              {{ tr('condition.includeMarks') }}
             </label>
           }
           @case ('lines') {
             <div class="row">
-              <label for="cond-first">Von Zeile</label>
+              <label for="cond-first">{{ tr('condition.fromLine') }}</label>
               <input
                 id="cond-first"
                 class="num"
@@ -204,7 +205,7 @@ const OPS: readonly FieldOp[] = ['eq', 'contains', 'regex', 'gt', 'lt', 'between
                 [value]="form().firstLine"
                 (input)="set('firstLine', value($event))"
               />
-              <label for="cond-last">bis</label>
+              <label for="cond-last">{{ tr('condition.toLine') }}</label>
               <input
                 id="cond-last"
                 class="num"
@@ -223,7 +224,7 @@ const OPS: readonly FieldOp[] = ['eq', 'contains', 'regex', 'gt', 'lt', 'between
                 [checked]="form().isRegex"
                 (change)="set('isRegex', checked($event))"
               />
-              Regex
+              {{ tr('condition.regex') }}
             </label>
             <label class="check">
               <input
@@ -231,7 +232,7 @@ const OPS: readonly FieldOp[] = ['eq', 'contains', 'regex', 'gt', 'lt', 'between
                 [checked]="form().caseSensitive"
                 (change)="set('caseSensitive', checked($event))"
               />
-              Groß-/Kleinschreibung
+              {{ tr('condition.caseSensitive') }}
             </label>
           </div>
         </ng-template>
@@ -239,8 +240,10 @@ const OPS: readonly FieldOp[] = ['eq', 'contains', 'regex', 'gt', 'lt', 'between
           <p class="error" role="alert">{{ message }}</p>
         }
         <div class="actions">
-          <button type="button" (click)="cancel()">Abbrechen</button>
-          <button type="submit" class="primary" [disabled]="!complete()">Fertig</button>
+          <button type="button" (click)="cancel()">{{ tr('common.cancel') }}</button>
+          <button type="submit" class="primary" [disabled]="!complete()">
+            {{ tr('common.done') }}
+          </button>
         </div>
       </form>
     </dialog>
@@ -331,6 +334,7 @@ export class ConditionDialogComponent implements OnInit {
   private readonly sessions = inject(LogSessionService);
   private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
 
+  protected readonly tr = tr;
   protected readonly types = TYPES;
   protected readonly ops = OPS;
   protected readonly typeLabels = COND_TYPE_LABELS;

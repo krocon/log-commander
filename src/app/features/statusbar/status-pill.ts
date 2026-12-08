@@ -1,3 +1,4 @@
+import { tr } from '../../core/i18n/i18n';
 import { Status } from '../../core/log/log.models';
 
 export interface StatusPill {
@@ -9,19 +10,24 @@ export interface StatusPill {
 export function statusPill(status: Status, frozen: boolean, follow: boolean): StatusPill {
   switch (status.kind) {
     case 'file_missing':
-      return { label: 'Datei fehlt', cls: 'bad' };
+      return { label: tr('status.pill.missing'), cls: 'bad' };
     case 'error':
-      return { label: `Fehler: ${status.message}`, cls: 'bad' };
+      return { label: tr('status.pill.error', { message: status.message }), cls: 'bad' };
   }
-  if (frozen) return { label: 'Eingefroren', cls: 'frozen' };
+  if (frozen) return { label: tr('status.pill.frozen'), cls: 'frozen' };
   switch (status.kind) {
     case 'loading':
-      return { label: `Lade … ${Math.round(status.progress * 100)} %`, cls: 'loading' };
+      return {
+        label: tr('status.pill.loading', { percent: Math.round(status.progress * 100) }),
+        cls: 'loading',
+      };
     case 'truncated':
-      return { label: 'Datei geleert', cls: 'warn' };
+      return { label: tr('status.pill.truncated'), cls: 'warn' };
     case 'rotated':
-      return { label: 'Datei rotiert', cls: 'warn' };
+      return { label: tr('status.pill.rotated'), cls: 'warn' };
     case 'live':
-      return follow ? { label: 'Live', cls: 'live' } : { label: 'Pausiert', cls: 'paused' };
+      return follow
+        ? { label: tr('status.pill.live'), cls: 'live' }
+        : { label: tr('status.pill.paused'), cls: 'paused' };
   }
 }

@@ -5,6 +5,7 @@ import {
   CellRendererIf,
   RendererCleanupFnType,
 } from '@guiexpert/table';
+import { tr } from '../../core/i18n/i18n';
 import { LogLine } from '../../core/log/log.models';
 import { cellSegments, lineSegments, TextSegment } from './highlight';
 import { SessionState } from '../sessions/session-state';
@@ -43,7 +44,7 @@ function appendSegments(parent: HTMLElement, segments: readonly TextSegment[]): 
 function appendCut(parent: HTMLElement): void {
   const cut = document.createElement('span');
   cut.className = 'cut';
-  cut.textContent = ' … (gekürzt)';
+  cut.textContent = tr('table.truncatedSuffix');
   parent.appendChild(cut);
 }
 

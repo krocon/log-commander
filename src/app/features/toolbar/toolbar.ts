@@ -11,6 +11,7 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
+import { I18nService } from '../../core/i18n/i18n.service';
 import { LEVELS, Level, SearchMode } from '../../core/log/log.models';
 import { MAX_FONT_SIZE, MIN_FONT_SIZE } from '../../core/settings/settings.models';
 import { ThemeService } from '../../core/theme/theme.service';
@@ -44,27 +45,22 @@ const SEARCH_DEBOUNCE_MS = 200;
         aria-controls="sidebar"
         [attr.aria-pressed]="sidebar.shown()"
         [title]="
-          sidebar.shown()
-            ? 'Seitenleiste ausblenden' + actions.hint('TOGGLE_SIDEBAR')
-            : 'Seitenleiste: Dateien, Filter, Statistik' + actions.hint('TOGGLE_SIDEBAR')
+          (sidebar.shown() ? i18n.t('toolbar.hideSidebar') : i18n.t('toolbar.showSidebar')) +
+          actions.hint('TOGGLE_SIDEBAR')
         "
         (click)="sidebar.toggle()"
       >
-        ◧ Leiste
+        {{ i18n.t('toolbar.sidebarButton') }}
       </button>
       <button
         type="button"
         class="freeze"
         [disabled]="!s?.canFreeze()"
         [attr.aria-pressed]="s?.frozen() ?? false"
-        [title]="
-          s?.frozen()
-            ? 'Fortsetzen und Verpasstes nachlesen (P)'
-            : 'Aufnahme neuer Zeilen anhalten, zum Lesen in Ruhe (P)'
-        "
+        [title]="s?.frozen() ? i18n.t('toolbar.resumeTitle') : i18n.t('toolbar.freezeTitle')"
         (click)="toggleFreeze()"
       >
-        {{ s?.frozen() ? '▶ Fortsetzen' : '⏸ Freeze' }}
+        {{ s?.frozen() ? i18n.t('toolbar.resumeButton') : i18n.t('toolbar.freezeButton') }}
       </button>
       <button
         type="button"
@@ -73,24 +69,24 @@ const SEARCH_DEBOUNCE_MS = 200;
         [attr.aria-pressed]="columnsOn()"
         [title]="
           !columnsAvailable()
-            ? 'Spaltenansicht: Format nicht in Spalten erkannt'
+            ? i18n.t('toolbar.columnsUnavailable')
             : columnsOn()
-              ? 'Rohansicht: ganze Zeilen ohne Spalten (T)'
-              : 'Spaltenansicht mit Kopfzeile (T)'
+              ? i18n.t('toolbar.rawViewTitle')
+              : i18n.t('toolbar.columnsViewTitle')
         "
         (click)="toggleColumns()"
       >
-        ▦ Spalten
+        {{ i18n.t('toolbar.columnsButton') }}
       </button>
       <button
         type="button"
         class="fields-button"
         aria-haspopup="dialog"
         [disabled]="!s"
-        title="Felder: Messwerte aus der Nachricht als eigene Spalten"
+        [title]="i18n.t('toolbar.fieldsTitle')"
         (click)="openFields()"
       >
-        ƒ Felder
+        {{ i18n.t('toolbar.fieldsButton') }}
       </button>
       <button
         type="button"
@@ -98,13 +94,11 @@ const SEARCH_DEBOUNCE_MS = 200;
         aria-controls="detail-panel"
         [attr.aria-pressed]="settings().detailVisible"
         [title]="
-          settings().detailVisible
-            ? 'Detail-Panel ausblenden (D)'
-            : 'Detail-Panel: ganzer Eintrag der gewählten Zeile (D, Doppelklick auf eine Zeile)'
+          settings().detailVisible ? i18n.t('toolbar.hideDetail') : i18n.t('toolbar.showDetail')
         "
         (click)="toggleDetail()"
       >
-        ▤ Detail
+        {{ i18n.t('toolbar.detailButton') }}
       </button>
       <button
         type="button"
@@ -112,13 +106,11 @@ const SEARCH_DEBOUNCE_MS = 200;
         aria-controls="timeline"
         [attr.aria-pressed]="settings().showTimeline"
         [title]="
-          settings().showTimeline
-            ? 'Zeitstrahl ausblenden (Z)'
-            : 'Zeitstrahl: Einträge über die Zeit, Lücken und Spitzen (Z)'
+          settings().showTimeline ? i18n.t('toolbar.hideTimeline') : i18n.t('toolbar.showTimeline')
         "
         (click)="toggleTimeline()"
       >
-        ⏱ Zeit
+        {{ i18n.t('toolbar.timelineButton') }}
       </button>
       <button
         type="button"
@@ -126,29 +118,31 @@ const SEARCH_DEBOUNCE_MS = 200;
         [disabled]="!s"
         [attr.aria-pressed]="s?.mode() === 'dashboard'"
         [title]="
-          s?.mode() === 'dashboard'
-            ? 'Zurück zum Log' + actions.hint('TOGGLE_DASHBOARD')
-            : 'Dashboard: Diagramme über die Zeit per SQL' + actions.hint('TOGGLE_DASHBOARD')
+          (s?.mode() === 'dashboard'
+            ? i18n.t('toolbar.backToLog')
+            : i18n.t('toolbar.dashboardTitle')) + actions.hint('TOGGLE_DASHBOARD')
         "
         (click)="s && sessions.toggleDashboard(s)"
       >
-        ▥ Dashboard
+        {{ i18n.t('toolbar.dashboardButton') }}
       </button>
       <button
         type="button"
         class="export-button"
         aria-haspopup="dialog"
         [disabled]="!s"
-        [title]="
-          'Exportieren: Auswahl, Ansicht oder ganze Datei als TXT, CSV oder JSON Lines' +
-          actions.hint('EXPORT')
-        "
+        [title]="i18n.t('toolbar.exportTitle') + actions.hint('EXPORT')"
         (click)="s && sessions.exportRequest.set(s)"
       >
-        ⤓ Export
+        {{ i18n.t('toolbar.exportButton') }}
       </button>
     </div>
-    <div class="group chips" role="group" [hidden]="!s" aria-label="Log-Level">
+    <div
+      class="group chips"
+      role="group"
+      [hidden]="!s"
+      [attr.aria-label]="i18n.t('toolbar.levelsAria')"
+    >
       @for (level of visibleLevels(); track level) {
         <button
           type="button"
@@ -156,9 +150,7 @@ const SEARCH_DEBOUNCE_MS = 200;
           [class]="'chip chip-' + level"
           [attr.aria-pressed]="s ? s.levels().has(level) : true"
           [disabled]="!s"
-          [title]="
-            level + ': Klick an/aus · Alt-Klick nur dieses · Doppelklick dieses und schwerer'
-          "
+          [title]="i18n.t('toolbar.levelChipHint', { level })"
           (click)="onChip($event, level)"
           (dblclick)="onChipDouble(level)"
         >
@@ -167,13 +159,17 @@ const SEARCH_DEBOUNCE_MS = 200;
       }
     </div>
     @if (s?.isMerge) {
-      <div class="group chips sources" role="group" aria-label="Quellen">
+      <div
+        class="group chips sources"
+        role="group"
+        [attr.aria-label]="i18n.t('toolbar.sourcesAria')"
+      >
         @for (source of s!.sources; track source.index) {
           <button
             type="button"
             [class]="'chip src src-' + color(source.index)"
             [attr.aria-pressed]="sourceVisible(source.index)"
-            [title]="source.path + ': Klick an/aus · Alt-Klick nur diese Datei'"
+            [title]="i18n.t('toolbar.sourceChipHint', { name: source.path })"
             (click)="onSource($event, source.index)"
           >
             <span class="swatch" aria-hidden="true"></span>{{ s!.sourceLabels[source.index] }}
@@ -181,9 +177,9 @@ const SEARCH_DEBOUNCE_MS = 200;
         }
       </div>
     }
-    <div class="group" role="group" aria-label="Presets" [hidden]="!s">
+    <div class="group" role="group" [attr.aria-label]="i18n.t('toolbar.presetsAria')" [hidden]="!s">
       <button type="button" [disabled]="!s" [attr.aria-pressed]="isAll()" (click)="preset(null)">
-        Alle
+        {{ i18n.t('common.all') }}
       </button>
       <button
         type="button"
@@ -206,13 +202,11 @@ const SEARCH_DEBOUNCE_MS = 200;
         class="filter-tab"
         [disabled]="!s || !!filterTabLimit()"
         [title]="
-          filterTabLimit() ??
-          'Als Tab öffnen: das Ergebnis dieses Tabs in einem neuen Tab weiter filtern' +
-            actions.hint('NEW_FILTER_TAB')
+          filterTabLimit() ?? i18n.t('toolbar.openFilterTabTitle') + actions.hint('NEW_FILTER_TAB')
         "
         (click)="openFilterTab()"
       >
-        ⧉ Als Tab
+        {{ i18n.t('toolbar.openFilterTabButton') }}
       </button>
     </div>
     @if (s?.keptFilter()) {
@@ -220,13 +214,10 @@ const SEARCH_DEBOUNCE_MS = 200;
         <button
           type="button"
           class="full-log"
-          [title]="
-            'Zurück zum gemerkten Filter, die gewählte Zeile bleibt' +
-            actions.hint('TOGGLE_FULL_LOG')
-          "
+          [title]="i18n.t('toolbar.backToFilterTitle') + actions.hint('TOGGLE_FULL_LOG')"
           (click)="toggleFullLog()"
         >
-          ↩ Zurück zum Filter
+          {{ i18n.t('toolbar.backToFilterButton') }}
         </button>
       </div>
     } @else if (s?.filterActive() && s?.selection()) {
@@ -234,13 +225,10 @@ const SEARCH_DEBOUNCE_MS = 200;
         <button
           type="button"
           class="full-log"
-          [title]="
-            'Gewählte Zeile im ungefilterten Log zeigen, der Filter wird gemerkt' +
-            actions.hint('TOGGLE_FULL_LOG')
-          "
+          [title]="i18n.t('toolbar.fullLogTitle') + actions.hint('TOGGLE_FULL_LOG')"
           (click)="toggleFullLog()"
         >
-          ⇱ Im Gesamtlog
+          {{ i18n.t('toolbar.fullLogButton') }}
         </button>
       </div>
     }
@@ -249,8 +237,8 @@ const SEARCH_DEBOUNCE_MS = 200;
         #search
         type="search"
         data-action-field="search"
-        [placeholder]="'Suchen …' + actions.hint('FOCUS_SEARCH')"
-        aria-label="Suchtext"
+        [placeholder]="i18n.t('toolbar.searchPlaceholder') + actions.hint('FOCUS_SEARCH')"
+        [attr.aria-label]="i18n.t('toolbar.searchAria')"
         [disabled]="!s"
         [class.invalid]="s?.searchError()"
         [title]="s?.searchError() ?? ''"
@@ -259,7 +247,7 @@ const SEARCH_DEBOUNCE_MS = 200;
       />
       <button
         type="button"
-        title="Regulärer Ausdruck"
+        [title]="i18n.t('toolbar.regexTitle')"
         [disabled]="!s"
         [attr.aria-pressed]="s?.query()?.isRegex ?? false"
         (click)="toggleRegex()"
@@ -268,7 +256,7 @@ const SEARCH_DEBOUNCE_MS = 200;
       </button>
       <button
         type="button"
-        title="Groß-/Kleinschreibung beachten"
+        [title]="i18n.t('toolbar.caseSensitiveTitle')"
         [disabled]="!s"
         [attr.aria-pressed]="s?.query()?.caseSensitive ?? false"
         (click)="toggleCase()"
@@ -276,17 +264,21 @@ const SEARCH_DEBOUNCE_MS = 200;
         Aa
       </button>
       <select
-        aria-label="Suchmodus"
+        [attr.aria-label]="i18n.t('toolbar.searchModeAria')"
         [disabled]="!s"
         [value]="s?.searchMode() ?? 'filter'"
         (change)="onMode($event)"
       >
-        <option value="filter" [selected]="s?.searchMode() === 'filter'">Filtern</option>
-        <option value="highlight" [selected]="s?.searchMode() === 'highlight'">Hervorheben</option>
+        <option value="filter" [selected]="s?.searchMode() === 'filter'">
+          {{ i18n.t('toolbar.modeFilter') }}
+        </option>
+        <option value="highlight" [selected]="s?.searchMode() === 'highlight'">
+          {{ i18n.t('toolbar.modeHighlight') }}
+        </option>
       </select>
       <button
         type="button"
-        [title]="'Vorheriger Treffer' + actions.hint('FIND_PREV')"
+        [title]="i18n.t('toolbar.prevMatch') + actions.hint('FIND_PREV')"
         [disabled]="!s"
         (click)="find(false)"
       >
@@ -294,7 +286,7 @@ const SEARCH_DEBOUNCE_MS = 200;
       </button>
       <button
         type="button"
-        [title]="'Nächster Treffer' + actions.hint('FIND_NEXT')"
+        [title]="i18n.t('toolbar.nextMatch') + actions.hint('FIND_NEXT')"
         [disabled]="!s"
         (click)="find(true)"
       >
@@ -306,13 +298,9 @@ const SEARCH_DEBOUNCE_MS = 200;
     </div>
     <div class="group end">
       <select
-        aria-label="Profil"
+        [attr.aria-label]="i18n.t('toolbar.profileAria')"
         [hidden]="!s"
-        [title]="
-          s?.isMerge
-            ? 'Ein Merge hat ein Profil je Datei, gewählt beim Zusammenführen'
-            : profileTitle()
-        "
+        [title]="s?.isMerge ? i18n.t('toolbar.mergeProfileTitle') : profileTitle()"
         [disabled]="!s || s.isMerge"
         (change)="onProfile($event)"
       >
@@ -322,18 +310,26 @@ const SEARCH_DEBOUNCE_MS = 200;
           </option>
         }
       </select>
-      <button type="button" title="Schrift kleiner" (click)="changeFont(-1)">A−</button>
-      <button type="button" title="Schrift größer" (click)="changeFont(1)">A+</button>
+      <button type="button" [title]="i18n.t('toolbar.fontSmaller')" (click)="changeFont(-1)">
+        A−
+      </button>
+      <button type="button" [title]="i18n.t('toolbar.fontLarger')" (click)="changeFont(1)">
+        A+
+      </button>
       <button
         type="button"
         class="scheme"
-        [title]="'Farbschema: ' + themeLabel() + actions.hint('COLOR_SCHEME')"
+        [title]="
+          i18n.t('toolbar.colorSchemeTitle', { name: themeLabel() }) + actions.hint('COLOR_SCHEME')
+        "
         aria-haspopup="dialog"
         (click)="theme.pickerOpen.set(true)"
       >
         ◐
       </button>
-      <button type="button" title="Einstellungen" (click)="openSettings.emit()">⚙</button>
+      <button type="button" [title]="i18n.t('toolbar.settingsTitle')" (click)="openSettings.emit()">
+        ⚙
+      </button>
     </div>
   `,
   styles: `
@@ -442,6 +438,7 @@ const SEARCH_DEBOUNCE_MS = 200;
   `,
 })
 export class ToolbarComponent implements OnInit, OnDestroy {
+  protected readonly i18n = inject(I18nService);
   protected readonly sessions = inject(LogSessionService);
   private readonly settingsService = inject(SettingsService);
   protected readonly theme = inject(ThemeService);
@@ -471,7 +468,9 @@ export class ToolbarComponent implements OnInit, OnDestroy {
   /** The profile plus how well the detected format fits, e.g. „Log4j · 97 %“. */
   protected readonly profileTitle = computed(() => {
     const summary = formatSummary(this.session()?.columns() ?? null, this.sessions.profiles());
-    return summary ? `Format-Profil: ${summary}` : 'Format-Profil';
+    return summary
+      ? this.i18n.t('toolbar.profileTitleWithSummary', { summary })
+      : this.i18n.t('toolbar.profileTitle');
   });
 
   protected readonly columnsAvailable = computed(() =>
@@ -485,7 +484,9 @@ export class ToolbarComponent implements OnInit, OnDestroy {
   /** Prompt 020: the scheme on screen, „System“ while following it. */
   protected readonly themeLabel = computed(() => {
     const name = this.theme.active()?.name ?? '';
-    return this.theme.selection().mode === 'system' ? `System (${name})` : name;
+    return this.theme.selection().mode === 'system'
+      ? this.i18n.t('toolbar.themeSystem', { name })
+      : name;
   });
 
   protected readonly isAll = computed(() => {

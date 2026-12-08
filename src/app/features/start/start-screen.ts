@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, output } from '@angular/core';
+import { I18nService } from '../../core/i18n/i18n.service';
 import { SettingsService } from '../../core/settings/settings.service';
 import { baseName } from '../../shared/format';
 import { LogSessionService } from '../sessions/log-session.service';
@@ -14,25 +15,30 @@ import { dbWhere } from '../database/database-logic';
   template: `
     <div class="card">
       <h1>Log Commander</h1>
-      <p class="lead">Logdateien live verfolgen, filtern und durchsuchen.</p>
+      <p class="lead">{{ i18n.t('start.lead') }}</p>
       <div class="actions">
-        <button type="button" class="primary" (click)="openFile.emit()">Datei öffnen …</button>
-        <button type="button" class="secondary" (click)="openPath.emit()">Pfad eingeben …</button>
-        <button type="button" class="secondary" (click)="merge.emit()">
-          Dateien zusammenführen …
+        <button type="button" class="primary" (click)="openFile.emit()">
+          {{ i18n.t('start.openFile') }}
         </button>
-        <button type="button" class="secondary" (click)="openSource.emit()">Quelle öffnen …</button>
-        <button type="button" class="secondary" (click)="openRemote.emit()">Remote-Datei …</button>
+        <button type="button" class="secondary" (click)="openPath.emit()">
+          {{ i18n.t('start.openPath') }}
+        </button>
+        <button type="button" class="secondary" (click)="merge.emit()">
+          {{ i18n.t('start.mergeFiles') }}
+        </button>
+        <button type="button" class="secondary" (click)="openSource.emit()">
+          {{ i18n.t('start.openSource') }}
+        </button>
+        <button type="button" class="secondary" (click)="openRemote.emit()">
+          {{ i18n.t('start.openRemote') }}
+        </button>
         <button type="button" class="secondary" (click)="openWorkspace.emit()">
-          Arbeitsstand öffnen …
+          {{ i18n.t('start.openWorkspace') }}
         </button>
       </div>
-      <p class="hint">
-        oder Datei ins Fenster ziehen · ⌘/Strg+O · Pfad: ⌘/Strg+⇧+O · Zusammenführen: ⌘/Strg+⇧+M ·
-        Quelle (Syslog): ⌘/Strg+⇧+L · Remote (SSH/SFTP): ⌘/Strg+⇧+H
-      </p>
+      <p class="hint">{{ i18n.t('start.hint') }}</p>
       @if (sourcesShown()) {
-        <h2>Quellen</h2>
+        <h2>{{ i18n.t('start.sourcesHeading') }}</h2>
         <ul>
           @for (s of settings().savedSources; track $index) {
             @if (s.config.kind !== 'winevent' || sessions.wineventSupported()) {
@@ -42,12 +48,13 @@ import { dbWhere } from '../database/database-logic';
                   <button
                     type="button"
                     class="recent"
-                    title="Im Dialog „Remote-Datei“ prüfen und verbinden"
+                    [title]="i18n.t('start.remoteTitle')"
                     (click)="sessions.remoteRequest.set({ config: s.config })"
                   >
                     <span class="name"
                       ><span class="ws" aria-hidden="true">⇅</span
-                      ><span class="sr-only">Remote-Datei: </span>{{ sourceLabel(s.config) }}</span
+                      ><span class="sr-only">{{ i18n.t('start.remoteSr') }}</span
+                      >{{ sourceLabel(s.config) }}</span
                     >
                     <span class="dir">{{ address(s.config) }} · SSH/SFTP</span>
                   </button>
@@ -56,12 +63,13 @@ import { dbWhere } from '../database/database-logic';
                   <button
                     type="button"
                     class="recent"
-                    title="Im Dialog „Datenbank“ prüfen und öffnen"
+                    [title]="i18n.t('start.dbTitle')"
                     (click)="sessions.databaseRequest.set({ config: s.config })"
                   >
                     <span class="name"
                       ><span class="ws" aria-hidden="true">⛁</span
-                      ><span class="sr-only">Datenbank: </span>{{ sourceLabel(s.config) }}</span
+                      ><span class="sr-only">{{ i18n.t('start.dbSr') }}</span
+                      >{{ sourceLabel(s.config) }}</span
                     >
                     <span class="dir">{{ dbWhere(s.config) }}</span>
                   </button>
@@ -70,12 +78,12 @@ import { dbWhere } from '../database/database-logic';
                   <button
                     type="button"
                     class="recent"
-                    title="Im Dialog „Windows-Ereignisse“ prüfen und öffnen"
+                    [title]="i18n.t('start.wineventTitle')"
                     (click)="sessions.wineventRequest.set({ config: s.config })"
                   >
                     <span class="name"
                       ><span class="ws" aria-hidden="true">⊞</span
-                      ><span class="sr-only">Windows-Ereignisse: </span
+                      ><span class="sr-only">{{ i18n.t('start.wineventSr') }}</span
                       >{{ sourceLabel(s.config) }}</span
                     >
                     <span class="dir">{{ where(s.config) }}</span>
@@ -84,24 +92,27 @@ import { dbWhere } from '../database/database-logic';
                   <button
                     type="button"
                     class="recent"
-                    title="Im Dialog „Quelle öffnen“ prüfen und starten"
+                    [title]="i18n.t('start.syslogTitle')"
                     (click)="sessions.sourceRequest.set({ config: s.config })"
                   >
                     <span class="name"
                       ><span class="ws" aria-hidden="true">⇣</span
-                      ><span class="sr-only">Quelle: </span>{{ sourceLabel(s.config) }}</span
+                      ><span class="sr-only">{{ i18n.t('start.syslogSr') }}</span
+                      >{{ sourceLabel(s.config) }}</span
                     >
                     <span class="dir"
                       >{{ s.config.address
-                      }}{{ s.config.allow.length ? ' · mit Absender-Filter' : '' }}</span
+                      }}{{ s.config.allow.length ? i18n.t('start.withSenderFilter') : '' }}</span
                     >
                   </button>
                 }
                 <button
                   type="button"
                   class="forget"
-                  [attr.aria-label]="sourceLabel(s.config) + ' aus der Liste entfernen'"
-                  title="Aus der Liste entfernen"
+                  [attr.aria-label]="
+                    i18n.t('common.removeNamedFromList', { name: sourceLabel(s.config) })
+                  "
+                  [title]="i18n.t('common.removeFromList')"
                   (click)="forgetSource($index)"
                 >
                   ×
@@ -112,7 +123,7 @@ import { dbWhere } from '../database/database-logic';
         </ul>
       }
       @if (settings().recentFiles.length) {
-        <h2>Zuletzt geöffnet</h2>
+        <h2>{{ i18n.t('start.recentHeading') }}</h2>
         <ul>
           @for (path of settings().recentFiles; track path) {
             <li>
@@ -120,7 +131,7 @@ import { dbWhere } from '../database/database-logic';
                 <span class="name">
                   @if (isWorkspace(path)) {
                     <span class="ws" aria-hidden="true">❖</span
-                    ><span class="sr-only">Arbeitsstand: </span>
+                    ><span class="sr-only">{{ i18n.t('start.workspaceSr') }}</span>
                   }
                   {{ baseName(path) }}</span
                 >
@@ -129,8 +140,8 @@ import { dbWhere } from '../database/database-logic';
               <button
                 type="button"
                 class="forget"
-                [attr.aria-label]="baseName(path) + ' aus der Liste entfernen'"
-                title="Aus der Liste entfernen"
+                [attr.aria-label]="i18n.t('common.removeNamedFromList', { name: baseName(path) })"
+                [title]="i18n.t('common.removeFromList')"
                 (click)="forget(path)"
               >
                 ×
@@ -234,6 +245,7 @@ import { dbWhere } from '../database/database-logic';
   `,
 })
 export class StartScreenComponent {
+  protected readonly i18n = inject(I18nService);
   private readonly settingsService = inject(SettingsService);
   protected readonly settings = this.settingsService.settings;
   protected readonly sessions = inject(LogSessionService);

@@ -1,6 +1,6 @@
 <!doctype html>
 <!-- Log Commander – product site, all features. See index.html for how the site is built. -->
-<html lang="en">
+<html lang="en" data-i18n-page="features">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -13,325 +13,337 @@
 <meta property="og:image" content="img/filter-tree.webp">
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="stylesheet" href="site.css">
+<script src="i18n.js" defer></script>
 <script src="site.js" defer></script>
 </head>
 <body>
-<a class="skip" href="#main">Skip to the content</a>
+<a class="skip" href="#main" data-i18n="common.skip">Skip to the content</a>
 
 <header class="nav">
   <div class="wrap nav-in">
     <a class="brand" href="index.html"><img src="img/icon.png" width="30" height="30" alt=""><span>Log Commander</span></a>
-    <nav class="nav-links" aria-label="Pages">
-      <a href="features.html" aria-current="page">Features</a>
-      <a href="sources.html">Sources</a>
-      <a href="ai.html">AI control</a>
-      <a href="keyboard.html">Keyboard</a>
+    <nav class="nav-links" aria-label="Pages" data-i18n-aria-label="common.navAria">
+      <a href="features.html" aria-current="page" data-i18n="common.navFeatures">Features</a>
+      <a href="sources.html" data-i18n="common.navSources">Sources</a>
+      <a href="ai.html" data-i18n="common.navAi">AI control</a>
+      <a href="keyboard.html" data-i18n="common.navKeyboard">Keyboard</a>
       <a class="gh" href="https://github.com/krocon/log-commander">GitHub</a>
-      <a class="btn btn-primary btn-sm" href="https://github.com/krocon/log-commander/releases/latest">Download</a>
+      <a class="btn btn-primary btn-sm" href="https://github.com/krocon/log-commander/releases/latest" data-i18n="common.navDownload">Download</a>
     </nav>
+    <div class="lang-switcher">
+      <label for="site-lang-select" class="sr-only" data-i18n="common.langLabel">Language</label>
+      <select id="site-lang-select" class="lang-select">
+        <option value="en" lang="en">English</option>
+        <option value="de" lang="de">Deutsch</option>
+        <option value="fr" lang="fr">Français</option>
+        <option value="es" lang="es">Español</option>
+        <option value="pl" lang="pl">Polski</option>
+        <option value="ru" lang="ru">Русский</option>
+      </select>
+    </div>
   </div>
 </header>
 
 <main id="main">
   <section class="sub-hero">
     <div class="wrap">
-      <p class="eyebrow reveal"><b class="lv lv-info">INFO</b> features</p>
-      <h1 class="h1 split">Everything it does.</h1>
-      <p class="lead reveal">Four chapters: read a log, find the line, see the shape of the whole file, and keep what you found. Click a picture to see it large.</p>
+      <p class="eyebrow reveal"><b class="lv lv-info">INFO</b> <span data-i18n="features.heroEyebrow">features</span></p>
+      <h1 class="h1 split" data-i18n="features.heroTitle">Everything it does.</h1>
+      <p class="lead reveal" data-i18n="features.heroLead">Four chapters: read a log, find the line, see the shape of the whole file, and keep what you found. Click a picture to see it large.</p>
     </div>
   </section>
 
-  <nav class="subnav" aria-label="Chapters">
+  <nav class="subnav" aria-label="Chapters" data-i18n-aria-label="features.subnavAria">
     <div class="wrap">
       <ul>
-        <li><a href="#read">Read</a></li>
-        <li><a href="#find">Find</a></li>
-        <li><a href="#see">See</a></li>
-        <li><a href="#keep">Keep</a></li>
-        <li><a href="#comfort">Comfort</a></li>
-        <li><a href="sources.html">Sources →</a></li>
-        <li><a href="ai.html">AI control →</a></li>
+        <li><a href="#read" data-i18n="features.chRead">Read</a></li>
+        <li><a href="#find" data-i18n="features.chFind">Find</a></li>
+        <li><a href="#see" data-i18n="features.chSee">See</a></li>
+        <li><a href="#keep" data-i18n="features.chKeep">Keep</a></li>
+        <li><a href="#comfort" data-i18n="features.chComfort">Comfort</a></li>
+        <li><a href="sources.html" data-i18n="features.subnavSources">Sources →</a></li>
+        <li><a href="ai.html" data-i18n="features.subnavAi">AI control →</a></li>
       </ul>
     </div>
   </nav>
 
   <!-- ───────────── Read ───────────── -->
-  <section id="read" data-lv="info" data-title="Read">
+  <section id="read" data-lv="info" data-title="Read" data-i18n-data-title="features.chRead">
     <div class="wrap">
       <header class="group-head">
-        <p class="eyebrow reveal"><b class="lv lv-info">INFO</b> chapter 1 · read</p>
-        <h2 class="h2 split">A log you can read while it is written.</h2>
-        <p class="lead reveal">Live, coloured, split into fields, and never slower than the process that writes it.</p>
+        <p class="eyebrow reveal"><b class="lv lv-info">INFO</b> <span data-i18n="features.readEyebrow">chapter 1 · read</span></p>
+        <h2 class="h2 split" data-i18n="features.readHeading">A log you can read while it is written.</h2>
+        <p class="lead reveal" data-i18n="features.readLead">Live, coloured, split into fields, and never slower than the process that writes it.</p>
       </header>
 
       <article class="feature reveal">
         <div class="text">
-          <h3>Live tail</h3>
-          <p class="tagline">New lines appear at once.</p>
-          <p>Log Commander notices when a file is emptied (<code>&gt; app.log</code>), rotated (<code>app.log</code> → <code>app.log.1</code>) or disappears and comes back. It never blocks the process that writes.</p>
-          <p>While you are at the end, the view follows. Scroll up and it pauses and counts the new lines.</p>
-          <div class="keys"><kbd>End</kbd> <kbd>F</kbd> follow · <kbd>Space</kbd> pause</div>
+          <h3 data-i18n="features.tailTitle">Live tail</h3>
+          <p class="tagline" data-i18n="features.tailTagline">New lines appear at once.</p>
+          <p data-i18n="features.tailP1">Log Commander notices when a file is emptied (<code>&gt; app.log</code>), rotated (<code>app.log</code> → <code>app.log.1</code>) or disappears and comes back. It never blocks the process that writes.</p>
+          <p data-i18n="features.tailP2">While you are at the end, the view follows. Scroll up and it pauses and counts the new lines.</p>
+          <div class="keys" data-i18n="features.tailKeys"><kbd>End</kbd> <kbd>F</kbd> follow · <kbd>Space</kbd> pause</div>
         </div>
-        <figure class="win"><div class="win-bar"><i></i><i></i><i></i><span>app.log</span></div><img src="img/dark.webp" width="1600" height="877" alt="A live log in the dark scheme with level chips, sidebar and timeline"></figure>
+        <figure class="win"><div class="win-bar"><i></i><i></i><i></i><span>app.log</span></div><img src="img/dark.webp" width="1600" height="877" alt="A live log in the dark scheme with level chips, sidebar and timeline" data-i18n-alt="features.tailAlt"></figure>
       </article>
 
       <article class="feature reveal">
         <div class="text">
-          <h3>Levels and stack traces</h3>
-          <p class="tagline">TRACE to FATAL, each with its colour and a live counter.</p>
-          <p>Click a chip to switch a level, Alt-click to see only that one, double click for that level and worse. <code>WARN+</code> and <code>ERROR+</code> are one click away.</p>
-          <p>Continuation lines inherit the level of their entry. Filtering and selecting treat a stack trace as one unit.</p>
-          <div class="keys"><kbd>E</kbd> next error · <kbd>W</kbd> next warning</div>
+          <h3 data-i18n="features.levelsTitle">Levels and stack traces</h3>
+          <p class="tagline" data-i18n="features.levelsTagline">TRACE to FATAL, each with its colour and a live counter.</p>
+          <p data-i18n="features.levelsP1">Click a chip to switch a level, Alt-click to see only that one, double click for that level and worse. <code>WARN+</code> and <code>ERROR+</code> are one click away.</p>
+          <p data-i18n="features.levelsP2">Continuation lines inherit the level of their entry. Filtering and selecting treat a stack trace as one unit.</p>
+          <div class="keys" data-i18n="features.levelsKeys"><kbd>E</kbd> next error · <kbd>W</kbd> next warning</div>
         </div>
-        <figure class="win"><div class="win-bar"><i></i><i></i><i></i><span>app.log · light</span></div><img src="img/light.webp" width="1600" height="877" loading="lazy" alt="The same log in the light scheme"></figure>
+        <figure class="win"><div class="win-bar"><i></i><i></i><i></i><span data-i18n="features.levelsWin">app.log · light</span></div><img src="img/light.webp" width="1600" height="877" loading="lazy" alt="The same log in the light scheme" data-i18n-alt="features.levelsAlt"></figure>
       </article>
 
       <article class="feature reveal">
         <div class="text">
-          <h3>Formats and fields</h3>
-          <p class="tagline">Detected from the first lines. No setup.</p>
-          <p>Log4j, Logback and Spring Boot, Python <code>logging</code>, Serilog, syslog, nginx and Apache error logs, JSON Lines (with numeric Pino and Bunyan levels), access logs, W3C/IIS, NLog, Java GC, FIX and logfmt.</p>
-          <p>Each line is split into fields such as time, thread, level, logger and message. An unknown format is inferred. The profile tooltip says how well the format fits: “Log4j · 97 %”. Your own regex with named groups works too, with a live preview.</p>
+          <h3 data-i18n="features.formatsTitle">Formats and fields</h3>
+          <p class="tagline" data-i18n="features.formatsTagline">Detected from the first lines. No setup.</p>
+          <p data-i18n="features.formatsP1">Log4j, Logback and Spring Boot, Python <code>logging</code>, Serilog, syslog, nginx and Apache error logs, JSON Lines (with numeric Pino and Bunyan levels), access logs, W3C/IIS, NLog, Java GC, FIX and logfmt.</p>
+          <p data-i18n="features.formatsP2">Each line is split into fields such as time, thread, level, logger and message. An unknown format is inferred. The profile tooltip says how well the format fits: “Log4j · 97 %”. Your own regex with named groups works too, with a live preview.</p>
         </div>
-        <figure class="win"><div class="win-bar"><i></i><i></i><i></i><span>Fields</span></div><img src="img/fields.webp" width="1600" height="877" loading="lazy" alt="The fields dialog with suggestions, examples and their share"></figure>
+        <figure class="win"><div class="win-bar"><i></i><i></i><i></i><span data-i18n="features.formatsWin">Fields</span></div><img src="img/fields.webp" width="1600" height="877" loading="lazy" alt="The fields dialog with suggestions, examples and their share" data-i18n-alt="features.formatsAlt"></figure>
       </article>
 
       <article class="feature reveal">
         <div class="text">
-          <h3>Columns</h3>
-          <p class="tagline">A recognised format becomes a table.</p>
-          <p>One column per field, stack traces across the full width. Drag an edge to resize, double click to fit, drag a title to move. The layout is remembered per format.</p>
-          <p>The view stays in file order. One key goes back to the raw lines.</p>
-          <div class="keys"><kbd>T</kbd> columns or raw · <kbd>Shift+F10</kbd> column menu</div>
+          <h3 data-i18n="features.colsTitle">Columns</h3>
+          <p class="tagline" data-i18n="features.colsTagline">A recognised format becomes a table.</p>
+          <p data-i18n="features.colsP1">One column per field, stack traces across the full width. Drag an edge to resize, double click to fit, drag a title to move. The layout is remembered per format.</p>
+          <p data-i18n="features.colsP2">The view stays in file order. One key goes back to the raw lines.</p>
+          <div class="keys" data-i18n="features.colsKeys"><kbd>T</kbd> columns or raw · <kbd>Shift+F10</kbd> column menu</div>
         </div>
-        <figure class="win"><div class="win-bar"><i></i><i></i><i></i><span>app.log · extracted fields</span></div><img src="img/extracted.webp" width="1600" height="877" loading="lazy" alt="Columns with extracted measurements"></figure>
+        <figure class="win"><div class="win-bar"><i></i><i></i><i></i><span data-i18n="features.colsWin">app.log · extracted fields</span></div><img src="img/extracted.webp" width="1600" height="877" loading="lazy" alt="Columns with extracted measurements" data-i18n-alt="features.colsAlt"></figure>
       </article>
 
       <article class="feature reveal">
         <div class="text">
-          <h3>Detail panel</h3>
-          <p class="tagline">The whole entry of the selected line.</p>
-          <p>Head line and stack trace below the log, without the cut at the screen edge and whatever the filter hides. Embedded JSON or XML is indented and coloured by its own tokenizer, so 64-bit ids stay exact and fragments work.</p>
-          <p>Click other lines or step with the arrow keys to browse entry by entry.</p>
-          <div class="keys"><kbd>D</kbd> <kbd>Enter</kbd> · double click</div>
+          <h3 data-i18n="features.detailTitle">Detail panel</h3>
+          <p class="tagline" data-i18n="features.detailTagline">The whole entry of the selected line.</p>
+          <p data-i18n="features.detailP1">Head line and stack trace below the log, without the cut at the screen edge and whatever the filter hides. Embedded JSON or XML is indented and coloured by its own tokenizer, so 64-bit ids stay exact and fragments work.</p>
+          <p data-i18n="features.detailP2">Click other lines or step with the arrow keys to browse entry by entry.</p>
+          <div class="keys" data-i18n="features.detailKeys"><kbd>D</kbd> <kbd>Enter</kbd> · double click</div>
         </div>
-        <figure class="win"><div class="win-bar"><i></i><i></i><i></i><span>app.log · detail</span></div><img src="img/detail.webp" width="1600" height="877" loading="lazy" alt="The detail panel with a formatted entry"></figure>
+        <figure class="win"><div class="win-bar"><i></i><i></i><i></i><span data-i18n="features.detailWin">app.log · detail</span></div><img src="img/detail.webp" width="1600" height="877" loading="lazy" alt="The detail panel with a formatted entry" data-i18n-alt="features.detailAlt"></figure>
       </article>
 
       <div class="minis">
-        <article class="card reveal"><span class="glyph">500 MB · 5.1 M lines</span><h3>Huge files</h3><p>The backend keeps an index, not the text. First lines after 25 ms, fully indexed in about 2 seconds, 78 MB of index.</p></article>
-        <article class="card reveal" style="--d:1"><span class="glyph">UTF-8 · UTF-16 · Latin-1</span><h3>Encodings</h3><p>UTF-8, UTF-16 by BOM, Latin-1 detection. Invalid bytes never stop it, ANSI colours are removed.</p></article>
-        <article class="card reveal" style="--d:2"><span class="glyph">❄ P</span><h3>Freeze</h3><p>Holds a tab to read in peace. Lines, counts and position stay put while filters and search keep working. Resuming reads everything written in between.</p></article>
+        <article class="card reveal"><span class="glyph" data-i18n="features.miniHugeGlyph">500 MB · 5.1 M lines</span><h3 data-i18n="features.miniHugeTitle">Huge files</h3><p data-i18n="features.miniHugeDesc">The backend keeps an index, not the text. First lines after 25 ms, fully indexed in about 2 seconds, 78 MB of index.</p></article>
+        <article class="card reveal" style="--d:1"><span class="glyph">UTF-8 · UTF-16 · Latin-1</span><h3 data-i18n="features.miniEncTitle">Encodings</h3><p data-i18n="features.miniEncDesc">UTF-8, UTF-16 by BOM, Latin-1 detection. Invalid bytes never stop it, ANSI colours are removed.</p></article>
+        <article class="card reveal" style="--d:2"><span class="glyph">❄ P</span><h3 data-i18n="features.miniFreezeTitle">Freeze</h3><p data-i18n="features.miniFreezeDesc">Holds a tab to read in peace. Lines, counts and position stay put while filters and search keep working. Resuming reads everything written in between.</p></article>
       </div>
     </div>
   </section>
 
   <!-- ───────────── Find ───────────── -->
-  <section id="find" data-lv="warn" data-title="Find">
+  <section id="find" data-lv="warn" data-title="Find" data-i18n-data-title="features.chFind">
     <div class="wrap">
       <header class="group-head">
-        <p class="eyebrow reveal"><b class="lv lv-warn">WARN</b> chapter 2 · find</p>
-        <h2 class="h2 split">Narrow five million lines down to one.</h2>
-        <p class="lead reveal">Search, a filter tree with real logic, and tabs that remember every step of the way.</p>
+        <p class="eyebrow reveal"><b class="lv lv-warn">WARN</b> <span data-i18n="features.findEyebrow">chapter 2 · find</span></p>
+        <h2 class="h2 split" data-i18n="features.findHeading">Narrow five million lines down to one.</h2>
+        <p class="lead reveal" data-i18n="features.findLead">Search, a filter tree with real logic, and tabs that remember every step of the way.</p>
       </header>
 
       <article class="feature reveal">
         <div class="text">
-          <h3>Search</h3>
-          <p class="tagline">Filter or highlight. Your choice per search.</p>
-          <p>Regular expressions, case sensitivity, jump between matches. Over 500 MB a full text search takes 0.7 s.</p>
-          <div class="keys"><kbd>Cmd/Ctrl+F</kbd> · <kbd>Enter</kbd> <kbd>Shift+Enter</kbd> matches</div>
+          <h3 data-i18n="features.searchTitle">Search</h3>
+          <p class="tagline" data-i18n="features.searchTagline">Filter or highlight. Your choice per search.</p>
+          <p data-i18n="features.searchP1">Regular expressions, case sensitivity, jump between matches. Over 500 MB a full text search takes 0.7 s.</p>
+          <div class="keys" data-i18n="features.searchKeys"><kbd>Cmd/Ctrl+F</kbd> · <kbd>Enter</kbd> <kbd>Shift+Enter</kbd> matches</div>
         </div>
-        <figure class="win"><div class="win-bar"><i></i><i></i><i></i><span>app.log · search</span></div><img src="img/search.webp" width="1600" height="877" loading="lazy" alt="A search with highlighted matches"></figure>
+        <figure class="win"><div class="win-bar"><i></i><i></i><i></i><span data-i18n="features.searchWin">app.log · search</span></div><img src="img/search.webp" width="1600" height="877" loading="lazy" alt="A search with highlighted matches" data-i18n-alt="features.searchAlt"></figure>
       </article>
 
       <article class="feature reveal">
         <div class="text">
-          <h3>Filter tree</h3>
-          <p class="tagline">Conditions in groups, joined with AND or OR.</p>
-          <p>Text or regex, levels, a field (<code>=</code>, contains, regex, <code>&gt;</code>, <code>&lt;</code>, between), a time span, a section between a start and an end marker, line numbers. Each can be negated, switched off or dragged elsewhere.</p>
-          <p>Conditions hold for the whole entry: a request id in the head and “Timeout” in its stack trace match together. A broken regex shows its error right at its condition.</p>
-          <div class="keys"><kbd>I</kbd> filter on marked text · <kbd>Shift+I</kbd> exclude · <kbd>&gt;</kbd> <kbd>&lt;</kbd> section</div>
+          <h3 data-i18n="features.ftreeTitle">Filter tree</h3>
+          <p class="tagline" data-i18n="features.ftreeTagline">Conditions in groups, joined with AND or OR.</p>
+          <p data-i18n="features.ftreeP1">Text or regex, levels, a field (<code>=</code>, contains, regex, <code>&gt;</code>, <code>&lt;</code>, between), a time span, a section between a start and an end marker, line numbers. Each can be negated, switched off or dragged elsewhere.</p>
+          <p data-i18n="features.ftreeP2">Conditions hold for the whole entry: a request id in the head and “Timeout” in its stack trace match together. A broken regex shows its error right at its condition.</p>
+          <div class="keys" data-i18n="features.ftreeKeys"><kbd>I</kbd> filter on marked text · <kbd>Shift+I</kbd> exclude · <kbd>&gt;</kbd> <kbd>&lt;</kbd> section</div>
         </div>
         <div class="shots">
-          <figure class="win"><div class="win-bar"><i></i><i></i><i></i><span>app.log · filter tree</span></div><img src="img/filter-tree.webp" width="1600" height="877" loading="lazy" alt="The filter tree with nested groups in the sidebar"></figure>
+          <figure class="win"><div class="win-bar"><i></i><i></i><i></i><span data-i18n="features.ftreeWin">app.log · filter tree</span></div><img src="img/filter-tree.webp" width="1600" height="877" loading="lazy" alt="The filter tree with nested groups in the sidebar" data-i18n-alt="features.ftreeAlt"></figure>
         </div>
       </article>
 
       <article class="feature reveal">
         <div class="text">
-          <h3>Filter tabs</h3>
-          <p class="tagline">Drill down: app.log › ERROR › OrderService › 4711.</p>
-          <p>A filter opened as a tab shows the result of its parent and filters further. Each step stays open, so you can go back and work next to it. Change a filter above and every tab below updates live.</p>
-          <p>All tabs of a file share one index, one tail and the freeze. Up to 8 per file.</p>
-          <div class="keys"><kbd>Cmd/Ctrl+Shift+T</kbd> · <kbd>T</kbd> on a filter in the tree</div>
+          <h3 data-i18n="features.ftabsTitle">Filter tabs</h3>
+          <p class="tagline" data-i18n="features.ftabsTagline">Drill down: app.log › ERROR › OrderService › 4711.</p>
+          <p data-i18n="features.ftabsP1">A filter opened as a tab shows the result of its parent and filters further. Each step stays open, so you can go back and work next to it. Change a filter above and every tab below updates live.</p>
+          <p data-i18n="features.ftabsP2">All tabs of a file share one index, one tail and the freeze. Up to 8 per file.</p>
+          <div class="keys" data-i18n="features.ftabsKeys"><kbd>Cmd/Ctrl+Shift+T</kbd> · <kbd>T</kbd> on a filter in the tree</div>
         </div>
-        <figure class="win"><div class="win-bar"><i></i><i></i><i></i><span>app.log › ERROR › OrderService</span></div><img src="img/drilldown.webp" width="1600" height="877" loading="lazy" alt="Filter tabs as a chain right of their file"></figure>
+        <figure class="win"><div class="win-bar"><i></i><i></i><i></i><span>app.log › ERROR › OrderService</span></div><img src="img/drilldown.webp" width="1600" height="877" loading="lazy" alt="Filter tabs as a chain right of their file" data-i18n-alt="features.ftabsAlt"></figure>
       </article>
 
       <article class="feature reveal">
         <div class="text">
-          <h3>Fields from the message</h3>
-          <p class="tagline"><span class="mono">cpu=72.3% mem=1.2GB took 340ms</span> become columns.</p>
-          <p>On opening, the app looks at up to 2000 entries and offers what it finds in the status bar. Never as a dialog. Or mark a value and build a rule from it, with a preview of the hits.</p>
-          <p>Types are text, number, percent, duration and size. Units are converted, so <code>took &gt; 500 ms</code> in the filter tree also finds <code>1.2s</code>. The file stays as it is.</p>
+          <h3 data-i18n="features.msgFieldsTitle">Fields from the message</h3>
+          <p class="tagline" data-i18n="features.msgFieldsTagline"><span class="mono">cpu=72.3% mem=1.2GB took 340ms</span> become columns.</p>
+          <p data-i18n="features.msgFieldsP1">On opening, the app looks at up to 2000 entries and offers what it finds in the status bar. Never as a dialog. Or mark a value and build a rule from it, with a preview of the hits.</p>
+          <p data-i18n="features.msgFieldsP2">Types are text, number, percent, duration and size. Units are converted, so <code>took &gt; 500 ms</code> in the filter tree also finds <code>1.2s</code>. The file stays as it is.</p>
         </div>
-        <figure class="win"><div class="win-bar"><i></i><i></i><i></i><span>Fields</span></div><img src="img/fields.webp" width="1600" height="877" loading="lazy" alt="The fields dialog: suggested fields with examples"></figure>
+        <figure class="win"><div class="win-bar"><i></i><i></i><i></i><span data-i18n="features.formatsWin">Fields</span></div><img src="img/fields.webp" width="1600" height="877" loading="lazy" alt="The fields dialog: suggested fields with examples" data-i18n-alt="features.msgFieldsAlt"></figure>
       </article>
 
       <div class="minis">
-        <article class="card reveal"><span class="glyph">G</span><h3>From the filter to the whole log</h3><p>Shows the selected line of a filtered view in the whole log, the search kept as highlighting. Press again and the filter is back at the same line.</p></article>
-        <article class="card reveal" style="--d:1"><span class="glyph">saved filters</span><h3>Filters with a name</h3><p>Save the active filter in the sidebar and apply it to any tab with one click. Saved filters keep their tree.</p></article>
-        <article class="card reveal" style="--d:2"><span class="glyph">right click</span><h3>Quick ways in</h3><p>“Filter on …” on a line, “Filter by Thread = …” on a cell, “Section from here” and “up to here” for the selection.</p></article>
+        <article class="card reveal"><span class="glyph">G</span><h3 data-i18n="features.miniFullLogTitle">From the filter to the whole log</h3><p data-i18n="features.miniFullLogDesc">Shows the selected line of a filtered view in the whole log, the search kept as highlighting. Press again and the filter is back at the same line.</p></article>
+        <article class="card reveal" style="--d:1"><span class="glyph" data-i18n="features.miniSavedGlyph">saved filters</span><h3 data-i18n="features.miniSavedTitle">Filters with a name</h3><p data-i18n="features.miniSavedDesc">Save the active filter in the sidebar and apply it to any tab with one click. Saved filters keep their tree.</p></article>
+        <article class="card reveal" style="--d:2"><span class="glyph" data-i18n="features.miniQuickGlyph">right click</span><h3 data-i18n="features.miniQuickTitle">Quick ways in</h3><p data-i18n="features.miniQuickDesc">“Filter on …” on a line, “Filter by Thread = …” on a cell, “Section from here” and “up to here” for the selection.</p></article>
       </div>
     </div>
   </section>
 
   <!-- ───────────── See ───────────── -->
-  <section id="see" data-lv="error" data-title="See">
+  <section id="see" data-lv="error" data-title="See" data-i18n-data-title="features.chSee">
     <div class="wrap">
       <header class="group-head">
-        <p class="eyebrow reveal"><b class="lv lv-error">ERROR</b> chapter 3 · see</p>
-        <h2 class="h2 split">The shape of the whole file.</h2>
-        <p class="lead reveal">Where the errors are, when they happened, and how often. Before you read a single line.</p>
+        <p class="eyebrow reveal"><b class="lv lv-error">ERROR</b> <span data-i18n="features.seeEyebrow">chapter 3 · see</span></p>
+        <h2 class="h2 split" data-i18n="features.seeHeading">The shape of the whole file.</h2>
+        <p class="lead reveal" data-i18n="features.seeLead">Where the errors are, when they happened, and how often. Before you read a single line.</p>
       </header>
 
       <article class="feature reveal">
         <div class="text">
-          <h3>Timeline</h3>
-          <p class="tagline">Entries over time, stacked by level.</p>
-          <p>A strip above the log shows peaks, bursts of errors and outages. A silence of ten times the usual spacing is hatched and named: “no entries 10:04–10:51”.</p>
-          <p>Click to jump to that time, drag to mark a window and use it as a filter or zoom into it. The wheel zooms too.</p>
-          <div class="keys"><kbd>Z</kbd> · arrows, <kbd>Enter</kbd>, <kbd>+</kbd> <kbd>-</kbd> on the strip</div>
+          <h3 data-i18n="features.tlTitle">Timeline</h3>
+          <p class="tagline" data-i18n="features.tlTagline">Entries over time, stacked by level.</p>
+          <p data-i18n="features.tlP1">A strip above the log shows peaks, bursts of errors and outages. A silence of ten times the usual spacing is hatched and named: “no entries 10:04–10:51”.</p>
+          <p data-i18n="features.tlP2">Click to jump to that time, drag to mark a window and use it as a filter or zoom into it. The wheel zooms too.</p>
+          <div class="keys" data-i18n="features.tlKeys"><kbd>Z</kbd> · arrows, <kbd>Enter</kbd>, <kbd>+</kbd> <kbd>-</kbd> on the strip</div>
         </div>
         <div class="shots">
-          <figure class="win"><div class="win-bar"><i></i><i></i><i></i><span>shop.log · timeline</span></div><img src="img/timeline.webp" width="1600" height="877" loading="lazy" alt="The timeline with a burst of errors, a hatched outage and a marked window"></figure>
+          <figure class="win"><div class="win-bar"><i></i><i></i><i></i><span data-i18n="features.tlWin">shop.log · timeline</span></div><img src="img/timeline.webp" width="1600" height="877" loading="lazy" alt="The timeline with a burst of errors, a hatched outage and a marked window" data-i18n-alt="features.tlAlt"></figure>
         </div>
       </article>
 
       <article class="feature reveal">
         <div class="text">
-          <h3>Overview ruler</h3>
-          <p class="tagline">Errors, warnings, bookmarks, all at a glance.</p>
-          <p>A narrow bar right of the log. FATAL and ERROR share the left lane, warnings have the right one. The longer a bar, the denser its level there, so a busy log is not one solid colour and a single error is still a mark.</p>
-          <p>Click a mark to go to the next entry from that place. The selection stays.</p>
-          <div class="keys"><kbd>M</kbd> bookmark · <kbd>N</kbd> next bookmark</div>
+          <h3 data-i18n="features.rulerTitle">Overview ruler</h3>
+          <p class="tagline" data-i18n="features.rulerTagline">Errors, warnings, bookmarks, all at a glance.</p>
+          <p data-i18n="features.rulerP1">A narrow bar right of the log. FATAL and ERROR share the left lane, warnings have the right one. The longer a bar, the denser its level there, so a busy log is not one solid colour and a single error is still a mark.</p>
+          <p data-i18n="features.rulerP2">Click a mark to go to the next entry from that place. The selection stays.</p>
+          <div class="keys" data-i18n="features.rulerKeys"><kbd>M</kbd> bookmark · <kbd>N</kbd> next bookmark</div>
         </div>
         <div class="shots">
-          <figure class="win"><div class="win-bar"><i></i><i></i><i></i><span>busy.log</span></div><img src="img/ruler-dense.webp" width="1600" height="877" loading="lazy" alt="The overview ruler on a busy log, dark"></figure>
+          <figure class="win"><div class="win-bar"><i></i><i></i><i></i><span>busy.log</span></div><img src="img/ruler-dense.webp" width="1600" height="877" loading="lazy" alt="The overview ruler on a busy log, dark" data-i18n-alt="features.rulerAlt"></figure>
         </div>
       </article>
 
       <article class="feature reveal">
         <div class="text">
-          <h3>Dashboard</h3>
-          <p class="tagline">Charts over time, from SQL.</p>
-          <p>Errors per minute, the error rate, a measurement such as <code>took</code> as mean and maximum, entries per file of a merge. Line, area, bars, stacked bars, pie, table, single value.</p>
-          <p>A small SQLite database is built in the background from the index, one row per entry, never the message. <code>bucket(ts, '1m')</code> groups by minute. Click a point to jump to its first line, a bar without time axis to open a filter tab on it.</p>
-          <p>Queries only read: one statement, at most 10,000 rows and 10 seconds.</p>
+          <h3 data-i18n="features.dashTitle">Dashboard</h3>
+          <p class="tagline" data-i18n="features.dashTagline">Charts over time, from SQL.</p>
+          <p data-i18n="features.dashP1">Errors per minute, the error rate, a measurement such as <code>took</code> as mean and maximum, entries per file of a merge. Line, area, bars, stacked bars, pie, table, single value.</p>
+          <p data-i18n="features.dashP2">A small SQLite database is built in the background from the index, one row per entry, never the message. <code>bucket(ts, '1m')</code> groups by minute. Click a point to jump to its first line, a bar without time axis to open a filter tab on it.</p>
+          <p data-i18n="features.dashP3">Queries only read: one statement, at most 10,000 rows and 10 seconds.</p>
           <div class="keys"><kbd>Cmd/Ctrl+Shift+D</kbd></div>
         </div>
         <div class="shots">
-          <figure class="win"><div class="win-bar"><i></i><i></i><i></i><span>app.log · dashboard</span></div><img src="img/dashboard.webp" width="1600" height="877" loading="lazy" alt="A dashboard with six panels"></figure>
-          <figure class="win"><img src="img/dashboard-sql.webp" width="1600" height="877" loading="lazy" alt="A panel with its SQL and the schema of the table"><figcaption>Every panel shows its SQL and the schema to change it.</figcaption></figure>
+          <figure class="win"><div class="win-bar"><i></i><i></i><i></i><span data-i18n="features.dashWin">app.log · dashboard</span></div><img src="img/dashboard.webp" width="1600" height="877" loading="lazy" alt="A dashboard with six panels" data-i18n-alt="features.dashAlt1"></figure>
+          <figure class="win"><img src="img/dashboard-sql.webp" width="1600" height="877" loading="lazy" alt="A panel with its SQL and the schema of the table" data-i18n-alt="features.dashAlt2"><figcaption data-i18n="features.dashCap">Every panel shows its SQL and the schema to change it.</figcaption></figure>
         </div>
       </article>
 
       <article class="feature reveal">
         <div class="text">
-          <h3>Sidebar</h3>
-          <p class="tagline">Files, filters and statistics in one tree.</p>
-          <p>The open files with their state (live, new errors, frozen), the active filter of each file and filters saved under a name. Below it, lines per level for the whole file and for the current view.</p>
-          <p>Below 900 px window width it steps aside by itself.</p>
+          <h3 data-i18n="features.sideTitle">Sidebar</h3>
+          <p class="tagline" data-i18n="features.sideTagline">Files, filters and statistics in one tree.</p>
+          <p data-i18n="features.sideP1">The open files with their state (live, new errors, frozen), the active filter of each file and filters saved under a name. Below it, lines per level for the whole file and for the current view.</p>
+          <p data-i18n="features.sideP2">Below 900 px window width it steps aside by itself.</p>
           <div class="keys"><kbd>Cmd/Ctrl+B</kbd></div>
         </div>
-        <figure class="win"><div class="win-bar"><i></i><i></i><i></i><span>app.log · sidebar</span></div><img src="img/sidebar.webp" width="1600" height="877" loading="lazy" alt="The sidebar with tree and statistics"></figure>
+        <figure class="win"><div class="win-bar"><i></i><i></i><i></i><span data-i18n="features.sideWin">app.log · sidebar</span></div><img src="img/sidebar.webp" width="1600" height="877" loading="lazy" alt="The sidebar with tree and statistics" data-i18n-alt="features.sideAlt"></figure>
       </article>
     </div>
   </section>
 
   <!-- ───────────── Keep ───────────── -->
-  <section id="keep" data-lv="debug" data-title="Keep">
+  <section id="keep" data-lv="debug" data-title="Keep" data-i18n-data-title="features.chKeep">
     <div class="wrap">
       <header class="group-head">
-        <p class="eyebrow reveal"><b class="lv lv-debug">DEBUG</b> chapter 4 · keep</p>
-        <h2 class="h2 split">Combine, export, hand over.</h2>
-        <p class="lead reveal">What you found should survive the afternoon, and reach the colleague who has to fix it.</p>
+        <p class="eyebrow reveal"><b class="lv lv-debug">DEBUG</b> <span data-i18n="features.keepEyebrow">chapter 4 · keep</span></p>
+        <h2 class="h2 split" data-i18n="features.keepHeading">Combine, export, hand over.</h2>
+        <p class="lead reveal" data-i18n="features.keepLead">What you found should survive the afternoon, and reach the colleague who has to fix it.</p>
       </header>
 
       <article class="feature reveal">
         <div class="text">
-          <h3>Merge files</h3>
-          <p class="tagline">2 to 16 logs in one tab, sorted by timestamp.</p>
-          <p>They read like the log of one process. Each line shows its file as a short name and a colour stripe; chips filter by file. New lines keep coming in live, held back up to a second so the files can catch up.</p>
-          <p>An entry that arrives later is appended and counted, and “sort again” puts it in place.</p>
+          <h3 data-i18n="features.mergeTitle">Merge files</h3>
+          <p class="tagline" data-i18n="features.mergeTagline">2 to 16 logs in one tab, sorted by timestamp.</p>
+          <p data-i18n="features.mergeP1">They read like the log of one process. Each line shows its file as a short name and a colour stripe; chips filter by file. New lines keep coming in live, held back up to a second so the files can catch up.</p>
+          <p data-i18n="features.mergeP2">An entry that arrives later is appended and counted, and “sort again” puts it in place.</p>
           <div class="keys"><kbd>Cmd/Ctrl+Shift+M</kbd></div>
         </div>
         <div class="shots">
-          <figure class="win"><div class="win-bar"><i></i><i></i><i></i><span>app.log + worker.log</span></div><img src="img/merge.webp" width="1600" height="877" loading="lazy" alt="Two merged files with colour stripes"></figure>
-          <figure class="win"><img src="img/merge-dialog.webp" width="1600" height="877" loading="lazy" alt="The merge dialog with profile, first and last time per file"><figcaption>The dialog suggests a profile per file and shows its first and last time.</figcaption></figure>
+          <figure class="win"><div class="win-bar"><i></i><i></i><i></i><span>app.log + worker.log</span></div><img src="img/merge.webp" width="1600" height="877" loading="lazy" alt="Two merged files with colour stripes" data-i18n-alt="features.mergeAlt1"></figure>
+          <figure class="win"><img src="img/merge-dialog.webp" width="1600" height="877" loading="lazy" alt="The merge dialog with profile, first and last time per file" data-i18n-alt="features.mergeAlt2"><figcaption data-i18n="features.mergeCap">The dialog suggests a profile per file and shows its first and last time.</figcaption></figure>
         </div>
       </article>
 
       <div class="minis">
-        <article class="card reveal"><span class="glyph">⤓ Cmd/Ctrl+Shift+E</span><h3>Export</h3><p>The selection, the view or the whole file as text, CSV or JSON Lines. Written in the background with progress, a cancelled export leaves nothing behind. CSV defuses formula cells.</p></article>
-        <article class="card reveal" style="--d:1"><span class="glyph">✎ Shift+M</span><h3>Notes</h3><p>A short note on an entry: a pencil in the gutter, a diamond on the ruler, the text in the detail panel. Like bookmarks, notes belong to the file.</p></article>
-        <article class="card reveal" style="--d:2"><span class="glyph">❖ .lcw</span><h3>Workspace</h3><p>Open files and merges, every tab with its filter and chain, bookmarks, notes and layout in one JSON file. Bookmarks are anchored by a hash of the line and found again after lines were inserted.</p></article>
-        <article class="card reveal"><span class="glyph">markdown · jira</span><h3>Share</h3><p>Copy the selected lines with file, lines, time span and filter as a head, the notes as a list. Ready for the ticket.</p></article>
-        <article class="card reveal" style="--d:1"><span class="glyph">$ log-commander a.log b.log</span><h3>Command line</h3><p>Start with one or more files, drop them on the window, or type a path with <code>~</code>. Recent files are on the start screen.</p></article>
-        <article class="card reveal" style="--d:2"><span class="glyph">● new errors</span><h3>Tabs that tell</h3><p>A red dot marks a tab with new errors in the background. Copying takes whole entries, level colours are adjustable.</p></article>
+        <article class="card reveal"><span class="glyph">⤓ Cmd/Ctrl+Shift+E</span><h3 data-i18n="features.miniExportTitle">Export</h3><p data-i18n="features.miniExportDesc">The selection, the view or the whole file as text, CSV or JSON Lines. Written in the background with progress, a cancelled export leaves nothing behind. CSV defuses formula cells.</p></article>
+        <article class="card reveal" style="--d:1"><span class="glyph">✎ Shift+M</span><h3 data-i18n="features.miniNotesTitle">Notes</h3><p data-i18n="features.miniNotesDesc">A short note on an entry: a pencil in the gutter, a diamond on the ruler, the text in the detail panel. Like bookmarks, notes belong to the file.</p></article>
+        <article class="card reveal" style="--d:2"><span class="glyph">❖ .lcw</span><h3 data-i18n="features.miniWsTitle">Workspace</h3><p data-i18n="features.miniWsDesc">Open files and merges, every tab with its filter and chain, bookmarks, notes and layout in one JSON file. Bookmarks are anchored by a hash of the line and found again after lines were inserted.</p></article>
+        <article class="card reveal"><span class="glyph">markdown · jira</span><h3 data-i18n="features.miniShareTitle">Share</h3><p data-i18n="features.miniShareDesc">Copy the selected lines with file, lines, time span and filter as a head, the notes as a list. Ready for the ticket.</p></article>
+        <article class="card reveal" style="--d:1"><span class="glyph">$ log-commander a.log b.log</span><h3 data-i18n="features.miniCliTitle">Command line</h3><p data-i18n="features.miniCliDesc">Start with one or more files, drop them on the window, or type a path with <code>~</code>. Recent files are on the start screen.</p></article>
+        <article class="card reveal" style="--d:2"><span class="glyph" data-i18n="features.miniTabsGlyph">● new errors</span><h3 data-i18n="features.miniTabsTitle">Tabs that tell</h3><p data-i18n="features.miniTabsDesc">A red dot marks a tab with new errors in the background. Copying takes whole entries, level colours are adjustable.</p></article>
       </div>
     </div>
   </section>
 
   <!-- ───────────── Comfort ───────────── -->
-  <section id="comfort" data-lv="info" data-title="Comfort">
+  <section id="comfort" data-lv="info" data-title="Comfort" data-i18n-data-title="features.chComfort">
     <div class="wrap">
       <header class="group-head">
-        <p class="eyebrow reveal"><b class="lv lv-info">INFO</b> comfort</p>
-        <h2 class="h2 split">Yours to arrange.</h2>
+        <p class="eyebrow reveal"><b class="lv lv-info">INFO</b> <span data-i18n="features.comfortEyebrow">comfort</span></p>
+        <h2 class="h2 split" data-i18n="features.comfortHeading">Yours to arrange.</h2>
       </header>
 
       <article class="feature reveal">
         <div class="text">
-          <h3>Colour schemes</h3>
-          <p class="tagline">17 schemes in a gallery with previews.</p>
-          <p>Dark and light plus One Dark, True Black, Matrix, Amber, Solarized Light, Mystico – C64, Crimson and five Rainglow themes. Arrow keys show a scheme at once, <kbd>Enter</kbd> keeps it, <kbd>Esc</kbd> goes back.</p>
-          <p>Every scheme passes WCAG AA. The window frame follows it.</p>
+          <h3 data-i18n="features.schemesTitle">Colour schemes</h3>
+          <p class="tagline" data-i18n="features.schemesTagline">17 schemes in a gallery with previews.</p>
+          <p data-i18n="features.schemesP1">Dark and light plus One Dark, True Black, Matrix, Amber, Solarized Light, Mystico – C64, Crimson and five Rainglow themes. Arrow keys show a scheme at once, <kbd>Enter</kbd> keeps it, <kbd>Esc</kbd> goes back.</p>
+          <p data-i18n="features.schemesP2">Every scheme passes WCAG AA. The window frame follows it.</p>
           <div class="keys"><kbd>Cmd/Ctrl+Alt+T</kbd></div>
         </div>
-        <figure class="win"><div class="win-bar"><i></i><i></i><i></i><span>Colour scheme</span></div><img src="img/scheme-picker.webp" width="1600" height="877" loading="lazy" alt="The colour scheme picker with preview tiles"></figure>
+        <figure class="win"><div class="win-bar"><i></i><i></i><i></i><span data-i18n="features.schemesWin">Colour scheme</span></div><img src="img/scheme-picker.webp" width="1600" height="877" loading="lazy" alt="The colour scheme picker with preview tiles" data-i18n-alt="features.schemesAlt"></figure>
       </article>
 
       <article class="feature reveal">
         <div class="text">
-          <h3>Keyboard shortcuts</h3>
-          <p class="tagline">Every shortcut is an action you can rebind.</p>
-          <p>Search the list, record a new key, remove or reset. Your shortcuts are stored in the settings and the native menu shows them too.</p>
-          <div class="keys"><kbd>Cmd/Ctrl+Shift+K</kbd> · <kbd>?</kbd> overview</div>
-          <a class="more" href="keyboard.html">All default shortcuts</a>
+          <h3 data-i18n="features.keysTitle">Keyboard shortcuts</h3>
+          <p class="tagline" data-i18n="features.keysTagline">Every shortcut is an action you can rebind.</p>
+          <p data-i18n="features.keysP1">Search the list, record a new key, remove or reset. Your shortcuts are stored in the settings and the native menu shows them too.</p>
+          <div class="keys" data-i18n="features.keysHint"><kbd>Cmd/Ctrl+Shift+K</kbd> · <kbd>?</kbd> overview</div>
+          <a class="more" href="keyboard.html" data-i18n="features.keysMore">All default shortcuts</a>
         </div>
-        <figure class="win"><div class="win-bar"><i></i><i></i><i></i><span>Keyboard shortcuts</span></div><img src="img/shortcuts.webp" width="1600" height="877" loading="lazy" alt="The shortcut editor: search, record, reset"></figure>
+        <figure class="win"><div class="win-bar"><i></i><i></i><i></i><span data-i18n="features.keysWin">Keyboard shortcuts</span></div><img src="img/shortcuts.webp" width="1600" height="877" loading="lazy" alt="The shortcut editor: search, record, reset" data-i18n-alt="features.keysAlt"></figure>
       </article>
 
       <article class="feature reveal">
         <div class="text">
-          <h3>Small windows welcome</h3>
-          <p class="tagline">Next to your editor, on half a screen.</p>
-          <p>The sidebar steps aside below 900 px and comes back by itself. Font size, level colours, detail panel, timeline and ruler are switches in the settings.</p>
+          <h3 data-i18n="features.narrowTitle">Small windows welcome</h3>
+          <p class="tagline" data-i18n="features.narrowTagline">Next to your editor, on half a screen.</p>
+          <p data-i18n="features.narrowP1">The sidebar steps aside below 900 px and comes back by itself. Font size, level colours, detail panel, timeline and ruler are switches in the settings.</p>
         </div>
-        <figure class="win"><div class="win-bar"><i></i><i></i><i></i><span>app.log</span></div><img src="img/narrow.webp" width="1600" height="877" loading="lazy" alt="Log Commander in a narrow window"></figure>
+        <figure class="win"><div class="win-bar"><i></i><i></i><i></i><span>app.log</span></div><img src="img/narrow.webp" width="1600" height="877" loading="lazy" alt="Log Commander in a narrow window" data-i18n-alt="features.narrowAlt"></figure>
       </article>
     </div>
   </section>
 
-  <section class="cta sec-line" id="get" data-lv="info" data-title="Download">
+  <section class="cta sec-line" id="get" data-lv="info" data-title="Download" data-i18n-data-title="common.sectionDownload">
     <div class="wrap">
       <p class="prompt reveal">$ log-commander /var/log/app.log</p>
-      <h2 class="h2 split">Open the log.</h2>
+      <h2 class="h2 split" data-i18n="common.ctaOpenLog">Open the log.</h2>
       <div class="actions reveal">
-        <a class="btn btn-primary" href="https://github.com/krocon/log-commander/releases/latest">Download 1.0 from GitHub</a>
-        <a class="btn btn-ghost" href="sources.html">Next: sources</a>
+        <a class="btn btn-primary" href="https://github.com/krocon/log-commander/releases/latest" data-i18n="common.ctaDownloadGh">Download 1.0 from GitHub</a>
+        <a class="btn btn-ghost" href="sources.html" data-i18n="features.ctaNext">Next: sources</a>
       </div>
     </div>
   </section>
@@ -340,12 +352,12 @@
 <footer>
   <div class="wrap">
     <ul>
-      <li><a href="https://github.com/krocon/log-commander">Source on GitHub</a></li>
-      <li><a href="https://github.com/krocon/log-commander/issues">Report a problem</a></li>
-      <li><a href="https://github.com/krocon/log-commander/blob/main/LICENSE">MIT license</a></li>
-      <li><a href="https://krocon.de">Imprint and privacy (krocon.de)</a></li>
+      <li><a href="https://github.com/krocon/log-commander" data-i18n="common.footerGithub">Source on GitHub</a></li>
+      <li><a href="https://github.com/krocon/log-commander/issues" data-i18n="common.footerIssues">Report a problem</a></li>
+      <li><a href="https://github.com/krocon/log-commander/blob/main/LICENSE" data-i18n="common.footerLicense">MIT license</a></li>
+      <li><a href="https://krocon.de" data-i18n="common.footerImprint">Imprint and privacy (krocon.de)</a></li>
     </ul>
-    <p>© Marc Kronberg. This page loads nothing from other servers and sets no cookies.</p>
+    <p data-i18n="common.footerPrivacy">© Marc Kronberg. This page loads nothing from other servers and sets no cookies.</p>
   </div>
 </footer>
 </body>

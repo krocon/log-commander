@@ -1,4 +1,5 @@
 import { Signal, WritableSignal, computed, linkedSignal, signal } from '@angular/core';
+import { tr } from '../../core/i18n/i18n';
 import { LogApi } from '../../core/log/log-api';
 import {
   Anchor,
@@ -78,7 +79,6 @@ export class SessionState {
   readonly info: SessionInfo;
   /** Empty for a merge. */
   readonly path: string;
-  readonly fileName: string;
   readonly suggestedProfileId: string;
   /** The files of a merge (prompt 006), empty for a single file. */
   readonly sources: readonly SourceInfo[];
@@ -87,8 +87,6 @@ export class SessionState {
   readonly mergeKey: string | null;
   /** Short names of the sources for the gutter. */
   readonly sourceLabels: readonly string[];
-  /** Tooltip of the tab: the path, or the files of a merge. */
-  readonly title: string;
   /** A source without a file (prompt 016): the tab shows its label, `path` is its spool. */
   readonly source: SourceDescriptor | null;
   readonly isSource: boolean;
@@ -96,6 +94,19 @@ export class SessionState {
   readonly keepSpool: WritableSignal<boolean>;
   /** Visible sources of a merge (bit = source index). */
   readonly sourceMask = signal(ALL_SOURCES);
+
+  get fileName(): string {
+    return this.isMerge ? mergeTitle(this.sources.length) : this.info.fileName;
+  }
+
+  /** Tooltip of the tab: the path, or the files of a merge. */
+  get title(): string {
+    return this.isMerge
+      ? this.sources.map((s) => s.path).join('\n')
+      : this.source
+        ? `${this.source.label}\n${tr('status.spoolPath', { path: this.info.path })}`
+        : this.info.path;
+  }
 
   readonly update = signal<SessionUpdate>(null as unknown as SessionUpdate);
   /** How lines split into fields; reloaded when `columnsRevision` changes. */
@@ -265,7 +276,7 @@ export class SessionState {
     const above = parent
       ? [...parent.steps(), ...(parent.viewId === 0 ? [parent.ownLabel()] : [])]
       : [];
-    return [...above, ...this.inherited(), this.ownLabel() || 'Alle'];
+    return [...above, ...this.inherited(), this.ownLabel() || tr('common.all')];
   });
   /** The name of the tab: the file, or the chain „app.log › ERROR › 4711“ (shortened). */
   readonly tabLabel = computed(() =>
@@ -294,17 +305,11 @@ export class SessionState {
     this.path = info.path;
     this.sources = info.sources ?? [];
     this.isMerge = this.sources.length > 0;
-    this.fileName = this.isMerge ? mergeTitle(this.sources.length) : info.fileName;
     this.mergeKey = this.isMerge ? mergeKey(this.sources.map((s) => s.path)) : null;
     this.sourceLabels = sourceLabels(this.sources.map((s) => s.fileName));
     this.source = info.source ?? null;
     this.isSource = this.source !== null;
     this.keepSpool = view ? view.parent.keepSpool : signal(this.source?.keep ?? false);
-    this.title = this.isMerge
-      ? this.sources.map((s) => s.path).join('\n')
-      : this.source
-        ? `${this.source.label}\nSpool: ${info.path}`
-        : info.path;
     this.suggestedProfileId = info.suggestedProfileId;
     this.cache = new PageCache((start, count) =>
       this.api.getLines(this.sessionId, 'filtered', start, count, this.viewId),

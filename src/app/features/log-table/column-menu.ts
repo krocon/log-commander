@@ -10,6 +10,7 @@ import {
   output,
   untracked,
 } from '@angular/core';
+import { tr } from '../../core/i18n/i18n';
 import { MESSAGE_ID, ViewColumn, canMove, lastShown } from './columns-logic';
 
 /**
@@ -22,14 +23,14 @@ import { MESSAGE_ID, ViewColumn, canMove, lastShown } from './columns-logic';
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     role: 'dialog',
-    'aria-label': 'Spalten',
+    '[attr.aria-label]': "tr('columnMenu.title')",
     class: 'lt-colmenu',
     '[style.left.px]': 'x()',
     '[style.top.px]': 'y()',
     '(keydown)': 'onKey($event)',
   },
   template: `
-    <div class="title">Spalten</div>
+    <div class="title">{{ tr('columnMenu.title') }}</div>
     <ul>
       @for (c of columns(); track c.id) {
         <li [class.current]="c.id === focusId()" [attr.data-col]="c.id">
@@ -38,15 +39,16 @@ import { MESSAGE_ID, ViewColumn, canMove, lastShown } from './columns-logic';
               type="checkbox"
               [checked]="!c.hidden"
               [disabled]="c.id === messageId"
-              [title]="c.id === messageId ? 'Die Nachricht bleibt immer sichtbar' : ''"
+              [title]="c.id === messageId ? tr('columnMenu.messageAlwaysVisible') : ''"
               (change)="hide.emit({ id: c.id, hidden: !$any($event.target).checked })"
             />
             {{ c.label }}
           </label>
           <button
             type="button"
-            title="Nach links"
-            [attr.aria-label]="c.label + ' nach links'"
+            data-move="left"
+            [title]="tr('columnMenu.moveLeft')"
+            [attr.aria-label]="tr('columnMenu.moveLeftAria', { label: c.label })"
             [disabled]="!movable(c.id, -1)"
             (click)="moveBy(c.id, -1)"
           >
@@ -54,8 +56,9 @@ import { MESSAGE_ID, ViewColumn, canMove, lastShown } from './columns-logic';
           </button>
           <button
             type="button"
-            title="Nach rechts"
-            [attr.aria-label]="c.label + ' nach rechts'"
+            data-move="right"
+            [title]="tr('columnMenu.moveRight')"
+            [attr.aria-label]="tr('columnMenu.moveRightAria', { label: c.label })"
             [disabled]="!movable(c.id, 1)"
             (click)="moveBy(c.id, 1)"
           >
@@ -63,20 +66,20 @@ import { MESSAGE_ID, ViewColumn, canMove, lastShown } from './columns-logic';
           </button>
           <button
             type="button"
-            title="Schmaler"
-            [attr.aria-label]="c.label + ' schmaler'"
+            [title]="tr('columnMenu.narrower')"
+            [attr.aria-label]="tr('columnMenu.narrowerAria', { label: c.label })"
             [disabled]="c.hidden || c.id === fillId()"
             (click)="widthChange.emit({ id: c.id, direction: -1 })"
           >
             −
           </button>
-          <span class="width" [title]="c.id === fillId() ? 'Die letzte Spalte füllt den Rest' : ''">
-            {{ c.id === fillId() ? 'Rest' : c.width + ' px' }}
+          <span class="width" [title]="c.id === fillId() ? tr('columnMenu.lastFillsRest') : ''">
+            {{ c.id === fillId() ? tr('columnMenu.rest') : c.width + ' px' }}
           </span>
           <button
             type="button"
-            title="Breiter"
-            [attr.aria-label]="c.label + ' breiter'"
+            [title]="tr('columnMenu.wider')"
+            [attr.aria-label]="tr('columnMenu.widerAria', { label: c.label })"
             [disabled]="c.hidden || c.id === fillId()"
             (click)="widthChange.emit({ id: c.id, direction: 1 })"
           >
@@ -86,8 +89,8 @@ import { MESSAGE_ID, ViewColumn, canMove, lastShown } from './columns-logic';
       }
     </ul>
     <div class="actions">
-      <button type="button" (click)="resetLayout.emit()">Zurücksetzen</button>
-      <button type="button" (click)="closed.emit()">Schließen</button>
+      <button type="button" (click)="resetLayout.emit()">{{ tr('common.reset') }}</button>
+      <button type="button" (click)="closed.emit()">{{ tr('common.close') }}</button>
     </div>
   `,
   styles: `
@@ -165,12 +168,13 @@ export class ColumnMenuComponent {
   readonly resetLayout = output<void>();
   readonly closed = output<void>();
 
+  protected readonly tr = tr;
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   protected readonly messageId = MESSAGE_ID;
   /** The last shown column fills the view: no width of its own. */
   protected readonly fillId = computed(() => lastShown(this.columns())?.id ?? null);
   /** After a move the focus follows the column (its button, or the checkbox at an end). */
-  private moved: { id: string; label: string } | null = null;
+  private moved: { id: string; move: 'left' | 'right' } | null = null;
 
   constructor() {
     afterNextRender(() => this.focus(this.focusId() ?? this.columns()[0]?.id));
@@ -179,7 +183,7 @@ export class ColumnMenuComponent {
       const moved = untracked(() => this.moved);
       if (!moved) return;
       this.moved = null;
-      setTimeout(() => this.focus(moved.id, moved.label));
+      setTimeout(() => this.focus(moved.id, moved.move));
     });
   }
 
@@ -188,18 +192,18 @@ export class ColumnMenuComponent {
   }
 
   protected moveBy(id: string, direction: -1 | 1): void {
-    this.moved = { id, label: direction < 0 ? 'nach links' : 'nach rechts' };
+    this.moved = { id, move: direction < 0 ? 'left' : 'right' };
     this.move.emit({ id, direction });
   }
 
-  private focus(id: string | undefined, button?: string): void {
+  private focus(id: string | undefined, move?: 'left' | 'right'): void {
     if (!id) return;
     const row = this.host.nativeElement.querySelector<HTMLElement>(
       `li[data-col="${CSS.escape(id)}"]`,
     );
     const target =
-      (button &&
-        row?.querySelector<HTMLButtonElement>(`button[aria-label$="${button}"]:not(:disabled)`)) ||
+      (move &&
+        row?.querySelector<HTMLButtonElement>(`button[data-move="${move}"]:not(:disabled)`)) ||
       row?.querySelector<HTMLInputElement>('input:not(:disabled)') ||
       row?.querySelector<HTMLButtonElement>('button:not(:disabled)');
     target?.focus();

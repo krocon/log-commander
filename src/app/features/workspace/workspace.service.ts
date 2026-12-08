@@ -1,6 +1,7 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { pickFile, pickSaveFile } from '../../core/dialog/native-dialog';
 import { AppError, describeError, toAppError } from '../../core/errors/app-error';
+import { tr } from '../../core/i18n/i18n';
 import { LogApi } from '../../core/log/log-api';
 import { Anchor, LEVELS, MergeSourceSpec } from '../../core/log/log.models';
 import { SettingsService } from '../../core/settings/settings.service';
@@ -101,14 +102,14 @@ export class WorkspaceService {
 
   async save(): Promise<void> {
     if (!this.sessions.sessions().length) {
-      this.sessions.showError('Keine Datei geöffnet, nichts zu speichern');
+      this.sessions.showError(tr('workspace.err.nothingToSave'));
       return;
     }
     try {
       const chosen = await pickSaveFile(
-        'Arbeitsstand speichern',
-        `Arbeitsstand.${WORKSPACE_EXTENSION}`,
-        [{ name: 'Arbeitsstand', extensions: [WORKSPACE_EXTENSION] }],
+        tr('workspace.saveDialogTitle'),
+        `${tr('workspace.filterName')}.${WORKSPACE_EXTENSION}`,
+        [{ name: tr('workspace.filterName'), extensions: [WORKSPACE_EXTENSION] }],
       );
       if (!chosen) return;
       const error = await this.saveTo(chosen);
@@ -126,7 +127,7 @@ export class WorkspaceService {
       const doc = withRelativePaths(await this.capture(), path);
       await this.api.writeWorkspace(path, serializeWorkspace(doc));
       this.settings.addRecentFile(path);
-      this.sessions.showNotice(`Arbeitsstand gespeichert: ${baseName(path)}`);
+      this.sessions.showNotice(tr('workspace.savedNotice', { name: baseName(path) }));
       return null;
     } catch (e) {
       return toAppError(e);
@@ -276,8 +277,8 @@ export class WorkspaceService {
 
   async open(): Promise<void> {
     try {
-      const chosen = await pickFile('Arbeitsstand öffnen', [
-        { name: 'Arbeitsstand', extensions: [WORKSPACE_EXTENSION] },
+      const chosen = await pickFile(tr('workspace.openDialogTitle'), [
+        { name: tr('workspace.filterName'), extensions: [WORKSPACE_EXTENSION] },
       ]);
       if (!chosen) return;
       const error = await this.openFrom(chosen);
@@ -288,7 +289,7 @@ export class WorkspaceService {
   }
 
   async openFrom(path: string): Promise<AppError | null> {
-    if (this.busy()) return { code: 'unknown', message: 'Ein Arbeitsstand wird gerade geöffnet' };
+    if (this.busy()) return { code: 'unknown', message: tr('workspace.alreadyOpening') };
     this.busy.set(true);
     try {
       const parsed = parseWorkspace(await this.api.readWorkspace(path));
@@ -309,15 +310,14 @@ export class WorkspaceService {
         skipped: [
           ...doc.files
             .filter(isNetworkFile)
-            .map(
-              (f) => `${f.sources.map((s) => s.path).join(' + ')} (Netzwerkpfad, nicht geöffnet)`,
+            .map((f) =>
+              tr('workspace.skippedNetwork', { paths: f.sources.map((s) => s.path).join(' + ') }),
             ),
-          ...doc.files
-            .filter(isRemoteSourceFile)
-            .map(
-              (f) =>
-                `${f.source ? sourceLabel(f.source) : 'Quelle'} (lauscht über diesen Rechner hinaus, nicht gestartet)`,
-            ),
+          ...doc.files.filter(isRemoteSourceFile).map((f) =>
+            tr('workspace.skippedRemoteSource', {
+              label: f.source ? sourceLabel(f.source) : tr('tabs.sourceSr'),
+            }),
+          ),
         ],
         lost: [],
         dropped: parsed.dropped,
@@ -335,7 +335,7 @@ export class WorkspaceService {
       if (report.skipped.length || report.lost.length || report.dropped || report.migratedFrom) {
         this.report.set(report);
       } else {
-        this.sessions.showNotice(`Arbeitsstand geöffnet: ${baseName(path)}`);
+        this.sessions.showNotice(tr('workspace.openedNotice', { name: baseName(path) }));
       }
       return null;
     } catch (e) {
@@ -412,8 +412,8 @@ export class WorkspaceService {
           // Prompt 017: connecting to a server is a side effect: only when ticked here.
           return {
             file,
-            label: `${sourceLabel(f.source)} (Remote)`,
-            paths: [`verbindet mit ${sftpAddress(f.source)} über SSH/SFTP (erst nach Häkchen)`],
+            label: tr('workspace.confirm.sftpLabel', { label: sourceLabel(f.source) }),
+            paths: [tr('workspace.confirm.sftpPath', { address: sftpAddress(f.source) })],
             network: false,
             reason: null,
             checked: false,
@@ -424,12 +424,12 @@ export class WorkspaceService {
           const warning = tlsWarning(f.source);
           return {
             file,
-            label: `${sourceLabel(f.source)} (Datenbank)`,
+            label: tr('workspace.confirm.dbLabel', { label: sourceLabel(f.source) }),
             // Review 019 #2: the query of someone else's workspace is shown before anything connects.
             paths: [
-              `fragt ${dbWhere(f.source)} ab (erst nach Häkchen)`,
-              `Abfrage: ${workspaceQuery(f.source.query)}`,
-              ...(warning ? [`Achtung: ${warning}`] : []),
+              tr('workspace.confirm.dbPath', { where: dbWhere(f.source) }),
+              tr('workspace.confirm.dbQuery', { query: workspaceQuery(f.source.query) }),
+              ...(warning ? [`${tr('common.warningPrefix')} ${warning}`] : []),
             ],
             network: false,
             reason: null,
@@ -441,12 +441,15 @@ export class WorkspaceService {
           const here = this.sessions.wineventSupported();
           return {
             file,
-            label: `${sourceLabel(f.source)} (Windows-Ereignisse)`,
+            label: tr('workspace.confirm.wineventLabel', { label: sourceLabel(f.source) }),
             paths: [
-              `liest „${f.source.channel}“ von ${wineventWhere(f.source)} (erst nach Häkchen)`,
+              tr('workspace.confirm.wineventPath', {
+                channel: f.source.channel,
+                where: wineventWhere(f.source),
+              }),
             ],
             network: !here,
-            reason: here ? null : 'nicht geöffnet (nur unter Windows)',
+            reason: here ? null : tr('workspace.confirm.wineventWindowsOnly'),
             checked: false,
           };
         }
@@ -455,10 +458,15 @@ export class WorkspaceService {
           const remote = isRemoteSourceFile(f);
           return {
             file,
-            label: `${sourceLabel(f.source)} (Quelle)`,
-            paths: [`startet Syslog-Empfang auf ${f.source.address}:${f.source.port}`],
+            label: tr('workspace.confirm.syslogLabel', { label: sourceLabel(f.source) }),
+            paths: [
+              tr('workspace.confirm.syslogPath', {
+                address: f.source.address,
+                port: f.source.port,
+              }),
+            ],
             network: remote,
-            reason: remote ? 'nicht gestartet (lauscht über diesen Rechner hinaus)' : null,
+            reason: remote ? tr('workspace.confirm.syslogRemoteReason') : null,
             checked: !remote,
           };
         }
@@ -468,7 +476,7 @@ export class WorkspaceService {
           label: f.sources.map((s) => baseName(s.path)).join(' + '),
           paths: f.sources.map((s) => s.path),
           network,
-          reason: network ? 'nicht geöffnet (Netzwerkpfad)' : null,
+          reason: network ? tr('workspace.confirm.networkReason') : null,
           checked: !network,
         };
       }),
@@ -511,7 +519,9 @@ export class WorkspaceService {
   async pickFor(index: number): Promise<void> {
     const item = this.missing()?.[index];
     if (!item) return;
-    const chosen = await pickFile(`Ersatz für ${baseName(item.path)}`);
+    const chosen = await pickFile(
+      tr('workspace.pickReplacementTitle', { name: baseName(item.path) }),
+    );
     if (!chosen) return;
     this.missing.update((all) =>
       (all ?? []).map((m, i) => (i === index ? { ...m, chosen, skipped: false } : m)),
@@ -544,7 +554,7 @@ export class WorkspaceService {
       const interactive = ['host_key_unknown', 'secret_required'].includes(error.code);
       if (config.kind === 'sftp' && interactive && !this.sessions.remoteRequest()) {
         this.sessions.remoteRequest.set({ config, error });
-        report.skipped.push(`${label}: im Dialog „Remote-Datei“ bestätigen`);
+        report.skipped.push(tr('workspace.confirmInRemoteDialog', { label }));
       } else if (
         config.kind === 'database' &&
         ['secret_required', 'connection_failed', 'invalid_query'].includes(error.code) &&
@@ -552,7 +562,7 @@ export class WorkspaceService {
       ) {
         // Prompt 019: password, certificate or query are settled in the dialog, never taken from the workspace.
         this.sessions.databaseRequest.set({ config, error });
-        report.skipped.push(`${label}: im Dialog „Datenbank“ prüfen`);
+        report.skipped.push(tr('workspace.checkInDbDialog', { label }));
       } else if (
         config.kind === 'winevent' &&
         error.code === 'secret_required' &&
@@ -560,7 +570,7 @@ export class WorkspaceService {
       ) {
         // Prompt 018: the password is asked for in the dialog, never taken from the workspace.
         this.sessions.wineventRequest.set({ config, error });
-        report.skipped.push(`${label}: im Dialog „Windows-Ereignisse“ anmelden`);
+        report.skipped.push(tr('workspace.loginInWineventDialog', { label }));
       } else {
         report.skipped.push(`${label}: ${describeError(error)}`);
       }
