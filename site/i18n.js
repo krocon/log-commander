@@ -759,7 +759,7 @@
       'Yes. Log Commander is open source under the MIT license. Use it at home and at work, read the code, change it.',
     'keyboard.faq2Q': 'Where can I download it?',
     'keyboard.faq2A':
-      'Version 1.1.0 is on the {{a:https://github.com/krocon/log-commander/releases/latest|GitHub releases page}}: a universal .dmg for macOS, an installer or .msi for Windows, .deb or AppImage for Linux. You can also build it from source with Node.js and Rust; the steps are in the {{a:https://github.com/krocon/log-commander#development|README}}.',
+      'Version 1.2.0 is on the {{a:https://github.com/krocon/log-commander/releases/latest|GitHub releases page}}: a universal .dmg for macOS, an installer or .msi for Windows, .deb or AppImage for Linux. You can also build it from source with Node.js and Rust; the steps are in the {{a:https://github.com/krocon/log-commander#development|README}}.',
     'keyboard.faq3Q': 'Are the packages signed?',
     'keyboard.faq3A':
       'Not yet. On macOS open the app with right click, Open. On Windows choose More info, Run anyway in SmartScreen.',
@@ -1614,7 +1614,7 @@
       'Ja. Log Commander ist Open Source unter der MIT-Lizenz. Nutze ihn privat und bei der Arbeit, lies den Code, passe ihn an.',
     'keyboard.faq2Q': 'Wo kann ich es herunterladen?',
     'keyboard.faq2A':
-      'Version 1.1.0 liegt auf der {{a:https://github.com/krocon/log-commander/releases/latest|GitHub-Releases-Seite}}: ein universelles .dmg für macOS, Installer oder .msi für Windows, .deb oder AppImage für Linux. Du kannst es auch mit Node.js und Rust selbst bauen; die Schritte stehen in der {{a:https://github.com/krocon/log-commander#development|README}}.',
+      'Version 1.2.0 liegt auf der {{a:https://github.com/krocon/log-commander/releases/latest|GitHub-Releases-Seite}}: ein universelles .dmg für macOS, Installer oder .msi für Windows, .deb oder AppImage für Linux. Du kannst es auch mit Node.js und Rust selbst bauen; die Schritte stehen in der {{a:https://github.com/krocon/log-commander#development|README}}.',
     'keyboard.faq3Q': 'Sind die Pakete signiert?',
     'keyboard.faq3A':
       'Noch nicht. Unter macOS die App per Rechtsklick und „Öffnen“ starten. Unter Windows in SmartScreen „Weitere Informationen“ und „Trotzdem ausführen“ wählen.',
@@ -2471,7 +2471,7 @@
       'Oui. Log Commander est open source sous licence MIT. Utilisez-le chez vous comme au travail, lisez le code, modifiez-le.',
     'keyboard.faq2Q': 'Où puis-je le télécharger ?',
     'keyboard.faq2A':
-      'La version 1.1.0 se trouve sur la {{a:https://github.com/krocon/log-commander/releases/latest|page des releases GitHub}} : un .dmg universel pour macOS, un installeur ou .msi pour Windows, .deb ou AppImage pour Linux. Vous pouvez aussi le compiler depuis les sources avec Node.js et Rust ; les étapes sont dans le {{a:https://github.com/krocon/log-commander#development|README}}.',
+      'La version 1.2.0 se trouve sur la {{a:https://github.com/krocon/log-commander/releases/latest|page des releases GitHub}} : un .dmg universel pour macOS, un installeur ou .msi pour Windows, .deb ou AppImage pour Linux. Vous pouvez aussi le compiler depuis les sources avec Node.js et Rust ; les étapes sont dans le {{a:https://github.com/krocon/log-commander#development|README}}.',
     'keyboard.faq3Q': 'Les paquets sont-ils signés ?',
     'keyboard.faq3A':
       'Pas encore. Sur macOS, ouvrez l’app par clic droit puis Ouvrir. Sur Windows, choisissez Informations complémentaires puis Exécuter quand même dans SmartScreen.',
@@ -3331,7 +3331,7 @@
       'Sí. Log Commander es de código abierto bajo licencia MIT. Úsalo en casa y en el trabajo, lee el código y modifícalo.',
     'keyboard.faq2Q': '¿Dónde puedo descargarlo?',
     'keyboard.faq2A':
-      'La versión 1.1.0 está en la {{a:https://github.com/krocon/log-commander/releases/latest|página de lanzamientos de GitHub}}: .dmg universal para macOS, instalador o .msi para Windows y .deb o AppImage para Linux. También puedes compilarlo con Node.js y Rust siguiendo el {{a:https://github.com/krocon/log-commander#development|README}}.',
+      'La versión 1.2.0 está en la {{a:https://github.com/krocon/log-commander/releases/latest|página de lanzamientos de GitHub}}: .dmg universal para macOS, instalador o .msi para Windows y .deb o AppImage para Linux. También puedes compilarlo con Node.js y Rust siguiendo el {{a:https://github.com/krocon/log-commander#development|README}}.',
     'keyboard.faq3Q': '¿Están firmados los paquetes?',
     'keyboard.faq3A':
       'Todavía no. En macOS abre la app con clic derecho y Abrir. En Windows elige Más información y Ejecutar de todas formas en SmartScreen.',
@@ -4190,7 +4190,7 @@
       'Tak. Log Commander jest open source na licencji MIT. Używaj go w domu i w pracy, czytaj kod i wprowadzaj zmiany.',
     'keyboard.faq2Q': 'Skąd mogę go pobrać?',
     'keyboard.faq2A':
-      'Wersja 1.1.0 znajduje się na {{a:https://github.com/krocon/log-commander/releases/latest|stronie wydań GitHub}}: uniwersalny .dmg dla macOS, instalator lub .msi dla Windows, .deb lub AppImage dla Linuxa. Możesz go też zbudować ze źródeł z Node.js i Rustem; instrukcje są w {{a:https://github.com/krocon/log-commander#development|README}}.',
+      'Wersja 1.2.0 znajduje się na {{a:https://github.com/krocon/log-commander/releases/latest|stronie wydań GitHub}}: uniwersalny .dmg dla macOS, instalator lub .msi dla Windows, .deb lub AppImage dla Linuxa. Możesz go też zbudować ze źródeł z Node.js i Rustem; instrukcje są w {{a:https://github.com/krocon/log-commander#development|README}}.',
     'keyboard.faq3Q': 'Czy pakiety są podpisane?',
     'keyboard.faq3A':
       'Jeszcze nie. Na macOS otwórz aplikację prawym kliknięciem i wybierz Otwórz. W Windows wybierz Więcej informacji i Uruchom mimo to w SmartScreen.',
@@ -5049,7 +5049,7 @@
       'Да. Log Commander распространяется с открытым исходным кодом под лицензией MIT. Пользуйтесь дома и на работе, читайте и изменяйте код.',
     'keyboard.faq2Q': 'Где можно скачать?',
     'keyboard.faq2A':
-      'Версия 1.1.0 доступна на {{a:https://github.com/krocon/log-commander/releases/latest|странице релизов GitHub}}: универсальный .dmg для macOS, установщик или .msi для Windows, .deb или AppImage для Linux. Также можно собрать из исходников с Node.js и Rust — шаги описаны в {{a:https://github.com/krocon/log-commander#development|README}}.',
+      'Версия 1.2.0 доступна на {{a:https://github.com/krocon/log-commander/releases/latest|странице релизов GitHub}}: универсальный .dmg для macOS, установщик или .msi для Windows, .deb или AppImage для Linux. Также можно собрать из исходников с Node.js и Rust — шаги описаны в {{a:https://github.com/krocon/log-commander#development|README}}.',
     'keyboard.faq3Q': 'Пакеты подписаны?',
     'keyboard.faq3A':
       'Пока нет. На macOS откройте приложение правым кликом → Открыть. На Windows выберите Подробнее → Выполнить в любом случае в SmartScreen.',
