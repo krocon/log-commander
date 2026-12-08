@@ -10,10 +10,21 @@
   const $ = (sel, el = doc) => el.querySelector(sel);
   const $$ = (sel, el = doc) => [...el.querySelectorAll(sel)];
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+  const tr = (key, fallback, params) => {
+    const api = window.LC_I18N;
+    if (api && typeof api.t === 'function') {
+      const out = api.t(key, params);
+      if (out && out !== key) return out;
+    }
+    if (!params) return fallback;
+    return fallback.replace(/\{([a-zA-Z0-9_]+)\}/g, (m, k) => (k in params ? String(params[k]) : m));
+  };
+  const langTag = () => (window.LC_I18N && typeof window.LC_I18N.getLang === 'function' ? window.LC_I18N.getLang() : 'en');
   root.classList.add('js');
 
   /* ── headings: words rise from their line ── */
-  for (const el of $$('.split')) {
+  function splitHeading(el) {
+    if (el.querySelector('.w')) return;
     let i = 0;
     const wrap = (node) => {
       for (const child of [...node.childNodes]) {
@@ -36,6 +47,7 @@
     };
     wrap(el);
   }
+  for (const el of $$('.split')) splitHeading(el);
 
   /* ── reveal on scroll ── */
   const arrive = (el) => {
@@ -96,6 +108,12 @@
   addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
   addEventListener('resize', () => { ruler?.layout(); onScroll(); });
   addEventListener('load', () => { ruler?.layout(); onScroll(); });
+  addEventListener('lc-lang-change', () => {
+    for (const el of $$('.split')) splitHeading(el);
+    ruler?.refreshLabels();
+    ruler?.layout();
+    onScroll();
+  });
   onScroll();
 
   /** The bar at the right edge: one mark per section in the colour of its level, a band for the viewport. */
@@ -104,7 +122,7 @@
     if (sections.length < 2) return null;
     const bar = doc.createElement('nav');
     bar.className = 'pruler';
-    bar.setAttribute('aria-label', 'Sections of this page');
+    bar.setAttribute('aria-label', tr('dynamic.rulerAria', 'Sections of this page'));
     const band = doc.createElement('i');
     bar.append(band);
     const marks = sections.map((s) => {
@@ -118,6 +136,14 @@
     });
     doc.body.append(bar);
     let total = 1;
+    const refreshLabels = () => {
+      bar.setAttribute('aria-label', tr('dynamic.rulerAria', 'Sections of this page'));
+      sections.forEach((s, i) => {
+        const label = s.dataset.title || s.id;
+        marks[i].title = label;
+        marks[i].setAttribute('aria-label', label);
+      });
+    };
     const layout = () => {
       total = Math.max(1, root.scrollHeight);
       const h = bar.clientHeight;
@@ -126,7 +152,7 @@
     };
     const update = () => band.style.setProperty('--y', (scrollY / total) * bar.clientHeight + 'px');
     layout();
-    return { layout, update };
+    return { layout, update, refreshLabels };
   }
 
   /* ── cards: a light that follows the pointer ── */
@@ -144,7 +170,9 @@
     const imgs = $$('.story-pin .stack img', story);
     const count = $('.story-count', story);
     const title = $('.story-pin .win-bar span', story);
+    let activeStep = 0;
     const show = (i) => {
+      activeStep = i;
       steps.forEach((s, k) => s.classList.toggle('on', k === i));
       imgs.forEach((im, k) => im.classList.toggle('on', k === i));
       if (count) count.textContent = `${i + 1} / ${steps.length}`;
@@ -155,6 +183,9 @@
     }, { rootMargin: '-45% 0px -45% 0px' });
     steps.forEach((s) => io.observe(s));
     show(0);
+    addEventListener('lc-lang-change', () => {
+      if (title && steps[activeStep]?.dataset.title) title.textContent = steps[activeStep].dataset.title;
+    });
   }
 
   /* ── sub navigation: mark the group in view ── */
@@ -194,12 +225,22 @@
         stack.append(img);
         requestAnimationFrame(() => requestAnimationFrame(() => img.classList.add('on')));
         setTimeout(() => { while (stack.children.length > 1) stack.firstElementChild.remove(); }, 900);
-        label.textContent = b.textContent.trim();
-        stack.lastElementChild.alt = `Log Commander in the colour scheme ${b.textContent.trim()}`;
+        const name = b.textContent.trim();
+        label.textContent = name;
+        stack.lastElementChild.alt = tr('dynamic.schemeAlt', 'Log Commander in the colour scheme {name}', { name });
       };
       img.decode ? img.decode().then(swap, swap) : (img.onload = swap);
       if (user) stop();
     };
+    addEventListener('lc-lang-change', () => {
+      const b = buttons[current];
+      if (!b) return;
+      const name = b.textContent.trim();
+      label.textContent = name;
+      if (stack.lastElementChild) {
+        stack.lastElementChild.alt = tr('dynamic.schemeAlt', 'Log Commander in the colour scheme {name}', { name });
+      }
+    });
     const stop = () => { clearInterval(auto); auto = null; };
     buttons.forEach((b, i) => b.addEventListener('click', () => pick(i, true)));
     if (!reduce) {
@@ -221,12 +262,16 @@
       const tall = !!box.dataset.tall && matchMedia('(max-width: 640px)').matches;
       const frame = doc.createElement('iframe');
       frame.src = `https://www.youtube-nocookie.com/embed/${tall ? box.dataset.tall : box.dataset.wide}?autoplay=1&rel=0`;
-      frame.title = 'Log Commander – video';
+      frame.title = tr('dynamic.videoIframeTitle', 'Log Commander – video');
       frame.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
       frame.allowFullscreen = true;
       frame.referrerPolicy = 'strict-origin-when-cross-origin';
       box.classList.toggle('tall', tall);
       poster.replaceWith(frame);
+    });
+    addEventListener('lc-lang-change', () => {
+      const frame = $('iframe', box);
+      if (frame) frame.title = tr('dynamic.videoIframeTitle', 'Log Commander – video');
     });
   }
 
@@ -248,12 +293,14 @@
   for (const input of $$('input[data-filter]')) {
     const rows = $$(input.dataset.filter);
     const none = $(input.dataset.none);
-    input.addEventListener('input', () => {
+    const applyFilter = () => {
       const q = input.value.trim().toLowerCase();
       let shown = 0;
       for (const r of rows) { r.hidden = !!q && !r.textContent.toLowerCase().includes(q); if (!r.hidden) shown++; }
       if (none) none.hidden = shown > 0;
-    });
+    };
+    input.addEventListener('input', applyFilter);
+    addEventListener('lc-lang-change', applyFilter);
   }
 
   /* ── the live demo in the hero ── */
@@ -274,7 +321,7 @@
     const LEVELS = ['trace', 'debug', 'info', 'warn', 'error', 'fatal'];
     const MAX_ROWS = 16;
     const BUFFER = 600;
-    const nf = new Intl.NumberFormat('en-US');
+    let nf = new Intl.NumberFormat(langTag());
 
     const on = Object.fromEntries(LEVELS.map((l) => [l, true]));
     const counts = Object.fromEntries(LEVELS.map((l) => [l, 0]));
@@ -381,8 +428,17 @@
       for (const e of picked) rowsEl.append(...rowsOf(e, false));
       empty.classList.toggle('on', picked.length === 0);
     }
+    function updateLiveLabel() {
+      if (reduce) {
+        live.textContent = tr('dynamic.demoPaused', 'Paused (reduced motion)');
+      } else {
+        live.textContent = frozen ? tr('dynamic.demoFrozen', 'Frozen') : tr('dynamic.demoLive', 'Live');
+      }
+    }
     function status() {
-      linesEl.textContent = frozen && pending.length ? `${nf.format(line)} lines · ${pending.length} new while frozen` : `${nf.format(line)} lines`;
+      linesEl.textContent = frozen && pending.length
+        ? tr('dynamic.demoLinesFrozen', '{count} lines · {pending} new while frozen', { count: nf.format(line), pending: nf.format(pending.length) })
+        : tr('dynamic.demoLines', '{count} lines', { count: nf.format(line) });
       sizeEl.textContent = `${(bytes / 1024 / 1024).toFixed(1)} MB`;
     }
     function take(e, fresh) {
@@ -495,7 +551,7 @@
       frozen = !frozen;
       freezeBtn.setAttribute('aria-pressed', String(frozen));
       live.classList.toggle('frozen', frozen);
-      live.textContent = frozen ? 'Frozen' : 'Live';
+      updateLiveLabel();
       if (!frozen) { pending.forEach((e) => take(e, false)); pending = []; render(); }
       status();
     });
@@ -538,7 +594,15 @@
     render(); status(); drawRuler(); drawTimeline(performance.now());
     new IntersectionObserver(([e]) => { visible = e.isIntersecting; }).observe(el);
     addEventListener('resize', () => { drawRuler(); drawTimeline(performance.now()); });
+    addEventListener('lc-lang-change', () => {
+      nf = new Intl.NumberFormat(langTag());
+      for (const [lv, chip] of chips) chip.lastElementChild.textContent = nf.format(counts[lv]);
+      updateLiveLabel();
+      status();
+      render();
+    });
+    updateLiveLabel();
     if (!reduce) { tick(); requestAnimationFrame(frame); }
-    else { live.textContent = 'Paused (reduced motion)'; live.classList.add('frozen'); }
+    else { live.classList.add('frozen'); }
   }
 })();

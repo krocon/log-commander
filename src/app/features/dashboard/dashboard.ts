@@ -11,6 +11,7 @@ import {
   untracked,
 } from '@angular/core';
 import { toAppError } from '../../core/errors/app-error';
+import { tr } from '../../core/i18n/i18n';
 import { LogApi } from '../../core/log/log-api';
 import { ReportSchema } from '../../core/log/log.models';
 import { ActionService } from '../../core/actions/action.service';
@@ -36,11 +37,18 @@ import { describeQueryError, firstLineQuery, rangeAt } from './report-logic';
 /** Live refresh at most this often (prompt 012). */
 export const REFRESH_MS = 5000;
 
-const REASONS: Record<string, string> = {
-  epoch: 'die Datei begann neu (geleert, rotiert oder neu sortiert)',
-  columns: 'Profil oder Felder des Formats haben sich geändert',
-  fields: 'andere Felder wurden gewählt',
-};
+function rebuildReason(reason: string): string {
+  switch (reason) {
+    case 'epoch':
+      return tr('dashboard.reason.epoch');
+    case 'columns':
+      return tr('dashboard.reason.columns');
+    case 'fields':
+      return tr('dashboard.reason.fields');
+    default:
+      return reason;
+  }
+}
 
 /**
  * The dashboard of a tab (prompt 012): panels with SQL over the table `log` of the session, built in the
@@ -51,32 +59,40 @@ const REASONS: Record<string, string> = {
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [DashboardPanelComponent],
   template: `
-    <div class="bar" role="toolbar" aria-label="Dashboard">
-      <h2>Dashboard</h2>
+    <div class="bar" role="toolbar" [attr.aria-label]="tr('dashboard.title')">
+      <h2>{{ tr('dashboard.title') }}</h2>
       <span class="status" role="status" [attr.data-state]="status()?.state ?? 'none'">
         {{ statusText() }}
       </span>
       <span class="spacer"></span>
       <label class="templates">
-        <span class="visually-hidden">Vorlage hinzufügen</span>
-        <select aria-label="Vorlage hinzufügen" (change)="addTemplate($event)" [disabled]="full()">
-          <option value="" selected>+ Vorlage …</option>
+        <span class="visually-hidden">{{ tr('dashboard.addTemplateAria') }}</span>
+        <select
+          [attr.aria-label]="tr('dashboard.addTemplateAria')"
+          (change)="addTemplate($event)"
+          [disabled]="full()"
+        >
+          <option value="" selected>{{ tr('dashboard.addTemplateOption') }}</option>
           @for (t of templateList(); track t.id) {
             <option [value]="t.id">{{ t.title }}</option>
           }
         </select>
       </label>
-      <button type="button" class="add" [disabled]="full()" (click)="addPanel()">+ Panel</button>
+      <button type="button" class="add" [disabled]="full()" (click)="addPanel()">
+        {{ tr('dashboard.addPanel') }}
+      </button>
       <button
         type="button"
         class="auto"
         [attr.aria-pressed]="dashboard()?.auto ?? false"
-        title="Alle 5 s aktualisieren, solange das Dashboard sichtbar ist"
+        [title]="tr('dashboard.autoTitle')"
         (click)="toggleAuto()"
       >
-        ⟳ Automatisch
+        {{ tr('dashboard.autoButton') }}
       </button>
-      <button type="button" (click)="refreshAll()" title="Alle Panels neu ausführen">↻ Alle</button>
+      <button type="button" (click)="refreshAll()" [title]="tr('dashboard.refreshAllTitle')">
+        {{ tr('dashboard.refreshAllButton') }}
+      </button>
       <button
         type="button"
         class="schema-toggle"
@@ -84,34 +100,40 @@ const REASONS: Record<string, string> = {
         aria-controls="report-schema"
         (click)="schemaOpen.set(!schemaOpen())"
       >
-        ? Schema
+        {{ tr('dashboard.schemaButton') }}
       </button>
       <button
         type="button"
         class="back"
         (click)="sessions.setMode(session(), 'log')"
-        [title]="'Zurück zum Log' + actions.hint('TOGGLE_DASHBOARD')"
+        [title]="tr('toolbar.backToLog') + actions.hint('TOGGLE_DASHBOARD')"
       >
-        ☰ Log
+        {{ tr('dashboard.backToLogButton') }}
       </button>
     </div>
     @if (notice(); as n) {
       <p class="notice" role="status">
         {{ n }}
-        <button type="button" aria-label="Hinweis schließen" (click)="notice.set(null)">×</button>
+        <button
+          type="button"
+          [attr.aria-label]="tr('dashboard.closeNoticeAria')"
+          (click)="notice.set(null)"
+        >
+          ×
+        </button>
       </p>
     }
     @if (status()?.lowSpace) {
-      <p class="notice warn" role="status">Wenig freier Speicher für die Dashboard-Datenbank.</p>
+      <p class="notice warn" role="status">{{ tr('dashboard.lowSpace') }}</p>
     }
     @if (failure(); as f) {
       <p class="notice error" role="alert">{{ f }}</p>
     }
     <div class="content">
       @if (schemaOpen()) {
-        <aside id="report-schema" class="schema" aria-label="Schema und Hilfe">
-          <h3>Tabelle <code>log</code></h3>
-          <p class="hint">Eine Zeile je Eintrag (Kopf, ohne Fortsetzungszeilen), ohne Nachricht.</p>
+        <aside id="report-schema" class="schema" [attr.aria-label]="tr('dashboard.schemaAria')">
+          <h3>{{ tr('dashboard.tableLogBefore') }}<code>log</code></h3>
+          <p class="hint">{{ tr('dashboard.tableLogHint') }}</p>
           <table>
             <tbody>
               @for (c of schema()?.columns ?? []; track c.name) {
@@ -122,7 +144,7 @@ const REASONS: Record<string, string> = {
                         type="checkbox"
                         [id]="'field-' + c.name"
                         [checked]="c.included"
-                        [attr.aria-label]="c.name + ' in die Tabelle aufnehmen'"
+                        [attr.aria-label]="tr('dashboard.includeColumnAria', { name: c.name })"
                         (change)="setField(c.column, $any($event.target).checked)"
                       />
                     }
@@ -137,41 +159,31 @@ const REASONS: Record<string, string> = {
             </tbody>
           </table>
           <p class="hint">
-            Angehakte Felder kommen in die Tabelle (Text kostet Platz, Zahlen sind vorgewählt).
-            Ändern baut die Tabelle neu auf.
+            {{ tr('dashboard.checkedFieldsHint') }}
           </p>
-          <h3>Tabelle <code>sources</code></h3>
-          <p class="hint"><code>source</code>, <code>name</code>: Dateiname je Quelle.</p>
-          <h3>Hilfen</h3>
+          <h3>{{ tr('dashboard.tableLogBefore') }}<code>sources</code></h3>
+          <p class="hint">
+            <code>source</code>, <code>name</code>: {{ tr('dashboard.tableSourcesHint') }}
+          </p>
+          <h3>{{ tr('dashboard.helpers') }}</h3>
           <ul class="hint">
+            <li><code>bucket(ts, '1m')</code>: {{ tr('dashboard.helpBucket') }}</li>
             <li>
-              <code>bucket(ts, '1m')</code>: Beginn der Minute; auch <code>'30s'</code>,
-              <code>'5m'</code>, <code>'1h'</code>, <code>'1d'</code> (lokale Tage).
+              <code>ts</code>{{ tr('dashboard.helpTsBefore')
+              }}<code>datetime(ts / 1000, 'unixepoch', 'localtime')</code>.
             </li>
+            <li>{{ tr('dashboard.helpAxes') }}</li>
             <li>
-              <code>ts</code> ist UTC in Millisekunden; lesbar mit
-              <code>datetime(ts / 1000, 'unixepoch', 'localtime')</code>.
+              {{ tr('dashboard.helpLineJumpBefore') }}<code>line</code
+              >{{ tr('dashboard.helpLineJumpAfter') }}
             </li>
-            <li>
-              Erste Spalte <code>t</code>/<code>ts</code>/<code>bucket</code> mit ganzen Zahlen ist
-              die Zeitachse, weitere Zahlenspalten sind Reihen, eine Textspalte teilt in Reihen.
-            </li>
-            <li>Eine Spalte <code>line</code> macht Tabellenzeilen zu Sprüngen ins Log.</li>
           </ul>
-          <h3>SQLite statt T-SQL</h3>
+          <h3>{{ tr('dashboard.sqliteVsTsql') }}</h3>
           <ul class="hint">
-            <li><code>LIMIT 10</code> statt <code>TOP 10</code>.</li>
-            <li>
-              <code>strftime('%H', ts / 1000, 'unixepoch')</code> statt <code>DATEPART</code>.
-            </li>
-            <li>
-              <code>||</code> verbindet Text, <code>IFNULL</code>/<code>COALESCE</code> statt
-              <code>ISNULL</code>.
-            </li>
-            <li>
-              Nur lesen: <code>SELECT</code> und <code>WITH</code>, eine Anweisung, höchstens 10 000
-              Zeilen und 10 s.
-            </li>
+            <li>{{ tr('dashboard.sqliteLimit') }}</li>
+            <li>{{ tr('dashboard.sqliteStrftime') }}</li>
+            <li>{{ tr('dashboard.sqliteConcat') }}</li>
+            <li>{{ tr('dashboard.sqliteReadonly') }}</li>
           </ul>
         </aside>
       }
@@ -187,7 +199,7 @@ const REASONS: Record<string, string> = {
             (picked)="onPick($event)"
           />
         } @empty {
-          <p class="empty">Keine Panels. „+ Vorlage …“ fügt eine fertige Auswertung hinzu.</p>
+          <p class="empty">{{ tr('dashboard.empty') }}</p>
         }
       </div>
     </div>
@@ -321,6 +333,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
 
   readonly session = input.required<SessionState>();
 
+  protected readonly tr = tr;
   protected readonly schema = signal<ReportSchema | null>(null);
   protected readonly dashboard = signal<DashboardDef | null>(null);
   protected readonly schemaOpen = signal(false);
@@ -333,15 +346,15 @@ export class DashboardComponent implements OnInit, OnDestroy {
   protected readonly full = computed(() => (this.dashboard()?.panels.length ?? 0) >= MAX_PANELS);
   protected readonly statusText = computed(() => {
     const s = this.status();
-    if (!s) return 'Datenbank wird angelegt …';
-    const rows = `${formatCount(s.rows)} Einträge`;
+    if (!s) return tr('dashboard.status.creating');
+    const rows = tr('dashboard.status.entries', { rows: formatCount(s.rows) });
     switch (s.state) {
       case 'building':
-        return `Aufbau ${Math.floor(s.progress * 100)} % · ${rows}`;
+        return tr('dashboard.status.building', { percent: Math.floor(s.progress * 100), rows });
       case 'indexing':
-        return `Zeitindex … · ${rows}`;
+        return tr('dashboard.status.timeIndex', { rows });
       case 'error':
-        return `Fehler: ${describeQueryError(s.message ?? '')}`;
+        return tr('dashboard.status.error', { message: describeQueryError(s.message ?? '') });
       default:
         return `${rows} · ${formatBytes(s.size)}`;
     }
@@ -367,7 +380,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
       if (!s || !this.opened) return;
       untracked(() => {
         if (this.lastGeneration !== null && s.generation !== this.lastGeneration && s.reason) {
-          this.notice.set(`Tabelle neu aufgebaut: ${REASONS[s.reason] ?? s.reason}.`);
+          this.notice.set(tr('dashboard.rebuiltNotice', { reason: rebuildReason(s.reason) }));
         }
         const finished = s.state === 'ready' && this.lastState !== 'ready';
         if (s.generation !== this.lastGeneration || finished) {
@@ -524,7 +537,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
         );
         const line = result.rows[0]?.[0];
         if (typeof line !== 'number') {
-          this.notice.set('Keine Zeile in diesem Zeitraum.');
+          this.notice.set(tr('dashboard.noLineInRange'));
           return;
         }
         await this.sessions.showLine(session, line - 1);
@@ -553,6 +566,6 @@ export class DashboardComponent implements OnInit, OnDestroy {
     if (!column || value === null) return;
     const log = this.schema()?.columns.find((c) => c.name === column.toLowerCase())?.column ?? null;
     const done = await this.sessions.filterFromDashboard(session, { sql: column, log }, value);
-    if (!done) this.notice.set(`Für die Spalte „${column}“ gibt es keinen Filter im Log.`);
+    if (!done) this.notice.set(tr('dashboard.noFilterForColumn', { column }));
   }
 }

@@ -13,6 +13,7 @@ import {
 } from '@angular/core';
 import { AppError, toAppError } from '../../core/errors/app-error';
 import { pickFile } from '../../core/dialog/native-dialog';
+import { tr } from '../../core/i18n/i18n';
 import { LogApi } from '../../core/log/log-api';
 import {
   DbAuth,
@@ -54,10 +55,10 @@ import {
   template: `
     <dialog #dialog (close)="closed.emit()" aria-labelledby="db-title">
       <form (submit)="submit($event)" novalidate>
-        <h2 id="db-title">Datenbank</h2>
+        <h2 id="db-title">{{ tr('db.title') }}</h2>
         @if (saved().length) {
-          <div class="saved" role="group" aria-label="Zuletzt geöffnete Datenbank-Abfragen">
-            <span class="dim">Zuletzt:</span>
+          <div class="saved" role="group" [attr.aria-label]="tr('db.recentAria')">
+            <span class="dim">{{ tr('common.recent') }}</span>
             @for (s of saved(); track $index) {
               <button type="button" class="chip" (click)="use(s.config, s.keep)">
                 {{ label(s.config) }}
@@ -66,7 +67,7 @@ import {
           </div>
         }
         <label class="row">
-          <span>Art</span>
+          <span>{{ tr('common.kind') }}</span>
           <select id="db-engine" (change)="chooseEngine($event)">
             @for (e of engines; track e.id) {
               <option [value]="e.id" [selected]="form().engine === e.id">{{ e.label }}</option>
@@ -75,27 +76,29 @@ import {
         </label>
         @if (form().engine === 'sqlite') {
           <label class="row">
-            <span>Datei</span>
+            <span>{{ tr('db.file') }}</span>
             <input
               id="db-path"
               type="text"
               spellcheck="false"
               autocomplete="off"
-              placeholder="/pfad/zur/app.db"
+              [placeholder]="tr('db.filePlaceholder')"
               [value]="form().path"
               [attr.aria-invalid]="!!check().errors.path"
               (input)="patch({ path: value($event) })"
             />
-            <button type="button" id="db-path-pick" (click)="pickPath()">Wählen …</button>
+            <button type="button" id="db-path-pick" (click)="pickPath()">
+              {{ tr('common.chooseEllipsis') }}
+            </button>
           </label>
           @if (check().errors.path; as message) {
             <p class="error">{{ message }}</p>
           }
-          <p class="dim note">Wird nur lesend geöffnet; die Datei wird nie verändert.</p>
+          <p class="dim note">{{ tr('db.sqliteReadOnlyNote') }}</p>
         } @else {
           <div class="grid">
             <label class="row">
-              <span>Host</span>
+              <span>{{ tr('common.host') }}</span>
               <input
                 id="db-host"
                 type="text"
@@ -107,7 +110,7 @@ import {
               />
             </label>
             <label class="row port">
-              <span>Port</span>
+              <span>{{ tr('common.port') }}</span>
               <input
                 id="db-port"
                 type="number"
@@ -124,19 +127,19 @@ import {
             <p class="error">{{ message }}</p>
           }
           <label class="row">
-            <span>Datenbank</span>
+            <span>{{ tr('db.databaseLabel') }}</span>
             <input
               id="db-database"
               type="text"
               spellcheck="false"
               autocomplete="off"
-              placeholder="leer: Standard des Benutzers"
+              [placeholder]="tr('db.databasePlaceholder')"
               [value]="form().database"
               (input)="patch({ database: value($event) })"
             />
           </label>
           <label class="row">
-            <span>Benutzer</span>
+            <span>{{ tr('common.user') }}</span>
             <input
               id="db-user"
               type="text"
@@ -148,7 +151,7 @@ import {
             />
           </label>
           <fieldset>
-            <legend>Anmeldung</legend>
+            <legend>{{ tr('common.login') }}</legend>
             @if (form().engine !== 'mssql') {
               @for (a of auths; track a.id) {
                 <label>
@@ -165,13 +168,13 @@ import {
             }
             @if (form().auth === 'password' || form().engine === 'mssql') {
               <label class="row">
-                <span>Passwort</span>
+                <span>{{ tr('common.password') }}</span>
                 <input
                   #secretInput
                   id="db-secret"
                   type="password"
                   autocomplete="current-password"
-                  placeholder="leer: aus dem Schlüsselbund"
+                  [placeholder]="tr('common.emptyKeychainPlaceholder')"
                   [value]="secret()"
                   (input)="secret.set(value($event))"
                 />
@@ -183,16 +186,15 @@ import {
                   [checked]="remember()"
                   (change)="remember.set(checked($event))"
                 />
-                Im Schlüsselbund merken (erst nach erfolgreicher Anmeldung)
+                {{ tr('common.rememberInKeychain') }}
               </label>
               <button type="button" class="link" id="db-forget" (click)="forget()">
-                Gespeichertes Passwort vergessen
+                {{ tr('common.forgetSavedPassword') }}
               </button>
             }
             <p class="dim note">
-              <strong>Empfohlen:</strong> ein eigenes Datenbank-Konto mit reinen Leserechten (nur
-              SELECT auf die Log-Tabelle). Die App prüft die Abfrage und fragt nur lesend ab, aber
-              manche Funktionen einer Datenbank können mehr als lesen.
+              <strong>{{ tr('db.recommendedPrefix') }}</strong
+              >{{ tr('db.recommendedNote') }}
             </p>
           </fieldset>
           <label class="row">
@@ -205,23 +207,23 @@ import {
           </label>
           @if (warning(); as text) {
             <p class="warning" role="note" id="db-tls-warning">
-              <strong>Achtung:</strong> {{ text }}
+              <strong>{{ tr('common.warningPrefix') }}</strong> {{ text }}
             </p>
           }
           @if (form().tls === 'verify') {
             <label class="row">
-              <span>CA-Datei</span>
+              <span>{{ tr('db.caFile') }}</span>
               <input
                 id="db-ca"
                 type="text"
                 spellcheck="false"
                 autocomplete="off"
-                placeholder="optional, PEM; sonst die Zertifikate des Systems"
+                [placeholder]="tr('db.caPlaceholder')"
                 [value]="form().caFile"
                 [attr.aria-invalid]="!!check().errors.caFile"
                 (input)="patch({ caFile: value($event) })"
               />
-              <button type="button" (click)="pickCa()">Wählen …</button>
+              <button type="button" (click)="pickCa()">{{ tr('common.chooseEllipsis') }}</button>
             </label>
             @if (check().errors.caFile; as message) {
               <p class="error">{{ message }}</p>
@@ -229,21 +231,23 @@ import {
           }
         }
         <div class="query-head">
-          <label class="block" for="db-query">Abfrage</label>
+          <label class="block" for="db-query">{{ tr('db.query') }}</label>
           <button
             type="button"
             id="db-tables"
             [disabled]="!check().connection || loadingTables()"
             (click)="loadTables()"
           >
-            Tabelle wählen …
+            {{ tr('db.chooseTable') }}
           </button>
         </div>
         @if (tables(); as list) {
           <label class="row">
-            <span>Tabelle</span>
-            <select id="db-table" aria-label="Tabelle" (change)="chooseTable($event)">
-              <option value="" selected disabled>{{ list.length }} Tabellen und Sichten</option>
+            <span>{{ tr('db.table') }}</span>
+            <select id="db-table" [attr.aria-label]="tr('db.table')" (change)="chooseTable($event)">
+              <option value="" selected disabled>
+                {{ tr('db.tablesCount', { count: list.length }) }}
+              </option>
               @for (t of list; track $index) {
                 <option [value]="$index">{{ tableName(t) }}</option>
               }
@@ -264,8 +268,7 @@ import {
           @if (touched() && check().errors.query; as message) {
             <span class="error">{{ message }}</span>
           } @else {
-            Ein SELECT ohne ORDER BY und LIMIT: die App holt die Zeilen nach der Schlüsselspalte
-            geordnet in Stapeln, lesend und mit Zeitlimit.
+            {{ tr('db.queryNote') }}
           }
         </p>
         <datalist id="db-columns">
@@ -275,7 +278,7 @@ import {
         </datalist>
         <div class="grid3">
           <label class="stack">
-            <span>Schlüsselspalte</span>
+            <span>{{ tr('db.keyColumn') }}</span>
             <input
               id="db-key"
               type="text"
@@ -287,38 +290,36 @@ import {
             />
           </label>
           <label class="stack">
-            <span>Zeitspalte</span>
+            <span>{{ tr('db.timeColumn') }}</span>
             <input
               id="db-time"
               type="text"
               list="db-columns"
               spellcheck="false"
-              placeholder="optional"
+              [placeholder]="tr('common.optional')"
               [value]="form().timeColumn"
               (input)="patch({ timeColumn: value($event) })"
             />
           </label>
           <label class="stack">
-            <span>Level-Spalte</span>
+            <span>{{ tr('db.levelColumn') }}</span>
             <input
               id="db-level"
               type="text"
               list="db-columns"
               spellcheck="false"
-              placeholder="optional"
+              [placeholder]="tr('common.optional')"
               [value]="form().levelColumn"
               (input)="patch({ levelColumn: value($event) })"
             />
           </label>
         </div>
         <p class="dim note">
-          Schlüssel: fortlaufende Spalte (id oder Zeit); neue Zeilen kommen mit einem größeren Wert.
-          Gleiche Werte (Zeiten) gehen nicht verloren. Zeit- und Level-Spalte heißen in der Ansicht
-          „timestamp“ und „level“.
+          {{ tr('db.columnsNote') }}
         </p>
         <div class="grid">
           <label class="row">
-            <span>Abstand</span>
+            <span>{{ tr('db.interval') }}</span>
             <input
               id="db-interval"
               type="text"
@@ -334,7 +335,7 @@ import {
           <p class="error">{{ message }}</p>
         }
         <fieldset>
-          <legend>Startpunkt</legend>
+          <legend>{{ tr('db.startPoint') }}</legend>
           <label>
             <input
               type="radio"
@@ -343,18 +344,18 @@ import {
               [checked]="!form().startAll"
               (change)="patch({ startAll: false })"
             />
-            Letzte
+            {{ tr('db.startLastBefore') }}
             <input
               id="db-start-n"
               class="count"
               type="number"
               min="1"
-              aria-label="Anzahl Zeilen"
+              [attr.aria-label]="tr('db.startLastAria')"
               [value]="form().startLast"
               [disabled]="form().startAll"
               (input)="patch({ startLast: value($event) })"
             />
-            Zeilen
+            {{ tr('db.startLastAfter') }}
           </label>
           <label>
             <input
@@ -364,14 +365,14 @@ import {
               [checked]="form().startAll"
               (change)="patch({ startAll: true })"
             />
-            Alle Zeilen
+            {{ tr('db.startAll') }}
           </label>
           @if (check().errors.startLast; as message) {
             <p class="error">{{ message }}</p>
           }
         </fieldset>
         @if (preview(); as table) {
-          <div class="preview" role="region" aria-label="Vorschau der ersten Zeilen" tabindex="0">
+          <div class="preview" role="region" [attr.aria-label]="tr('db.previewAria')" tabindex="0">
             <table id="db-preview">
               <thead>
                 <tr>
@@ -389,14 +390,16 @@ import {
                   </tr>
                 } @empty {
                   <tr>
-                    <td [attr.colspan]="table.columns.length || 1" class="dim">Keine Zeilen.</td>
+                    <td [attr.colspan]="table.columns.length || 1" class="dim">
+                      {{ tr('db.noRows') }}
+                    </td>
                   </tr>
                 }
               </tbody>
             </table>
           </div>
           <p class="dim note" role="status">
-            {{ table.rows.length }} Zeilen der Vorschau, Schlüssel vom Typ {{ keyType() }}.
+            {{ tr('db.previewSummary', { count: table.rows.length, keyType: keyType() }) }}
           </p>
         }
         <label>
@@ -406,23 +409,23 @@ import {
             [checked]="keep()"
             (change)="keep.set(checked($event))"
           />
-          Spool beim Schließen behalten
+          {{ tr('common.keepSpoolOnClose') }}
         </label>
         @if (busy()) {
-          <p class="dim note" role="status">Verbinde …</p>
+          <p class="dim note" role="status">{{ tr('common.connecting') }}</p>
         }
         @if (error(); as message) {
           <p class="error" role="alert" id="db-error">{{ message }}</p>
         }
         <div class="actions">
-          <button type="button" (click)="dialog.close()">Abbrechen</button>
+          <button type="button" (click)="dialog.close()">{{ tr('common.cancel') }}</button>
           <button
             type="button"
             id="db-preview-button"
             [disabled]="busy() || !check().config"
             (click)="loadPreview()"
           >
-            Vorschau
+            {{ tr('common.preview') }}
           </button>
           <button
             id="db-start"
@@ -430,7 +433,7 @@ import {
             class="primary"
             [disabled]="busy() || !check().config"
           >
-            Öffnen
+            {{ tr('common.open') }}
           </button>
         </div>
       </form>
@@ -630,11 +633,22 @@ export class DatabaseDialogComponent implements OnInit, OnDestroy {
   readonly startError = input<AppError | null>(null);
   readonly closed = output<void>();
 
+  protected readonly tr = tr;
   protected readonly engines = ENGINES;
   protected readonly tlsChoices = TLS_CHOICES;
   protected readonly auths: readonly { id: DbAuth; label: string }[] = [
-    { id: 'password', label: 'Benutzer und Passwort' },
-    { id: 'none', label: 'Ohne Passwort' },
+    {
+      id: 'password',
+      get label() {
+        return tr('db.auth.password');
+      },
+    },
+    {
+      id: 'none',
+      get label() {
+        return tr('db.auth.none');
+      },
+    },
   ];
   protected readonly label = dbLabel;
   protected readonly tableName = tableLabel;
@@ -730,15 +744,15 @@ export class DatabaseDialogComponent implements OnInit, OnDestroy {
   }
 
   protected async pickPath(): Promise<void> {
-    const path = await pickFile('SQLite-Datei wählen', [
+    const path = await pickFile(tr('db.pickSqliteTitle'), [
       { name: 'SQLite', extensions: ['db', 'sqlite', 'sqlite3', 'db3'] },
     ]);
     if (path) this.patch({ path });
   }
 
   protected async pickCa(): Promise<void> {
-    const path = await pickFile('CA-Zertifikat wählen', [
-      { name: 'Zertifikat (PEM)', extensions: ['pem', 'crt', 'cer'] },
+    const path = await pickFile(tr('db.pickCaTitle'), [
+      { name: tr('db.caFilterName'), extensions: ['pem', 'crt', 'cer'] },
     ]);
     if (path) this.patch({ caFile: path });
   }
@@ -794,7 +808,7 @@ export class DatabaseDialogComponent implements OnInit, OnDestroy {
     if (!connection) return;
     try {
       await this.api.forgetDbSecret(connection);
-      this.error.set('Gespeichertes Passwort entfernt.');
+      this.error.set(tr('db.forgottenNotice'));
     } catch (e) {
       this.showError(toAppError(e));
     }

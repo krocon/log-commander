@@ -11,6 +11,7 @@ import {
 } from '@angular/core';
 import { open as openDialog } from '@tauri-apps/plugin-dialog';
 import { describeError, toAppError } from '../../core/errors/app-error';
+import { tr } from '../../core/i18n/i18n';
 import { LogApi } from '../../core/log/log-api';
 import { LogSessionService } from '../sessions/log-session.service';
 import {
@@ -33,14 +34,11 @@ import {
   template: `
     <dialog #dialog (close)="closed.emit()" aria-labelledby="merge-title">
       <form (submit)="submit($event)">
-        <h2 id="merge-title">Dateien zusammenführen</h2>
-        <p class="hint">
-          Einträge werden nach Zeitstempel gemischt, neue Zeilen laufen live ein (bis 1 s
-          Verzögerung). 2 bis {{ max }} Dateien.
-        </p>
+        <h2 id="merge-title">{{ tr('merge.title') }}</h2>
+        <p class="hint">{{ tr('merge.hint', { max }) }}</p>
         @if (openFiles().length) {
           <fieldset>
-            <legend>Geöffnete Tabs</legend>
+            <legend>{{ tr('merge.openTabs') }}</legend>
             @for (file of openFiles(); track file.path) {
               <label class="open-tab">
                 <input
@@ -55,10 +53,10 @@ import {
           </fieldset>
         }
         <div class="list-head">
-          <span>Ausgewählt ({{ entries().length }})</span>
-          <button type="button" (click)="pickFiles()">Weitere Dateien …</button>
+          <span>{{ tr('merge.selectedCount', { count: entries().length }) }}</span>
+          <button type="button" (click)="pickFiles()">{{ tr('merge.moreFiles') }}</button>
         </div>
-        <ul class="entries" aria-label="Ausgewählte Dateien">
+        <ul class="entries" [attr.aria-label]="tr('merge.selectedFilesAria')">
           @for (entry of entries(); track entry.path; let i = $index) {
             <li [class.failed]="entry.error">
               <span class="swatch" [class]="'swatch src-' + color(i)" aria-hidden="true"></span>
@@ -73,7 +71,7 @@ import {
                 }
               </div>
               <select
-                [attr.aria-label]="'Profil für ' + entry.fileName"
+                [attr.aria-label]="tr('merge.profileForAria', { fileName: entry.fileName })"
                 [disabled]="!!entry.error || !entry.profileId"
                 (change)="setProfile(entry.path, $event)"
               >
@@ -86,24 +84,24 @@ import {
               <button
                 type="button"
                 class="remove"
-                [attr.aria-label]="entry.fileName + ' entfernen'"
-                title="Aus der Auswahl entfernen"
+                [attr.aria-label]="tr('merge.removeFileAria', { fileName: entry.fileName })"
+                [title]="tr('merge.removeFromSelectionTitle')"
                 (click)="remove(entry.path)"
               >
                 ×
               </button>
             </li>
           } @empty {
-            <li class="empty">Noch keine Datei gewählt</li>
+            <li class="empty">{{ tr('merge.noneSelected') }}</li>
           }
         </ul>
         @if (message(); as text) {
           <p class="message" role="status">{{ text }}</p>
         }
         <div class="actions">
-          <button type="button" (click)="dialog.close()">Abbrechen</button>
+          <button type="button" (click)="dialog.close()">{{ tr('common.cancel') }}</button>
           <button type="submit" class="primary" [disabled]="!!problem() || busy()">
-            Zusammenführen
+            {{ tr('merge.mergeButton') }}
           </button>
         </div>
       </form>
@@ -249,6 +247,7 @@ export class MergeDialogComponent implements OnInit {
 
   readonly closed = output<void>();
 
+  protected readonly tr = tr;
   protected readonly max = MAX_SOURCES;
   protected readonly entries = signal<MergeEntry[]>([]);
   protected readonly busy = signal(false);
@@ -298,7 +297,7 @@ export class MergeDialogComponent implements OnInit {
 
   protected async pickFiles(): Promise<void> {
     try {
-      const chosen = await openDialog({ multiple: true, title: 'Dateien zum Zusammenführen' });
+      const chosen = await openDialog({ multiple: true, title: tr('merge.pickFilesTitle') });
       if (chosen?.length) this.add(chosen);
     } catch (e) {
       this.notice.set(describeError(toAppError(e)));
@@ -310,7 +309,9 @@ export class MergeDialogComponent implements OnInit {
     const { entries, duplicates } = addPaths(this.entries(), paths);
     this.entries.set(entries);
     this.notice.set(
-      duplicates.length ? `Schon in der Auswahl: ${duplicates.map(baseName).join(', ')}` : null,
+      duplicates.length
+        ? tr('merge.alreadySelected', { names: duplicates.map(baseName).join(', ') })
+        : null,
     );
     for (const path of paths) {
       if (duplicates.includes(path)) continue;
@@ -324,7 +325,7 @@ export class MergeDialogComponent implements OnInit {
       const c = await this.api.inspectMergeSource(path);
       patch =
         c.firstTime === null && c.fileSize > 0
-          ? { error: 'Keine Zeitstempel in den ersten 200 Zeilen' }
+          ? { error: tr('merge.noTimestamps') }
           : {
               fileName: c.fileName,
               profileId: c.suggestedProfileId,

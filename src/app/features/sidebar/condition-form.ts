@@ -3,6 +3,7 @@
  * kind keeps what was typed. `toCond` gives the condition, or why it is not complete yet; the backend checks
  * the rest (regex, time, numbers) and names the node.
  */
+import { tr } from '../../core/i18n/i18n';
 import { FieldOp, FilterCond, FilterCondType, Level } from '../../core/log/log.models';
 
 export interface ConditionForm {
@@ -97,17 +98,17 @@ export function toCond(form: ConditionForm): FormResult {
   const flags = { isRegex: form.isRegex, caseSensitive: form.caseSensitive };
   switch (form.type) {
     case 'text':
-      if (!form.text) return { missing: 'Text fehlt' };
+      if (!form.text) return { missing: tr('condition.err.textMissing') };
       return { cond: { type: 'text', text: form.text, ...flags } };
     case 'level':
-      if (!form.levels.length) return { missing: 'Mindestens ein Level wählen' };
+      if (!form.levels.length) return { missing: tr('condition.err.levelsMissing') };
       return { cond: { type: 'level', levels: [...form.levels] } };
     case 'field':
-      if (!form.column) return { missing: 'Spalte fehlt' };
+      if (!form.column) return { missing: tr('condition.err.columnMissing') };
       if (form.op === 'between' && (!form.value || !form.value2)) {
-        return { missing: 'Beide Grenzen angeben' };
+        return { missing: tr('condition.err.bothBounds') };
       }
-      if (!form.value && form.op !== 'eq') return { missing: 'Wert fehlt' };
+      if (!form.value && form.op !== 'eq') return { missing: tr('condition.err.valueMissing') };
       return {
         cond: {
           type: 'field',
@@ -119,10 +120,10 @@ export function toCond(form: ConditionForm): FormResult {
         },
       };
     case 'time':
-      if (!form.from.trim() && !form.to.trim()) return { missing: 'Beginn oder Ende angeben' };
+      if (!form.from.trim() && !form.to.trim()) return { missing: tr('condition.err.timeMissing') };
       return { cond: { type: 'time', from: form.from.trim() || null, to: form.to.trim() || null } };
     case 'range':
-      if (!form.text) return { missing: 'Startmuster fehlt' };
+      if (!form.text) return { missing: tr('condition.err.startPatternMissing') };
       return {
         cond: {
           type: 'range',
@@ -134,10 +135,11 @@ export function toCond(form: ConditionForm): FormResult {
     case 'lines': {
       const first = lineOf(form.firstLine);
       const last = lineOf(form.lastLine);
-      if (first === undefined || last === undefined) return { missing: 'Zeilennummern ab 1' };
-      if (first === null && last === null) return { missing: 'Erste oder letzte Zeile angeben' };
+      if (first === undefined || last === undefined)
+        return { missing: tr('condition.err.lineMinOne') };
+      if (first === null && last === null) return { missing: tr('condition.err.lineRangeMissing') };
       if (first !== null && last !== null && first > last) {
-        return { missing: 'Die erste Zeile liegt nach der letzten' };
+        return { missing: tr('condition.err.lineOrder') };
       }
       return { cond: { type: 'lines', first, last } };
     }

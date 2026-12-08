@@ -76,7 +76,13 @@ export const ACTIONS = [
     scope: 'global',
     menu: true,
   },
-  { id: 'OPEN_SETTINGS', label: 'Einstellungen', group: 'Datei', scope: 'global' },
+  {
+    id: 'OPEN_SETTINGS',
+    label: 'Einstellungen',
+    group: 'Datei',
+    scope: 'global',
+    menu: true,
+  },
   // Tabs
   { id: 'CLOSE_TAB', label: 'Tab schließen', group: 'Tabs', scope: 'global', menu: true },
   { id: 'NEXT_TAB', label: 'Nächster Tab', group: 'Tabs', scope: 'global', repeat: true },

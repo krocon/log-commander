@@ -11,6 +11,7 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
+import { tr } from '../../core/i18n/i18n';
 import { LogApi } from '../../core/log/log-api';
 import { TimeRange, Timeline } from '../../core/log/log.models';
 import { SettingsService } from '../../core/settings/settings.service';
@@ -85,14 +86,14 @@ interface Loaded extends Timeline {
   },
   template: `
     @if (noTimes()) {
-      <p class="hint">Zeitstrahl: keine Zeitstempel in den Einträgen erkannt</p>
+      <p class="hint">{{ tr('timeline.noTimestamps') }}</p>
     } @else {
       <div
         #track
         class="track"
         tabindex="0"
         role="slider"
-        aria-roledescription="Zeitstrahl"
+        [attr.aria-roledescription]="tr('timeline.roleDesc')"
         [attr.aria-label]="summary()"
         aria-valuemin="0"
         [attr.aria-valuemax]="bucketCount() - 1"
@@ -114,30 +115,26 @@ interface Loaded extends Timeline {
           <button
             type="button"
             class="filter"
-            [title]="'Nur ' + windowText() + ' zeigen'"
+            [title]="tr('timeline.showOnlyTitle', { window: windowText() })"
             (click)="asFilter()"
           >
-            Als Filter
+            {{ tr('timeline.asFilter') }}
           </button>
-          <button
-            type="button"
-            title="In das markierte Zeitfenster zoomen"
-            (click)="zoomToWindow()"
-          >
-            Hineinzoomen
+          <button type="button" [title]="tr('timeline.zoomTitle')" (click)="zoomToWindow()">
+            {{ tr('timeline.zoomIn') }}
           </button>
           <button
             type="button"
             class="clear"
-            aria-label="Markierung aufheben"
-            title="Markierung aufheben (Esc)"
+            [attr.aria-label]="tr('timeline.clearSelection')"
+            [title]="tr('timeline.clearSelectionTitle')"
             (click)="window.set(null)"
           >
             ×
           </button>
         } @else if (zoom()) {
-          <button type="button" title="Zoom zurücksetzen: ganze Datei" (click)="setZoom(null)">
-            Ganze Datei
+          <button type="button" [title]="tr('timeline.resetZoomTitle')" (click)="setZoom(null)">
+            {{ tr('timeline.wholeFile') }}
           </button>
         }
         @if (outside(); as text) {
@@ -209,6 +206,7 @@ interface Loaded extends Timeline {
 export class TimelineComponent implements OnDestroy {
   readonly session = input.required<SessionState>();
 
+  protected readonly tr = tr;
   private readonly api = inject(LogApi);
   private readonly sessions = inject(LogSessionService);
   private readonly settings = inject(SettingsService);
@@ -255,7 +253,7 @@ export class TimelineComponent implements OnDestroy {
   });
   protected readonly summary = computed(() => {
     const current = this.current();
-    return current ? timelineSummary(current) : 'Zeitstrahl wird geladen';
+    return current ? timelineSummary(current) : tr('timeline.loading');
   });
   protected readonly cursorText = computed(() => {
     const current = this.current();

@@ -1,4 +1,5 @@
 import { AppError, describeError } from '../../core/errors/app-error';
+import { tr, trPlural } from '../../core/i18n/i18n';
 import { ColumnLayout } from '../../core/settings/settings.models';
 import { SourceStatus, WinAuth, WinEventConfig, WinTarget } from '../../core/log/log.models';
 import { formatCount } from '../../shared/format';
@@ -21,11 +22,36 @@ const AUTHS: readonly WinAuth[] = ['current', 'password'];
 
 /** The periods of the dialog; null: everything the channel holds. */
 export const PERIODS: readonly { hours: number | null; label: string }[] = [
-  { hours: 1, label: 'Letzte Stunde' },
-  { hours: 24, label: 'Letzte 24 Stunden' },
-  { hours: 24 * 7, label: 'Letzte 7 Tage' },
-  { hours: 24 * 30, label: 'Letzte 30 Tage' },
-  { hours: null, label: 'Alles (kann Millionen Ereignisse sein)' },
+  {
+    hours: 1,
+    get label() {
+      return tr('winevent.period.1h');
+    },
+  },
+  {
+    hours: 24,
+    get label() {
+      return tr('winevent.period.24h');
+    },
+  },
+  {
+    hours: 24 * 7,
+    get label() {
+      return tr('winevent.period.7d');
+    },
+  },
+  {
+    hours: 24 * 30,
+    get label() {
+      return tr('winevent.period.30d');
+    },
+  },
+  {
+    hours: null,
+    get label() {
+      return tr('winevent.period.all');
+    },
+  },
 ];
 
 /** The classic logs, offered before the list of the computer is loaded. */
@@ -108,17 +134,17 @@ export interface WinEventCheck {
 export function checkWinEventForm(form: WinEventForm): WinEventCheck {
   const errors: WinEventCheck['errors'] = {};
   const computer = computerName(form.computer);
-  if (!isComputerName(form.computer)) errors.computer = 'Ein Rechnername oder eine Adresse';
+  if (!isComputerName(form.computer)) errors.computer = tr('winevent.err.computer');
   const remote = computer !== '';
   const auth: WinAuth = remote ? form.auth : 'current';
   const user = auth === 'password' ? form.user.trim() : '';
   if (auth === 'password' && (!user || !isWinUser(user))) {
-    errors.user = 'Benutzer, z. B. FIRMA\\name oder name@firma.de';
+    errors.user = tr('winevent.err.user');
   }
   const target = errors.computer || errors.user ? null : { computer, auth, user };
-  if (!form.channels.length) errors.channels = 'Mindestens einen Kanal wählen';
+  if (!form.channels.length) errors.channels = tr('winevent.err.minOne');
   else if (form.channels.length > MAX_CHANNELS)
-    errors.channels = `Höchstens ${MAX_CHANNELS} Kanäle auf einmal`;
+    errors.channels = tr('winevent.err.maxChannels', { max: MAX_CHANNELS });
   const configs =
     target && !errors.channels
       ? form.channels.filter(isChannel).map((channel) => ({
@@ -175,14 +201,18 @@ export function wineventKey(config: WinEventConfig): string {
 /** Like the backend: „Ereignisse: System“, „Ereignisse srv01: System“. */
 export function wineventLabel(config: WinEventConfig): string {
   const computer = computerName(config.computer);
-  return computer ? `Ereignisse ${computer}: ${config.channel}` : `Ereignisse: ${config.channel}`;
+  return computer
+    ? tr('winevent.labelRemote', { computer, channel: config.channel })
+    : tr('winevent.labelLocal', { channel: config.channel });
 }
 
 /** „dieser Rechner“ or the computer with how it is logged on to. */
 export function wineventWhere(config: WinEventConfig): string {
   const computer = computerName(config.computer);
-  if (!computer) return 'dieser Rechner';
-  return config.auth === 'password' ? `${computer} als ${config.user}` : computer;
+  if (!computer) return tr('winevent.thisComputer');
+  return config.auth === 'password'
+    ? tr('winevent.computerAsUser', { computer, user: config.user })
+    : computer;
 }
 
 /** Channels matching the filter (case-insensitive parts in any order), the chosen ones always. */
@@ -197,19 +227,23 @@ export function filterChannels(
 
 /** „1.234 Ereignisse · 2 gekürzt · 1 Lücke“. */
 export function wineventCounters(status: SourceStatus): string {
-  const parts = [`${formatCount(status.received)} Ereignisse`];
-  if (status.truncated) parts.push(`${formatCount(status.truncated)} gekürzt`);
-  if (status.dropped) parts.push(`${formatCount(status.dropped)} verworfen`);
-  if (status.rejected) parts.push(`${formatCount(status.rejected)} nicht lesbar`);
+  const parts = [tr('winevent.counter.events', { count: formatCount(status.received) })];
+  if (status.truncated)
+    parts.push(tr('winevent.counter.truncated', { count: formatCount(status.truncated) }));
+  if (status.dropped)
+    parts.push(tr('winevent.counter.dropped', { count: formatCount(status.dropped) }));
+  if (status.rejected)
+    parts.push(tr('winevent.counter.rejected', { count: formatCount(status.rejected) }));
   const gaps = status.gaps ?? 0;
-  if (gaps) parts.push(gaps === 1 ? '1 Lücke' : `${formatCount(gaps)} Lücken`);
+  if (gaps) parts.push(trPlural('winevent.counter.gaps', gaps, { count: formatCount(gaps) }));
   return parts.join(' · ');
 }
 
-export const WINEVENT_COUNTER_TITLE =
-  'Ereignisse: gelesen und in den Spool geschrieben · gekürzt: Meldung über 32 000 oder XML über 64 000 Zeichen · ' +
-  'nicht lesbar: Ereignis ließ sich nicht darstellen (Platzhalter-Zeile) · ' +
-  'Lücke: das Protokoll wurde geleert oder überschrieben, während die Verbindung weg war';
+export function wineventCounterTitle(): string {
+  return tr('winevent.counterTitle');
+}
+
+export const WINEVENT_COUNTER_TITLE = tr('winevent.counterTitle');
 
 /** Errors of the event log in words; the backend's texts already say what to do (rights, firewall). */
 export function describeWinEventError(error: AppError): string {
@@ -223,7 +257,7 @@ export function describeWinEventError(error: AppError): string {
     case 'invalid_source':
       return error.message;
     case 'secret_required':
-      return error.remote?.wrong ? 'Passwort nicht angenommen' : 'Passwort nötig';
+      return error.remote?.wrong ? tr('error.wrongPassword') : tr('error.passwordRequired');
     default:
       return describeError(error);
   }

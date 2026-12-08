@@ -11,6 +11,7 @@ import {
 } from '@angular/core';
 import { homeDir } from '@tauri-apps/api/path';
 import { describeError, toAppError } from '../../core/errors/app-error';
+import { tr } from '../../core/i18n/i18n';
 import { LogSessionService } from '../sessions/log-session.service';
 import { cleanPathInput, expandHome, usesHome } from './open-path-logic';
 
@@ -21,7 +22,7 @@ import { cleanPathInput, expandHome, usesHome } from './open-path-logic';
   template: `
     <dialog #dialog (close)="closed.emit()" aria-labelledby="open-path-label">
       <form (submit)="submit($event)">
-        <label id="open-path-label" for="open-path-input">Pfad der Logdatei</label>
+        <label id="open-path-label" for="open-path-input">{{ tr('openPath.title') }}</label>
         <input
           #input
           id="open-path-input"
@@ -38,8 +39,10 @@ import { cleanPathInput, expandHome, usesHome } from './open-path-logic';
           <p class="error" role="alert">{{ message }}</p>
         }
         <div class="actions">
-          <button type="button" (click)="dialog.close()">Abbrechen</button>
-          <button type="submit" class="primary" [disabled]="!canSubmit()">Öffnen</button>
+          <button type="button" (click)="dialog.close()">{{ tr('common.cancel') }}</button>
+          <button type="submit" class="primary" [disabled]="!canSubmit()">
+            {{ tr('common.open') }}
+          </button>
         </div>
       </form>
     </dialog>
@@ -97,6 +100,7 @@ export class OpenPathDialogComponent implements OnInit {
 
   readonly closed = output<void>();
 
+  protected readonly tr = tr;
   private readonly path = signal('');
   private readonly busy = signal(false);
   protected readonly error = signal<string | null>(null);

@@ -8,6 +8,7 @@ import {
   input,
   viewChild,
 } from '@angular/core';
+import { tr, trPlural } from '../../core/i18n/i18n';
 import { baseName } from '../../shared/format';
 import { WorkspaceService } from './workspace.service';
 
@@ -21,11 +22,8 @@ import { WorkspaceService } from './workspace.service';
   template: `
     <dialog #dialog aria-labelledby="ws-title" (cancel)="onCancel($event)">
       @if (kind() === 'confirm' && ws.confirm(); as c) {
-        <h2 id="ws-title">Arbeitsstand „{{ c.name }}“ öffnen</h2>
-        <p class="dim">
-          Diese Dateien werden zum Lesen geöffnet, Quellen gestartet. Nur angehakte werden gesucht
-          und geöffnet; Netzwerkpfade und Quellen, die über diesen Rechner hinaus lauschen, nie.
-        </p>
+        <h2 id="ws-title">{{ tr('workspace.confirmTitle', { name: c.name }) }}</h2>
+        <p class="dim">{{ tr('workspace.confirmIntro') }}</p>
         <ul class="missing">
           @for (item of c.items; track item.file; let i = $index) {
             <li>
@@ -41,7 +39,7 @@ import { WorkspaceService } from './workspace.service';
                   ><bdi>{{ item.paths.join(' + ') }}</bdi></span
                 >
                 @if (item.network) {
-                  <span class="state">{{ item.reason ?? 'nicht geöffnet' }}</span>
+                  <span class="state">{{ item.reason ?? tr('workspace.notOpened') }}</span>
                 }
               </label>
             </li>
@@ -50,19 +48,18 @@ import { WorkspaceService } from './workspace.service';
         @if (c.layouts.length) {
           <label class="layouts">
             <input type="checkbox" [checked]="c.applyLayouts" (change)="ws.toggleLayouts()" />
-            Spaltenlayouts übernehmen ({{ c.layouts.join(', ') }}; ersetzt die eigenen)
+            {{ tr('workspace.applyLayouts', { layouts: c.layouts.join(', ') }) }}
           </label>
         }
         <div class="actions">
-          <button type="button" (click)="ws.finishConfirm(false)">Abbrechen</button>
-          <button type="button" class="primary" (click)="ws.finishConfirm(true)">Öffnen</button>
+          <button type="button" (click)="ws.finishConfirm(false)">{{ tr('common.cancel') }}</button>
+          <button type="button" class="primary" (click)="ws.finishConfirm(true)">
+            {{ tr('common.open') }}
+          </button>
         </div>
       } @else if (kind() === 'missing') {
-        <h2 id="ws-title">Dateien nicht gefunden</h2>
-        <p class="dim">
-          Weder am gespeicherten Ort noch neben dem Arbeitsstand. Eine andere Datei wählen oder
-          überspringen, der Rest wird geöffnet.
-        </p>
+        <h2 id="ws-title">{{ tr('workspace.missingTitle') }}</h2>
+        <p class="dim">{{ tr('workspace.missingIntro') }}</p>
         <ul class="missing">
           @for (item of ws.missing() ?? []; track $index; let i = $index) {
             <li>
@@ -72,37 +69,39 @@ import { WorkspaceService } from './workspace.service';
                   ><bdi>{{ item.chosen ?? item.path }}</bdi></span
                 >
                 @if (item.chosen) {
-                  <span class="state">✓ ersetzt</span>
+                  <span class="state">{{ tr('workspace.replaced') }}</span>
                 } @else if (item.skipped) {
-                  <span class="state dim">wird übersprungen</span>
+                  <span class="state dim">{{ tr('workspace.willSkip') }}</span>
                 }
               </div>
-              <button type="button" (click)="ws.pickFor(i)">Suchen …</button>
+              <button type="button" (click)="ws.pickFor(i)">
+                {{ tr('workspace.browseFile') }}
+              </button>
               <button type="button" [attr.aria-pressed]="item.skipped" (click)="ws.skip(i)">
-                Überspringen
+                {{ tr('workspace.skip') }}
               </button>
             </li>
           }
         </ul>
         <div class="actions">
-          <button type="button" (click)="ws.finishMissing(false)">Abbrechen</button>
+          <button type="button" (click)="ws.finishMissing(false)">{{ tr('common.cancel') }}</button>
           <button
             type="button"
             class="primary"
             [disabled]="!allDecided()"
-            [title]="allDecided() ? '' : 'Für jede Datei „Suchen …“ oder „Überspringen“ wählen'"
+            [title]="allDecided() ? '' : tr('workspace.decideAllTitle')"
             (click)="ws.finishMissing(true)"
           >
-            Öffnen
+            {{ tr('common.open') }}
           </button>
         </div>
       } @else if (ws.report(); as report) {
-        <h2 id="ws-title">Arbeitsstand geöffnet</h2>
+        <h2 id="ws-title">{{ tr('workspace.reportTitle') }}</h2>
         @if (report.migratedFrom) {
-          <p>Älteres Format (Version {{ report.migratedFrom }}) übernommen.</p>
+          <p>{{ tr('workspace.migrated', { version: report.migratedFrom }) }}</p>
         }
         @if (report.skipped.length) {
-          <p>Nicht geöffnet:</p>
+          <p>{{ tr('workspace.notOpenedList') }}</p>
           <ul>
             @for (name of report.skipped; track $index) {
               <li>{{ name }}</li>
@@ -110,33 +109,34 @@ import { WorkspaceService } from './workspace.service';
           </ul>
         }
         @if (report.lost.length) {
-          <p>
-            Nicht wiedergefunden (die Zeilen passen nicht mehr; sie bleiben im Arbeitsstand, falls
-            die Datei später wieder passt):
-          </p>
+          <p>{{ tr('workspace.lostIntro') }}</p>
           <ul>
             @for (lost of report.lost; track $index) {
               <li>
                 {{ lost.file }}:
                 @if (lost.bookmarks) {
-                  {{ lost.bookmarks }} Lesezeichen
+                  {{ trPlural('workspace.lostBookmarks', lost.bookmarks) }}
                 }
                 @if (lost.bookmarks && lost.notes) {
                   ·
                 }
                 @if (lost.notes) {
-                  {{ lost.notes }} {{ lost.notes === 1 ? 'Notiz' : 'Notizen' }}
+                  {{ trPlural('workspace.lostNotes', lost.notes) }}
                 }
-                <span class="dim">(Zeile {{ lost.lines.join(', ') }})</span>
+                <span class="dim">{{
+                  tr('workspace.lostLines', { lines: lost.lines.join(', ') })
+                }}</span>
               </li>
             }
           </ul>
         }
         @if (report.dropped) {
-          <p class="dim">{{ report.dropped }} ungültige Einträge der Datei wurden ignoriert.</p>
+          <p class="dim">{{ tr('workspace.droppedEntries', { count: report.dropped }) }}</p>
         }
         <div class="actions">
-          <button type="button" class="primary" (click)="ws.report.set(null)">Schließen</button>
+          <button type="button" class="primary" (click)="ws.report.set(null)">
+            {{ tr('common.close') }}
+          </button>
         </div>
       }
     </dialog>
@@ -225,6 +225,8 @@ export class WorkspaceDialogComponent implements OnInit {
 
   readonly kind = input.required<'confirm' | 'missing' | 'report'>();
 
+  protected readonly tr = tr;
+  protected readonly trPlural = trPlural;
   protected readonly baseName = baseName;
   protected readonly allDecided = computed(() =>
     (this.ws.missing() ?? []).every((m) => m.chosen !== null || m.skipped),

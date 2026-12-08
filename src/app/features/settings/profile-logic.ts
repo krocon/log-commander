@@ -1,3 +1,4 @@
+import { tr } from '../../core/i18n/i18n';
 import { LEVELS, Level, Profile } from '../../core/log/log.models';
 
 /** `OOPS=FATAL` per line → mapping. Returns the first bad line instead of guessing. */
@@ -11,7 +12,7 @@ export function parseMapping(
     const [word, level] = line.split('=').map((part) => part.trim());
     const upper = level?.toUpperCase() as Level | undefined;
     if (!word || !upper || !LEVELS.includes(upper)) {
-      return { error: `Zeile „${line}“: erwartet WORT=LEVEL (${LEVELS.join(', ')})` };
+      return { error: tr('settings.mappingLineError', { line, levels: LEVELS.join(', ') }) };
     }
     mapping[word] = upper;
   }

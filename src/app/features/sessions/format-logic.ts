@@ -1,3 +1,4 @@
+import { tr } from '../../core/i18n/i18n';
 import { ColumnSet, Profile } from '../../core/log/log.models';
 
 /** Below this share of fitting lines the format counts as only partly recognised. */
@@ -14,9 +15,9 @@ export function formatSummary(
   profiles: readonly Profile[],
 ): string | null {
   if (!columns) return null;
-  if (columns.confidence === 0) return 'Format nicht erkannt, nur Nachricht';
+  if (columns.confidence === 0) return tr('format.unrecognized');
   const name = columns.inferredLayout
-    ? 'Erkanntes Format'
+    ? tr('format.inferred')
     : (profiles.find((p) => p.id === columns.profileId)?.name ?? columns.profileId);
   return `${name} · ${Math.round(columns.confidence * 100)} %`;
 }
@@ -42,7 +43,7 @@ export function draftFromInference(
   fileName: string,
 ): { name: string; pattern: string; layouts: string } {
   return {
-    name: `Erkannt: ${fileName}`,
+    name: tr('format.inferredDraft', { fileName }),
     pattern: layout.includes('(?P<level>') ? layout : '',
     layouts: layout,
   };

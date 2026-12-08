@@ -1,4 +1,5 @@
 import { AppError, describeError } from '../../core/errors/app-error';
+import { currentIntlLocale, tr, trPlural } from '../../core/i18n/i18n';
 import {
   DbAuth,
   DbConfig,
@@ -31,16 +32,37 @@ export const ENGINES: readonly { id: DbEngine; label: string; port: number }[] =
   { id: 'postgres', label: 'PostgreSQL', port: 5432 },
   { id: 'mysql', label: 'MySQL / MariaDB', port: 3306 },
   { id: 'mssql', label: 'SQL Server', port: 1433 },
-  { id: 'sqlite', label: 'SQLite (Datei)', port: 0 },
+  {
+    id: 'sqlite',
+    get label() {
+      return tr('db.engine.sqlite');
+    },
+    port: 0,
+  },
 ];
 const ENGINE_IDS: readonly DbEngine[] = ENGINES.map((e) => e.id);
 const AUTHS: readonly DbAuth[] = ['password', 'none'];
 const TLS_MODES: readonly TlsMode[] = ['verify', 'noVerify', 'off'];
 
 export const TLS_CHOICES: readonly { id: TlsMode; label: string }[] = [
-  { id: 'verify', label: 'TLS mit Zertifikatsprüfung (empfohlen)' },
-  { id: 'noVerify', label: 'TLS ohne Zertifikatsprüfung' },
-  { id: 'off', label: 'Ohne TLS (unverschlüsselt)' },
+  {
+    id: 'verify',
+    get label() {
+      return tr('db.tls.verify');
+    },
+  },
+  {
+    id: 'noVerify',
+    get label() {
+      return tr('db.tls.insecure');
+    },
+  },
+  {
+    id: 'off',
+    get label() {
+      return tr('db.tls.off');
+    },
+  },
 ];
 
 export function defaultPort(engine: DbEngine): number {
@@ -155,9 +177,9 @@ export interface DbCheck {
 /** The first word of the query must be SELECT or WITH; `;` only at the end (the backend checks properly). */
 function queryError(query: string): string | undefined {
   const q = query.trim().replace(/;+\s*$/, '');
-  if (!q) return 'Abfrage fehlt';
-  if (query.length > MAX_QUERY) return 'Abfrage länger als 64 KB';
-  if (!/^(select|with)\b/i.test(q)) return 'Nur SELECT-Abfragen';
+  if (!q) return tr('db.err.queryMissing');
+  if (query.length > MAX_QUERY) return tr('db.err.queryTooLong');
+  if (!/^(select|with)\b/i.test(q)) return tr('db.err.selectOnly');
   return undefined;
 }
 
@@ -167,19 +189,20 @@ export function checkDbForm(form: DbForm): DbCheck {
   let port = 0;
   if (sqlite) {
     const path = form.path.trim();
-    if (!path || path.length > MAX_PATH || hasControl(path)) errors.path = 'SQLite-Datei wählen';
-    else if (!isAbsolutePath(path)) errors.path = 'Mit vollem Pfad';
+    if (!path || path.length > MAX_PATH || hasControl(path))
+      errors.path = tr('db.err.chooseSqlite');
+    else if (!isAbsolutePath(path)) errors.path = tr('db.err.fullPath');
   } else {
-    if (!isHost(form.host)) errors.host = 'Hostname oder IP-Adresse';
+    if (!isHost(form.host)) errors.host = tr('db.err.host');
     if (form.port.trim()) {
       port = Number(form.port);
-      if (!Number.isInteger(port) || port < 1 || port > 65535) errors.port = 'Port 1–65535';
+      if (!Number.isInteger(port) || port < 1 || port > 65535) errors.port = tr('db.err.port');
     }
-    if (!isName(form.user, true)) errors.user = 'Benutzer fehlt';
-    if (!isName(form.database, false)) errors.database = 'Kein Datenbankname';
+    if (!isName(form.user, true)) errors.user = tr('db.err.userMissing');
+    if (!isName(form.database, false)) errors.database = tr('db.err.dbName');
     const ca = form.caFile.trim();
     if (ca && (ca.length > MAX_PATH || hasControl(ca) || !isAbsolutePath(ca)))
-      errors.caFile = 'CA-Datei mit vollem Pfad';
+      errors.caFile = tr('db.err.caFullPath');
   }
   const auth: DbAuth = sqlite ? 'none' : form.engine === 'mssql' ? 'password' : form.auth;
   const base = {
@@ -197,17 +220,17 @@ export function checkDbForm(form: DbForm): DbCheck {
   const connectionOk = Object.keys(errors).length === 0;
   const qe = queryError(form.query);
   if (qe) errors.query = qe;
-  if (!isName(form.keyColumn, true)) errors.keyColumn = 'Schlüsselspalte fehlt';
-  if (!isName(form.timeColumn, false)) errors.timeColumn = 'Kein Spaltenname';
-  if (!isName(form.levelColumn, false)) errors.levelColumn = 'Kein Spaltenname';
+  if (!isName(form.keyColumn, true)) errors.keyColumn = tr('db.err.keyMissing');
+  if (!isName(form.timeColumn, false)) errors.timeColumn = tr('db.err.columnName');
+  if (!isName(form.levelColumn, false)) errors.levelColumn = tr('db.err.columnName');
   const intervalMs = Math.round(Number(form.interval.replace(',', '.')) * 1000);
   if (!Number.isFinite(intervalMs) || intervalMs < MIN_INTERVAL_MS || intervalMs > MAX_INTERVAL_MS)
-    errors.interval = 'Abstand 0,5 s bis 1 h';
+    errors.interval = tr('db.err.interval');
   let startLast: number | null = null;
   if (!form.startAll) {
     startLast = Number(form.startLast);
     if (!Number.isInteger(startLast) || startLast < 1 || startLast > MAX_START_LAST)
-      errors.startLast = `1–${formatCount(MAX_START_LAST)} Zeilen`;
+      errors.startLast = tr('db.err.startLast', { max: formatCount(MAX_START_LAST) });
   }
   const full = {
     ...base,
@@ -402,15 +425,13 @@ export function workspaceQuery(query: string): string {
 /** A warning when the connection is not encrypted or not checked; null with full TLS (and for SQLite). */
 export function tlsWarning(config: Pick<DbConfig, 'engine' | 'tls'>): string | null {
   if (config.engine === 'sqlite') return null;
-  if (config.tls === 'noVerify')
-    return 'Ohne Zertifikatsprüfung kann sich ein anderer Rechner als der Server ausgeben und Passwort und Daten mitlesen.';
-  if (config.tls === 'off')
-    return 'Ohne TLS gehen Passwort und Daten unverschlüsselt durchs Netz (SQL Server verschlüsselt nur die Anmeldung).';
+  if (config.tls === 'noVerify') return tr('db.tlsWarn.insecure');
+  if (config.tls === 'off') return tr('db.tlsWarn.off');
   return null;
 }
 
 function time(ms: number): string {
-  return new Date(ms).toLocaleTimeString('de-DE', {
+  return new Date(ms).toLocaleTimeString(currentIntlLocale(), {
     hour: '2-digit',
     minute: '2-digit',
     second: '2-digit',
@@ -419,29 +440,32 @@ function time(ms: number): string {
 
 /** „1.234 Zeilen · letzte Abfrage 10:15:30 (12 ms) · 2 gekürzt · 1 Lücke“. */
 export function databaseCounters(status: SourceStatus): string {
-  const parts = [`${formatCount(status.received)} Zeilen`];
+  const parts = [tr('db.counter.rows', { count: formatCount(status.received) })];
   if (status.polledAtMs) {
     const took = status.latencyMs !== null ? ` (${formatCount(status.latencyMs)} ms)` : '';
-    parts.push(`letzte Abfrage ${time(status.polledAtMs)}${took}`);
+    parts.push(tr('db.counter.lastPoll', { time: time(status.polledAtMs), took }));
   }
-  if (status.truncated) parts.push(`${formatCount(status.truncated)} gekürzt`);
-  if (status.dropped) parts.push(`${formatCount(status.dropped)} verworfen`);
-  if (status.rejected) parts.push(`${formatCount(status.rejected)} ohne Schlüssel`);
+  if (status.truncated)
+    parts.push(tr('db.counter.truncated', { count: formatCount(status.truncated) }));
+  if (status.dropped) parts.push(tr('db.counter.dropped', { count: formatCount(status.dropped) }));
+  if (status.rejected)
+    parts.push(tr('db.counter.rejected', { count: formatCount(status.rejected) }));
   const gaps = status.gaps ?? 0;
-  if (gaps) parts.push(gaps === 1 ? '1 Lücke' : `${formatCount(gaps)} Lücken`);
+  if (gaps) parts.push(trPlural('db.counter.gaps', gaps, { count: formatCount(gaps) }));
   return parts.join(' · ');
 }
 
-export const DATABASE_COUNTER_TITLE =
-  'Zeilen: gelesen und in den Spool geschrieben · letzte Abfrage: Ende und Dauer · ' +
-  'gekürzt: Text über 32 000 Zeichen oder Zeile über 256 KB · ' +
-  'Lücke: mehr als 100 000 Zeilen mit demselben Schlüssel, spätere mit diesem Schlüssel können fehlen';
+export function databaseCounterTitle(): string {
+  return tr('db.counterTitle');
+}
+
+export const DATABASE_COUNTER_TITLE = tr('db.counterTitle');
 
 /** Errors of the database in words; the backend's texts already say what to do (TLS, rights). */
 export function describeDbError(error: AppError): string {
   switch (error.code) {
     case 'secret_required':
-      return error.remote?.wrong ? 'Passwort nicht angenommen' : 'Passwort nötig';
+      return error.remote?.wrong ? tr('error.wrongPassword') : tr('error.passwordRequired');
     case 'invalid_query':
     case 'invalid_source':
     case 'connection_failed':

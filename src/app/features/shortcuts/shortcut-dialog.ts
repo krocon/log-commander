@@ -12,9 +12,10 @@ import {
   viewChild,
 } from '@angular/core';
 import { ActionService } from '../../core/actions/action.service';
-import { ActionId, actionDef } from '../../core/actions/action-catalog';
+import { ActionId } from '../../core/actions/action-catalog';
 import { assignShortcut, checkCandidate, pruneOverride } from '../../core/actions/keymap';
 import { formatShortcut, strokeFromEvent, strokeToString } from '../../core/actions/shortcut';
+import { I18nService, actionGroupLabel, actionLabel } from '../../core/i18n/i18n.service';
 import { Pending, shortcutGroups } from './shortcut-logic';
 
 /**
@@ -36,47 +37,69 @@ import { Pending, shortcutGroups } from './shortcut-logic';
       (keydown)="onKey($event)"
     >
       <header>
-        <h2 id="sc-title">Tastenkürzel</h2>
-        <button type="button" aria-label="Schließen" (click)="dialog.close()">×</button>
+        <h2 id="sc-title">{{ i18n.t('shortcuts.title') }}</h2>
+        <button type="button" [attr.aria-label]="i18n.t('common.close')" (click)="dialog.close()">
+          ×
+        </button>
       </header>
       <div class="bar">
         <input
           #search
           type="search"
-          aria-label="Aktionen suchen"
-          placeholder="Suchen: Name, Id oder Kürzel"
+          [attr.aria-label]="i18n.t('shortcuts.searchAria')"
+          [placeholder]="i18n.t('shortcuts.searchPlaceholder')"
           [value]="query()"
           (input)="query.set(search.value)"
         />
         @if (editing()) {
           <button type="button" [disabled]="!changedCount()" (click)="confirmAll.set(true)">
-            Alle zurücksetzen
+            {{ i18n.t('shortcuts.resetAll') }}
           </button>
         } @else {
-          <button type="button" class="primary" (click)="editing.set(true)">Bearbeiten</button>
+          <button type="button" class="primary" (click)="editing.set(true)">
+            {{ i18n.t('common.edit') }}
+          </button>
         }
       </div>
       @if (confirmAll()) {
         <div class="ask" role="alert">
-          <span>{{ changedCount() }} eigene Belegung(en) verwerfen und die Vorgaben nehmen?</span>
-          <button type="button" class="primary" (click)="resetAll()">Alle zurücksetzen</button>
-          <button type="button" (click)="confirmAll.set(false)">Abbrechen</button>
+          <span>{{ i18n.t('shortcuts.confirmResetAll', { count: changedCount() }) }}</span>
+          <button type="button" class="primary" (click)="resetAll()">
+            {{ i18n.t('shortcuts.resetAll') }}
+          </button>
+          <button type="button" (click)="confirmAll.set(false)">
+            {{ i18n.t('common.cancel') }}
+          </button>
         </div>
       }
       @if (pending(); as p) {
         <div class="ask" role="alert">
           @if (p.kind === 'conflict') {
-            <span> {{ show(p.shortcut) }} ist belegt durch „{{ label(p.owner) }}“. </span>
-            <button type="button" class="primary" (click)="replace(p)">Ersetzen</button>
-            <button type="button" (click)="pending.set(null)">Abbrechen</button>
+            <span>{{
+              i18n.t('shortcuts.conflictMessage', {
+                shortcut: show(p.shortcut),
+                owner: label(p.owner),
+              })
+            }}</span>
+            <button type="button" class="primary" (click)="replace(p)">
+              {{ i18n.t('shortcuts.replace') }}
+            </button>
+            <button type="button" (click)="pending.set(null)">
+              {{ i18n.t('common.cancel') }}
+            </button>
           } @else {
-            <span>{{ show(p.shortcut) }} ist reserviert: {{ p.reason }}.</span>
-            <button type="button" (click)="pending.set(null)">OK</button>
+            <span>{{
+              i18n.t('shortcuts.reservedMessage', {
+                shortcut: show(p.shortcut),
+                reason: p.reason,
+              })
+            }}</span>
+            <button type="button" (click)="pending.set(null)">{{ i18n.t('common.ok') }}</button>
           }
         </div>
       }
       <div class="list">
-        @for (group of groups(); track group.name) {
+        @for (group of groups(); track group.id) {
           <h3>{{ group.name }}</h3>
           <ul>
             @for (row of group.rows; track row.id) {
@@ -87,7 +110,7 @@ import { Pending, shortcutGroups } from './shortcut-logic';
                 </span>
                 <span class="keys">
                   @if (recording()?.id === row.id) {
-                    <em aria-live="assertive">Tasten drücken … (Esc bricht ab)</em>
+                    <em aria-live="assertive">{{ i18n.t('shortcuts.pressKeys') }}</em>
                   } @else {
                     @for (key of row.keys; track key.value) {
                       <span class="chip">
@@ -95,7 +118,7 @@ import { Pending, shortcutGroups } from './shortcut-logic';
                         @if (editing()) {
                           <button
                             type="button"
-                            [attr.aria-label]="key.text + ' entfernen'"
+                            [attr.aria-label]="i18n.t('shortcuts.removeKeyAria', { key: key.text })"
                             (click)="remove(row.id, key.value)"
                           >
                             ×
@@ -110,19 +133,23 @@ import { Pending, shortcutGroups } from './shortcut-logic';
                 @if (editing()) {
                   <span class="edit">
                     @if (recording()?.id === row.id) {
-                      <button type="button" (click)="stopRecording()">Abbrechen</button>
+                      <button type="button" (click)="stopRecording()">
+                        {{ i18n.t('common.cancel') }}
+                      </button>
                     } @else {
                       <button
                         type="button"
-                        [attr.aria-label]="'Neu belegen: ' + row.label"
+                        [attr.aria-label]="i18n.t('shortcuts.rebindAria', { label: row.label })"
                         (click)="record(row.id, 'replace')"
                       >
-                        Aufnehmen
+                        {{ i18n.t('shortcuts.record') }}
                       </button>
                       <button
                         type="button"
-                        title="Weiteres Kürzel"
-                        [attr.aria-label]="'Weiteres Kürzel: ' + row.label"
+                        [title]="i18n.t('shortcuts.addShortcutTitle')"
+                        [attr.aria-label]="
+                          i18n.t('shortcuts.addShortcutAria', { label: row.label })
+                        "
                         (click)="record(row.id, 'add')"
                       >
                         +
@@ -131,10 +158,10 @@ import { Pending, shortcutGroups } from './shortcut-logic';
                     @if (row.changed) {
                       <button
                         type="button"
-                        [attr.aria-label]="'Zurücksetzen: ' + row.label"
+                        [attr.aria-label]="i18n.t('shortcuts.resetAria', { label: row.label })"
                         (click)="reset(row.id)"
                       >
-                        Zurücksetzen
+                        {{ i18n.t('common.reset') }}
                       </button>
                     }
                   </span>
@@ -143,7 +170,7 @@ import { Pending, shortcutGroups } from './shortcut-logic';
             }
           </ul>
         } @empty {
-          <p class="none">Keine Aktion passt.</p>
+          <p class="none">{{ i18n.t('shortcuts.noMatch') }}</p>
         }
       </div>
       @if (actions.keymap().problems.length) {
@@ -153,10 +180,7 @@ import { Pending, shortcutGroups } from './shortcut-logic';
           }
         </ul>
       }
-      <p class="note">
-        Gedimmt: hier gerade ohne Wirkung. Während der Aufnahme sind auch die Kürzel der Menüleiste
-        aus. Tasten in Baum, Zeitstrahl, Panels und Dialogen sind fest.
-      </p>
+      <p class="note">{{ i18n.t('shortcuts.footerNote') }}</p>
     </dialog>
   `,
   styles: `
@@ -280,6 +304,7 @@ import { Pending, shortcutGroups } from './shortcut-logic';
   `,
 })
 export class ShortcutDialogComponent implements OnInit, OnDestroy {
+  protected readonly i18n = inject(I18nService);
   protected readonly actions = inject(ActionService);
   readonly startMode = input<'edit' | 'read'>('edit');
   readonly closed = output<void>();
@@ -293,14 +318,32 @@ export class ShortcutDialogComponent implements OnInit, OnDestroy {
   protected readonly pending = signal<Pending | null>(null);
   protected readonly confirmAll = signal(false);
 
-  protected readonly groups = computed(() =>
-    shortcutGroups(
+  protected readonly groups = computed(() => {
+    const q = this.query().trim().toLowerCase();
+    const all = shortcutGroups(
       this.actions.keymap(),
       this.actions.override(),
-      this.query(),
+      '',
       this.actions.platform(),
-    ),
-  );
+    );
+    return all
+      .map((group) => ({
+        id: group.name,
+        name: actionGroupLabel(group.name),
+        rows: group.rows
+          .map((row) => ({ ...row, label: actionLabel(row.id) }))
+          .filter(
+            (row) =>
+              !q ||
+              row.label.toLowerCase().includes(q) ||
+              row.id.toLowerCase().includes(q) ||
+              row.keys.some(
+                (k) => k.value.toLowerCase().includes(q) || k.text.toLowerCase().includes(q),
+              ),
+          ),
+      }))
+      .filter((g) => g.rows.length > 0);
+  });
   protected readonly changedCount = computed(() => Object.keys(this.actions.override()).length);
 
   ngOnInit(): void {
@@ -316,7 +359,7 @@ export class ShortcutDialogComponent implements OnInit, OnDestroy {
   }
 
   protected label(id: ActionId): string {
-    return actionDef(id).label;
+    return actionLabel(id);
   }
 
   protected show(shortcut: string): string {

@@ -25,6 +25,7 @@ pub mod extract;
 pub mod fields;
 pub mod filter;
 pub mod filter_expr;
+pub mod i18n;
 pub mod indexer;
 pub mod level;
 pub mod mcp;
@@ -50,7 +51,7 @@ pub mod views;
 pub mod workspace;
 
 use session::SessionManager;
-use tauri::menu::{Menu, MenuItem, SubmenuBuilder};
+use tauri::menu::{CheckMenuItem, Menu, MenuItem, SubmenuBuilder};
 use tauri::{Emitter, Manager};
 
 // Menu ids are action ids (prompt 021, `menu_accel::MENU_ACTIONS`): a chosen entry runs that action.
@@ -62,10 +63,12 @@ const MENU_WORKSPACE_OPEN: &str = "OPEN_WORKSPACE";
 const MENU_WORKSPACE_SAVE: &str = "SAVE_WORKSPACE";
 const MENU_OPEN_SOURCE: &str = "OPEN_SOURCE";
 const MENU_OPEN_REMOTE: &str = "OPEN_REMOTE";
+const MENU_SETTINGS: &str = "OPEN_SETTINGS";
 const MENU_CLOSE_TAB: &str = "CLOSE_TAB";
 const MENU_COLOR_SCHEME: &str = "COLOR_SCHEME";
 const MENU_SHORTCUTS: &str = "OPEN_SHORTCUTS";
 const MENU_CHECK_UPDATE: &str = "CHECK_UPDATE";
+const MENU_LANG_PREFIX: &str = "SET_LANGUAGE_";
 /// The window starts hidden (prompt 020) and is shown with the first colour scheme; at the latest then.
 const SHOW_FALLBACK: std::time::Duration = std::time::Duration::from_secs(1);
 
@@ -103,6 +106,7 @@ pub fn run() {
         .manage(SessionManager::default())
         .manage(export::ExportJobs::default())
         .manage(commands::McpState::default())
+        .manage(commands::MenuState::default())
         .setup(|app| {
             // Prompt 020: a frontend that never applies a scheme must not leave the window hidden.
             let handle = app.handle().clone();
@@ -144,7 +148,9 @@ pub fn run() {
         .menu(build_menu)
         .on_menu_event(|app, event| {
             let id = event.id().as_ref();
-            if menu_accel::MENU_ACTIONS.contains(&id) {
+            if let Some(lang) = id.strip_prefix(MENU_LANG_PREFIX) {
+                let _ = app.emit("menu-language", lang);
+            } else if menu_accel::MENU_ACTIONS.contains(&id) {
                 let _ = app.emit("menu-action", id);
             }
         })
@@ -208,6 +214,7 @@ pub fn run() {
             commands::forget_db_secret,
             commands::set_window_chrome,
             commands::set_menu_accelerators,
+            commands::set_menu_language,
             commands::subscribe_mcp,
             commands::mcp_set_enabled,
             commands::mcp_info,
@@ -291,84 +298,138 @@ impl remote::secrets::SecretStore for SystemStore {
 }
 
 /// The platform's default menu plus File → Open…, Open Path…, Open Source…, Open Remote File…, Merge Files…, Export…, Open Workspace…,
-/// Save Workspace… and Close Tab, View → Colour Scheme…, Help → Keyboard Shortcuts… and Check for Updates…. The accelerators are the
-/// defaults; the frontend sets the keymap's with `set_menu_accelerators` (prompt 021).
+/// Save Workspace…, Settings… and Close Tab, View → Colour Scheme… and Language ▸, Help → Keyboard Shortcuts… and Check for Updates….
+/// The accelerators are the defaults; the frontend sets the keymap's with `set_menu_accelerators` (prompt 021).
 fn build_menu<R: tauri::Runtime>(app: &tauri::AppHandle<R>) -> tauri::Result<Menu<R>> {
+    build_menu_for(app, i18n::Locale::from_system(), "system")
+}
+
+pub(crate) fn build_menu_for<R: tauri::Runtime>(
+    app: &tauri::AppHandle<R>,
+    locale: i18n::Locale,
+    language_setting: &str,
+) -> tauri::Result<Menu<R>> {
+    let t = i18n::menu_texts(locale);
+    let active_setting = match language_setting.trim().to_ascii_lowercase().as_str() {
+        "de" => "de",
+        "en" => "en",
+        "fr" => "fr",
+        "es" => "es",
+        "pl" => "pl",
+        "ru" => "ru",
+        _ => "system",
+    };
     let menu = Menu::default(app)?;
-    let open = MenuItem::with_id(app, MENU_OPEN, "Open…", true, Some("CmdOrCtrl+O"))?;
+    let open = MenuItem::with_id(app, MENU_OPEN, t.open, true, Some("CmdOrCtrl+O"))?;
     let open_path = MenuItem::with_id(
         app,
         MENU_OPEN_PATH,
-        "Open Path…",
+        t.open_path,
         true,
         Some("CmdOrCtrl+Shift+O"),
     )?;
-    let merge = MenuItem::with_id(
-        app,
-        MENU_MERGE,
-        "Merge Files…",
-        true,
-        Some("CmdOrCtrl+Shift+M"),
-    )?;
+    let merge = MenuItem::with_id(app, MENU_MERGE, t.merge, true, Some("CmdOrCtrl+Shift+M"))?;
     let open_source = MenuItem::with_id(
         app,
         MENU_OPEN_SOURCE,
-        "Open Source…",
+        t.open_source,
         true,
         Some("CmdOrCtrl+Shift+L"),
     )?;
     let open_remote = MenuItem::with_id(
         app,
         MENU_OPEN_REMOTE,
-        "Open Remote File…",
+        t.open_remote,
         true,
         Some("CmdOrCtrl+Shift+H"),
     )?;
-    let export = MenuItem::with_id(app, MENU_EXPORT, "Export…", true, Some("CmdOrCtrl+Shift+E"))?;
+    let export = MenuItem::with_id(app, MENU_EXPORT, t.export, true, Some("CmdOrCtrl+Shift+E"))?;
     let workspace_open = MenuItem::with_id(
         app,
         MENU_WORKSPACE_OPEN,
-        "Open Workspace…",
+        t.workspace_open,
         true,
         None::<&str>,
     )?;
     let workspace_save = MenuItem::with_id(
         app,
         MENU_WORKSPACE_SAVE,
-        "Save Workspace…",
+        t.workspace_save,
         true,
         None::<&str>,
     )?;
-    let close_tab = MenuItem::with_id(app, MENU_CLOSE_TAB, "Close Tab", true, Some("CmdOrCtrl+W"))?;
+    let close_tab = MenuItem::with_id(app, MENU_CLOSE_TAB, t.close_tab, true, Some("CmdOrCtrl+W"))?;
+    let settings = MenuItem::with_id(app, MENU_SETTINGS, t.settings, true, Some("CmdOrCtrl+,"))?;
     let separator = tauri::menu::PredefinedMenuItem::separator(app)?;
     let separator2 = tauri::menu::PredefinedMenuItem::separator(app)?;
+    let separator3 = tauri::menu::PredefinedMenuItem::separator(app)?;
     // Prompt 021: on macOS the default menu gives ⌘W to "Close Window"; ⌘W closes a tab here (as before), so the
     // menu says so, and the window closes with its button or ⌘Q.
     #[cfg(target_os = "macos")]
     remove_close_window(&menu)?;
+    #[cfg(target_os = "macos")]
+    let settings_in_app_menu = {
+        let app_sub = menu
+            .items()?
+            .into_iter()
+            .next()
+            .and_then(|item| item.as_submenu().cloned());
+        if let Some(app_sub) = app_sub {
+            app_sub.insert_items(&[&separator3, &settings], 1)?;
+            true
+        } else {
+            false
+        }
+    };
+    #[cfg(not(target_os = "macos"))]
+    let settings_in_app_menu = false;
     let file = menu.items()?.into_iter().find_map(|item| {
         let submenu = item.as_submenu()?;
         (submenu.text().ok()? == "File").then(|| submenu.clone())
     });
     match file {
-        Some(file) => file.insert_items(
-            &[
-                &open,
-                &open_path,
-                &open_source,
-                &open_remote,
-                &merge,
-                &export,
-                &separator,
-                &workspace_open,
-                &workspace_save,
-                &separator2,
-                &close_tab,
-            ],
-            0,
-        )?,
-        None => menu.append(
-            &SubmenuBuilder::new(app, "File")
+        Some(file) => {
+            file.set_text(t.file_menu)?;
+            if settings_in_app_menu {
+                file.insert_items(
+                    &[
+                        &open,
+                        &open_path,
+                        &open_source,
+                        &open_remote,
+                        &merge,
+                        &export,
+                        &separator,
+                        &workspace_open,
+                        &workspace_save,
+                        &separator2,
+                        &close_tab,
+                    ],
+                    0,
+                )?;
+            } else {
+                file.insert_items(
+                    &[
+                        &open,
+                        &open_path,
+                        &open_source,
+                        &open_remote,
+                        &merge,
+                        &export,
+                        &separator,
+                        &workspace_open,
+                        &workspace_save,
+                        &separator2,
+                        &settings,
+                        &separator3,
+                        &close_tab,
+                    ],
+                    0,
+                )?;
+            }
+        }
+        None => {
+            let mut file_builder = SubmenuBuilder::new(app, t.file_menu)
                 .item(&open)
                 .item(&open_path)
                 .item(&open_source)
@@ -378,32 +439,109 @@ fn build_menu<R: tauri::Runtime>(app: &tauri::AppHandle<R>) -> tauri::Result<Men
                 .item(&separator)
                 .item(&workspace_open)
                 .item(&workspace_save)
-                .item(&separator2)
-                .item(&close_tab)
-                .build()?,
-        )?,
+                .item(&separator2);
+            if !settings_in_app_menu {
+                file_builder = file_builder.item(&settings).item(&separator3);
+            }
+            menu.append(&file_builder.item(&close_tab).build()?)?;
+        }
     }
     // Prompt 020: View → Colour Scheme… opens the picker (Cmd/Ctrl+Alt+T in the frontend).
     let scheme = MenuItem::with_id(
         app,
         MENU_COLOR_SCHEME,
-        "Colour Scheme…",
+        t.color_scheme,
         true,
         Some("CmdOrCtrl+Alt+T"),
     )?;
+    let lang_system = CheckMenuItem::with_id(
+        app,
+        format!("{MENU_LANG_PREFIX}system"),
+        t.language_system,
+        true,
+        active_setting == "system",
+        None::<&str>,
+    )?;
+    let lang_de = CheckMenuItem::with_id(
+        app,
+        format!("{MENU_LANG_PREFIX}de"),
+        "Deutsch",
+        true,
+        active_setting == "de",
+        None::<&str>,
+    )?;
+    let lang_en = CheckMenuItem::with_id(
+        app,
+        format!("{MENU_LANG_PREFIX}en"),
+        "English",
+        true,
+        active_setting == "en",
+        None::<&str>,
+    )?;
+    let lang_fr = CheckMenuItem::with_id(
+        app,
+        format!("{MENU_LANG_PREFIX}fr"),
+        "Français",
+        true,
+        active_setting == "fr",
+        None::<&str>,
+    )?;
+    let lang_es = CheckMenuItem::with_id(
+        app,
+        format!("{MENU_LANG_PREFIX}es"),
+        "Español",
+        true,
+        active_setting == "es",
+        None::<&str>,
+    )?;
+    let lang_pl = CheckMenuItem::with_id(
+        app,
+        format!("{MENU_LANG_PREFIX}pl"),
+        "Polski",
+        true,
+        active_setting == "pl",
+        None::<&str>,
+    )?;
+    let lang_ru = CheckMenuItem::with_id(
+        app,
+        format!("{MENU_LANG_PREFIX}ru"),
+        "Русский",
+        true,
+        active_setting == "ru",
+        None::<&str>,
+    )?;
+    let lang_sep = tauri::menu::PredefinedMenuItem::separator(app)?;
+    let language_submenu = SubmenuBuilder::new(app, t.language_menu)
+        .item(&lang_system)
+        .item(&lang_sep)
+        .item(&lang_de)
+        .item(&lang_en)
+        .item(&lang_fr)
+        .item(&lang_es)
+        .item(&lang_pl)
+        .item(&lang_ru)
+        .build()?;
     let view = menu.items()?.into_iter().find_map(|item| {
         let submenu = item.as_submenu()?;
         (submenu.text().ok()? == "View").then(|| submenu.clone())
     });
     match view {
-        Some(view) => view.insert(&scheme, 0)?,
-        None => menu.append(&SubmenuBuilder::new(app, "View").item(&scheme).build()?)?,
+        Some(view) => {
+            view.set_text(t.view_menu)?;
+            view.insert_items(&[&scheme, &language_submenu], 0)?;
+        }
+        None => menu.append(
+            &SubmenuBuilder::new(app, t.view_menu)
+                .item(&scheme)
+                .item(&language_submenu)
+                .build()?,
+        )?,
     }
     // Prompt 021: Help → Keyboard Shortcuts… (the editor); its accelerator follows the keymap too.
     let shortcuts = MenuItem::with_id(
         app,
         MENU_SHORTCUTS,
-        "Keyboard Shortcuts…",
+        t.shortcuts,
         true,
         Some("CmdOrCtrl+Shift+K"),
     )?;
@@ -412,17 +550,15 @@ fn build_menu<R: tauri::Runtime>(app: &tauri::AppHandle<R>) -> tauri::Result<Men
         (submenu.text().ok()? == "Help").then(|| submenu.clone())
     });
     // Asks GitHub for the latest release; no accelerator by default.
-    let check_update = MenuItem::with_id(
-        app,
-        MENU_CHECK_UPDATE,
-        "Check for Updates…",
-        true,
-        None::<&str>,
-    )?;
+    let check_update =
+        MenuItem::with_id(app, MENU_CHECK_UPDATE, t.check_update, true, None::<&str>)?;
     match help {
-        Some(help) => help.insert_items(&[&shortcuts, &check_update], 0)?,
+        Some(help) => {
+            help.set_text(t.help_menu)?;
+            help.insert_items(&[&shortcuts, &check_update], 0)?;
+        }
         None => menu.append(
-            &SubmenuBuilder::new(app, "Help")
+            &SubmenuBuilder::new(app, t.help_menu)
                 .item(&shortcuts)
                 .item(&check_update)
                 .build()?,

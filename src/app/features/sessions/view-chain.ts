@@ -2,6 +2,7 @@
  * Filter tabs (prompt 013): a filter opened as a tab of its own shows the result of its parent tab and filters
  * further. Pure logic for names of the chain, the limit per file, where a new tab goes and what closing does.
  */
+import { tr } from '../../core/i18n/i18n';
 import { Level, SearchMode, SearchQuery } from '../../core/log/log.models';
 import { ALL_LEVELS, describeLevels, sameLevels } from './filter-logic';
 import { FilterGroupNode, describeTree } from './filter-tree';
@@ -76,7 +77,7 @@ export function viewsOf<T extends TabRef>(tabs: readonly T[], sessionId: number)
 /** Why no further filter tab can open for this file, or null. */
 export function viewLimitReason(tabs: readonly TabRef[], sessionId: number): string | null {
   return viewsOf(tabs, sessionId).length >= MAX_VIEWS
-    ? `Höchstens ${MAX_VIEWS} Tabs je Datei, zuerst einen Filter-Tab schließen`
+    ? tr('session.viewLimit', { max: MAX_VIEWS })
     : null;
 }
 

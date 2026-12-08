@@ -1,3 +1,4 @@
+import { TranslationKey, actionLabel, tr } from '../i18n/i18n';
 import { ACTION_IDS, ActionId, ActionScope, actionDef, isActionId } from './action-catalog';
 import linux from './keymaps/linux.json';
 import macos from './keymaps/macos.json';
@@ -13,19 +14,19 @@ export type RawBindings = Readonly<Record<string, unknown>>;
 export const DEFAULT_KEYMAPS: Readonly<Record<Platform, RawBindings>> = { macos, windows, linux };
 
 /** Taken by the system or the native application menu on this OS: never bound. */
-const RESERVED: Readonly<Record<Platform, Readonly<Record<string, string>>>> = {
+const RESERVED: Readonly<Record<Platform, Readonly<Record<string, TranslationKey>>>> = {
   macos: {
-    'Mod+Q': 'Beenden im macOS-Menü',
-    'Mod+H': 'Ausblenden im macOS-Menü',
-    'Mod+Alt+H': 'Andere ausblenden im macOS-Menü',
-    'Mod+M': 'Im Dock ablegen im macOS-Menü',
-    'Mod+Ctrl+F': 'Vollbild im macOS-Menü',
-    'Mod+Tab': 'Programmwechsel von macOS',
-    'Mod+Shift+Tab': 'Programmwechsel von macOS',
-    'Mod+Space': 'Spotlight von macOS',
+    'Mod+Q': 'keymap.reserved.macQuit',
+    'Mod+H': 'keymap.reserved.macHide',
+    'Mod+Alt+H': 'keymap.reserved.macHideOthers',
+    'Mod+M': 'keymap.reserved.macMinimize',
+    'Mod+Ctrl+F': 'keymap.reserved.macFullscreen',
+    'Mod+Tab': 'keymap.reserved.macAppSwitch',
+    'Mod+Shift+Tab': 'keymap.reserved.macAppSwitch',
+    'Mod+Space': 'keymap.reserved.macSpotlight',
   },
-  windows: { 'Alt+F4': 'Fenster schließen', 'Alt+Tab': 'Programmwechsel' },
-  linux: { 'Alt+F4': 'Fenster schließen', 'Alt+Tab': 'Programmwechsel' },
+  windows: { 'Alt+F4': 'keymap.reserved.closeWindow', 'Alt+Tab': 'keymap.reserved.appSwitch' },
+  linux: { 'Alt+F4': 'keymap.reserved.closeWindow', 'Alt+Tab': 'keymap.reserved.appSwitch' },
 };
 
 /** Edit keys of text fields: an action acting in text fields must not take them. */
@@ -45,13 +46,14 @@ export function reservedReason(
   platform: Platform,
 ): string | null {
   const own = RESERVED[platform][shortcut];
-  if (own) return own;
+  if (own) return tr(own);
   if (scope !== 'view' && TEXT_FIELD_KEYS.includes(shortcut)) {
-    return 'Bearbeiten in Eingabefeldern';
+    return tr('keymap.reserved.textEdit');
   }
   const strokes = parseShortcut(shortcut, platform);
-  if (scope === 'field' && strokes?.some(typesText))
-    return 'würde im Suchfeld das Tippen verhindern';
+  if (scope === 'field' && strokes?.some(typesText)) {
+    return tr('keymap.reserved.fieldTyping');
+  }
   return null;
 }
 
@@ -68,7 +70,7 @@ export interface ResolvedKeymap {
   readonly problems: readonly string[];
 }
 
-const label = (id: ActionId) => actionDef(id).label;
+const label = (id: ActionId) => actionLabel(id);
 
 /**
  * Defaults + user override: an override entry replaces the list of that action (`[]` = no shortcut), so new
@@ -84,22 +86,29 @@ export function resolveKeymap(
   const show = (s: string) => formatShortcut(s, platform);
   const normalise = (id: ActionId, list: unknown, own: boolean): string[] => {
     const out: string[] = [];
-    const where = own ? 'eigene Belegung' : 'Vorgabe';
+    const where = own ? tr('keymap.whereOwn') : tr('keymap.whereDefault');
     if (!Array.isArray(list)) {
-      problems.push(`„${label(id)}“ (${where}): keine Liste von Kürzeln, übergangen.`);
+      problems.push(tr('keymap.problem.notList', { label: label(id), where }));
       return out;
     }
     for (const raw of list.slice(0, 8)) {
       const c = typeof raw === 'string' ? canonicalShortcut(raw, platform) : null;
       if (c === null) {
         problems.push(
-          `„${String(raw).slice(0, 40)}“ ist kein gültiges Kürzel (${label(id)}, ${where}).`,
+          tr('keymap.problem.invalid', {
+            raw: String(raw).slice(0, 40),
+            label: label(id),
+            where,
+          }),
         );
         continue;
       }
       const why = reservedReason(c, actionDef(id).scope, platform);
-      if (why) problems.push(`${show(c)} für „${label(id)}“ ist reserviert: ${why}.`);
-      else if (!out.includes(c)) out.push(c);
+      if (why) {
+        problems.push(
+          tr('keymap.problem.reserved', { shortcut: show(c), label: label(id), reason: why }),
+        );
+      } else if (!out.includes(c)) out.push(c);
     }
     return out;
   };
@@ -107,12 +116,12 @@ export function resolveKeymap(
   const merged = new Map<ActionId, string[]>(ACTION_IDS.map((id) => [id, []]));
   for (const [id, list] of Object.entries(defaults)) {
     if (isActionId(id)) merged.set(id, normalise(id, list, false));
-    else problems.push(`Unbekannte Aktion „${id}“ in der Vorgabe.`);
+    else problems.push(tr('keymap.problem.unknownDefault', { id }));
   }
   const overridden = new Set<ActionId>();
   for (const [id, list] of Object.entries(override)) {
     if (!isActionId(id)) {
-      problems.push(`Unbekannte Aktion „${id.slice(0, 64)}“ in der eigenen Belegung, übergangen.`);
+      problems.push(tr('keymap.problem.unknownOwn', { id: id.slice(0, 64) }));
       continue;
     }
     merged.set(id, normalise(id, list, true));
@@ -131,7 +140,13 @@ export function resolveKeymap(
       const owners = lookup.get(s) ?? [];
       const rival = owners.find((o) => scopesOverlap(actionDef(o).scope, scope));
       if (rival) {
-        problems.push(`${show(s)} gehört „${label(rival)}“, „${label(id)}“ verliert es.`);
+        problems.push(
+          tr('keymap.problem.conflict', {
+            shortcut: show(s),
+            rival: label(rival),
+            label: label(id),
+          }),
+        );
         continue;
       }
       lookup.set(s, [...owners, id]);
@@ -143,7 +158,7 @@ export function resolveKeymap(
   for (const s of [...lookup.keys()]) {
     const first = s.split(' ')[0];
     if (s.includes(' ') && lookup.has(first)) {
-      problems.push(`${show(first)} allein verdeckt den Akkord ${show(s)}.`);
+      problems.push(tr('keymap.problem.chordShadow', { first: show(first), chord: show(s) }));
     }
   }
   return { bindings: Object.fromEntries(merged) as unknown as Bindings, lookup, problems };

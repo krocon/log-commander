@@ -12,6 +12,7 @@ import {
   viewChild,
 } from '@angular/core';
 import type uPlot from 'uplot';
+import { activeLocale, tr } from '../../core/i18n/i18n';
 import {
   ChartData,
   PanelKind,
@@ -77,7 +78,7 @@ function tokens(): {
       tabindex="0"
       role="application"
       [attr.aria-label]="ariaLabel()"
-      aria-roledescription="Diagramm"
+      [attr.aria-roledescription]="tr('dashboard.chart.roleDesc')"
       [attr.data-kind]="kind()"
       [attr.data-points]="data().x.length"
       [attr.data-series]="seriesLabels()"
@@ -96,13 +97,13 @@ function tokens(): {
             aria-hidden="true"
             (click)="onPieClick($event)"
           ></canvas>
-          <ul class="rc-legend" aria-label="Anteile">
+          <ul class="rc-legend" [attr.aria-label]="tr('dashboard.chart.pieAria')">
             @for (slice of slices(); track slice.label; let i = $index) {
               <li>
                 <button
                   type="button"
                   [class.current]="i === selected()"
-                  [title]="slice.splitValue === null ? '' : 'Als Filter setzen'"
+                  [title]="slice.splitValue === null ? '' : tr('dashboard.chart.setAsFilter')"
                   [disabled]="slice.splitValue === null"
                   (click)="pickSlice(i)"
                 >
@@ -216,6 +217,7 @@ export class ReportChartComponent implements OnDestroy {
   readonly kind = input.required<PanelKind>();
   readonly pick = output<ChartPick>();
 
+  protected readonly tr = tr;
   private readonly host = viewChild.required<ElementRef<HTMLDivElement>>('host');
   private readonly pieCanvas = viewChild<ElementRef<HTMLCanvasElement>>('pie');
   protected readonly ready = signal(false);
@@ -231,7 +233,11 @@ export class ReportChartComponent implements OnDestroy {
   protected readonly ariaLabel = computed(() => {
     const d = this.data();
     const names = d.series.map((s) => s.label).join(', ');
-    return `${d.series.length} Reihen (${names}), ${d.x.length} Punkte. Pfeiltasten wählen einen Punkt, Enter springt ins Log.`;
+    return tr('dashboard.chart.ariaLabel', {
+      series: d.series.length,
+      names,
+      points: d.x.length,
+    });
   });
 
   private plot: uPlot | null = null;
@@ -244,6 +250,7 @@ export class ReportChartComponent implements OnDestroy {
     effect(() => {
       const data = this.data();
       const kind = this.kind();
+      activeLocale();
       this.selected.set(-1);
       void this.draw(data, kind);
     });
@@ -375,7 +382,7 @@ export class ReportChartComponent implements OnDestroy {
 
     const series: uPlot.Series[] = [
       {
-        label: time ? 'Zeit' : data.axisColumn,
+        label: time ? tr('dashboard.chart.timeAxis') : data.axisColumn,
         value: (_u, v) =>
           v === null || v === undefined ? '–' : time ? formatTime(v) : (data.categories[v] ?? ''),
       },

@@ -1,14 +1,16 @@
-# Farben und Farbschemata
+# Colours and Colour Schemes
 
-Log Commander hat **17 Farbschemata**: die Basis **dark** und **light** und 15 Schemata nach bekannten Editor-Themes
-(Prompt 020). Man wählt sie in einer Galerie mit Vorschaubildern („◐“ in der Toolbar, Ansicht ▸ Colour Scheme…,
-`Cmd/Ctrl+Alt+T`, Einstellungen ▸ „Farbschema wählen …“). Die Level-Farben lassen sich zusätzlich in den
-Einstellungen anpassen, sie liegen über jedem Schema. Alle Farben sind Design-Tokens; Komponenten verwenden nur
-`var(--…)`, nie feste Farbwerte.
+> **[English](themes.md)** · [Deutsch](de/themes.md) · [Français](fr/themes.md) · [Español](es/themes.md) · [Polski](pl/themes.md) · [Русский](ru/themes.md)
 
-![Farbschema-Galerie](screenshots/scheme-picker.png)
+Log Commander ships with **17 colour schemes**: the **dark** and **light** base schemes plus 15 schemes modelled after
+well-known editor themes (prompt 020). They are chosen from a gallery with live previews (“◐” in the toolbar, View ▸
+Colour Scheme…, `Cmd/Ctrl+Alt+T`, Settings ▸ “Choose colour scheme…”). Level colours can additionally be customised in
+the settings; they sit on top of every scheme. All colours are design tokens — components only use `var(--…)`, never
+hard-coded colour values.
 
-## Aufbau
+![Colour scheme gallery](screenshots/scheme-picker.png)
+
+## Structure
 
 ```css
 /* src/styles.css */
@@ -20,221 +22,223 @@ Einstellungen anpassen, sie liegen über jedem Schema. Alle Farben sind Design-T
 :root[data-theme='light'] { --bg-app: #fbfbfc; … }
 /* @end */
 
-:root { --font-ui: …; --font-mono: …; --radius: 5px; }   /* ohne Farbe, gilt für beide */
+:root { --font-ui: …; --font-mono: …; --radius: 5px; }   /* non-colour, shared by both */
 ```
 
-- **`src/styles.css` ist die Quelle für dark und light.** dark ist der Grundwert auf `:root`, light überschreibt ihn über
-  `data-theme='light'`. Jeder Farb-Token steht in **beiden** Blöcken als sechsstelliger Hex-Wert.
-- **Alle anderen Schemata** liegen als JSON in `src/app/core/theme/themes/<id>.json` (`{ id, name, dark, tokens }`)
-  und enthalten nur, was von der Basis ihrer Helligkeit abweicht. Ein vergessener Token ist also nie leer.
-- `themes/dark.json` und `themes/light.json` sind die Basis als Werte fürs Frontend (Vorschaubilder, Prüfung). Sie werden
-  nicht von Hand gepflegt: `npm run contrast -- --write-base` schreibt sie aus `styles.css`, `npm run contrast` bricht ab,
-  wenn sie abweichen.
-- **Katalog** `src/app/core/theme/tokens.ts`: jeder Token mit Gruppe, deutschem Namen und Art (`color`, `font`). Die
-  Farb-Tokens sind genau die der `@theme`-Blöcke (Test). `--font-ui` und `--font-mono` darf ein Schema ändern (Matrix und
-  Amber: Monospace überall).
-- Die GuiExpert Table der Log-Ansicht bekommt ihre Farben über `--ge-table-*` in `log-table-view.css`, und zwar nur als
-  `var(--token)` oder `transparent` (Test in `scripts/theme-from-fnf.test.mjs`). Sie folgt damit jedem Schema; die
-  eigene CSS der Tabelle ist nicht eingebunden.
+- **`src/styles.css` is the source of truth for dark and light.** dark is the base value on `:root`; light overrides it
+  via `data-theme='light'`. Every colour token appears in **both** blocks as a six-digit hex value.
+- **All other schemes** live as JSON files in `src/app/core/theme/themes/<id>.json` (`{ id, name, dark, tokens }`) and
+  contain only what differs from the base of their polarity. A forgotten token is therefore never empty.
+- `themes/dark.json` and `themes/light.json` expose the base values to the frontend (preview thumbnails, contrast
+  checks). They are not edited by hand: `npm run contrast -- --write-base` generates them from `styles.css`, and
+  `npm run contrast` fails if they diverge.
+- **Catalogue** `src/app/core/theme/tokens.ts`: every token with its group, display name and kind (`color`, `font`). The
+  colour tokens match the `@theme` blocks exactly (enforced by tests). A scheme may override `--font-ui` and
+  `--font-mono` (Matrix and Amber use monospace everywhere).
+- The GuiExpert Table of the log view receives its colours via `--ge-table-*` in `log-table-view.css`, exclusively as
+  `var(--token)` or `transparent` (tested in `scripts/theme-from-fnf.test.mjs`). It therefore follows every scheme; the
+  table's own stylesheet is not included.
 
-## Auswahl und Anwendung
+## Selection and Application
 
-Einstellung `themeSelection` = `{ mode: 'system' | 'fixed', theme, light, dark }` (Vorgabe: System folgen mit light und
-dark). „System folgen“ nimmt je ein wählbares helles und dunkles Schema. Die alte Einstellung `theme`
-(`system`/`dark`/`light`) wird in `mergeSettings` übernommen: `system` → System folgen, `dark`/`light` → fest.
+Setting `themeSelection` = `{ mode: 'system' | 'fixed', theme, light, dark }` (default: follow system with light and
+dark). “Follow system” uses a selectable light scheme and dark scheme. The legacy `theme` setting
+(`system`/`dark`/`light`) is migrated in `mergeSettings`: `system` → follow system, `dark`/`light` → fixed.
 
-Der `ThemeService` (`core/theme/theme.service.ts`) bringt das Schema auf den Bildschirm:
+`ThemeService` (`core/theme/theme.service.ts`) applies the scheme to the screen:
 
-- `data-theme` und `color-scheme` auf `<html>` nach `dark` des Schemas, `meta theme-color` = `--bg-app`.
-- Die Tokens des Schemas (nur Abweichungen, nur Katalog-Tokens mit gültigem Wert) inline per `style.setProperty`;
-  was das vorige Schema gesetzt hat und das neue nicht, wird entfernt. dark und light setzen nichts inline.
-- Darüber die eigenen Level-Farben (`colorOverrides`), auch in der Vorschau des Pickers.
-- **Fensterrahmen:** Command `set_window_chrome(color, dark)` setzt Hintergrund (`--bg-app`, nur `#rrggbb`) und
-  Erscheinungsbild des Fensters. Beim festen Schema wird das Erscheinungsbild erzwungen, bei „System folgen“ bleibt es
-  beim System (`dark = null`): Es bestimmt unter macOS auch `prefers-color-scheme` der WebView, ein erzwungenes würde dem
-  System nicht mehr folgen.
-- **Start ohne Blitz:** Das Fenster startet unsichtbar (`"visible": false`), der erste `set_window_chrome` nach dem Laden
-  der Einstellungen zeigt es, spätestens nach 1 s zeigt Rust es von selbst. `tauri-plugin-window-state` stellt
-  „sichtbar“ deshalb nicht wieder her.
-- **Laden bei Bedarf:** Die Schemata sind ein eigener Chunk (~33 KB), der Startbundle kennt nur ihre Ids und Helligkeit
-  (`BUILT_IN_DARK` in `theme.models.ts`, Test gegen die Dateien). dark und light brauchen nichts zu laden.
-- Canvas-Teile (Overview Ruler, Zeitstrahl, Dashboard) lesen Farben per `getComputedStyle` und zeichnen über einen
-  `MutationObserver` auf `data-theme` und `style` von `<html>` neu. Jede Änderung oben, auch die Vorschau, berührt eins
-  davon.
+- `data-theme` and `color-scheme` on `<html>` according to the scheme's `dark` flag, `meta theme-color` = `--bg-app`.
+- The scheme's tokens (overrides only, only catalogue tokens with valid values) inline via `style.setProperty`; anything
+  set by the previous scheme and absent in the new one is removed. dark and light set nothing inline.
+- Custom level colours (`colorOverrides`) are applied on top, including in the picker preview.
+- **Window frame:** command `set_window_chrome(color, dark)` sets the background (`--bg-app`, `#rrggbb` only) and window
+  appearance. For a fixed scheme the appearance is forced; for “Follow system” it stays with the OS (`dark = null`),
+  because on macOS it also governs the WebView's `prefers-color-scheme` — forcing it would stop it from following the
+  system.
+- **Flash-free startup:** the window starts hidden (`"visible": false`); the first `set_window_chrome` after settings
+  load shows it, and Rust shows it automatically after at most 1 s as a fallback. `tauri-plugin-window-state` therefore
+  does not restore visibility.
+- **On-demand loading:** the schemes form a separate lazy chunk (~33 KB); the initial bundle only knows their IDs and
+  polarity (`BUILT_IN_DARK` in `theme.models.ts`, verified against the JSON files by tests). dark and light load nothing
+  extra.
+- Canvas widgets (Overview Ruler, Timeline, Dashboard) read colours via `getComputedStyle` and redraw via a
+  `MutationObserver` on `data-theme` and `style` of `<html>`. Every change above, including live preview, touches one of
+  them.
 
 ### Picker
 
-`features/themes/theme-picker.ts`: Raster aus Karten (`listbox` mit `aria-activedescendant`), „System folgen“ zuerst
-(geteiltes Bild aus hellem und dunklem Schema, darunter zwei Auswahlfelder), dann die dunklen, dann die hellen Schemata.
-Filter nach Wörtern im Namen und „hell“/„dunkel“, Zähler als `role="status"`. Pfeiltasten und Zeiger zeigen ein Schema
-sofort (Vorschau), `Enter`/OK behält es, `Esc`/Abbrechen/× kehren zurück. Pfeil hoch aus der ersten Reihe geht ins
-Filterfeld, Tippen im Raster filtert. Sind eigene Level-Farben aktiv, sagt ein Hinweis, dass sie über jedem Schema
-liegen. Die Vorschaubilder (`theme-thumb.ts`) zeichnen ein Mini-Log nur aus den Tokens: Toolbar-Streifen, Gutter,
-TRACE, INFO mit Zeit und Zahl, eine gewählte Zeile mit Treffer, WARN, ERROR mit Rand, DEBUG, FATAL und die Statusleiste.
-Nur aufgelöste `#rrggbb` gelangen als `--thumb-*` in den Stil der Karte.
+`features/themes/theme-picker.ts`: grid of cards (`listbox` with `aria-activedescendant`), “Follow system” first (split
+thumbnail of the chosen light and dark schemes with two selectors underneath), followed by the dark schemes and then the
+light schemes. Filter by words in the name or by “light”/“dark”, with a live count (`role="status"`). Arrow keys and
+pointer hover preview a scheme immediately, `Enter`/OK keeps it, `Esc`/Cancel/× reverts. Pressing Up from the first row
+moves focus to the filter input; typing in the grid filters directly. When custom level colours are active, a notice
+explains that they sit on top of every scheme. The preview thumbnails (`theme-thumb.ts`) draw a mini log solely from
+the tokens: toolbar strip, gutter, TRACE, INFO with timestamp and number, a selected line with a search match, WARN,
+ERROR with left border, DEBUG, FATAL and the status bar. Only resolved `#rrggbb` values reach the card styles as
+`--thumb-*`.
 
 ## Tokens
 
-| Gruppe | Tokens | Wofür |
+| Group | Tokens | Purpose |
 |---|---|---|
-| Flächen | `--bg-app`, `--bg-panel`, `--bg-raised`, `--bg-hover`, `--bg-gutter`, `--border` | Fenster, Leisten, Menüs, Hover, Zeilennummern, Linien |
-| Text | `--text`, `--text-dim` | Normaler und gedämpfter Text |
-| Akzent und Status | `--accent`, `--accent-text`, `--danger`, `--ok` | Fokus, aktive Elemente, Primär-Button, Fehler, Erfolg |
-| Auswahl und Treffer | `--row-selected`, `--hit-bg`, `--hit-text`, `--hit-current-bg`, `--hit-current-text` | Gewählter Eintrag, Suchtreffer, aktueller Treffer |
-| Level | `--lv-<level>-fg`, `--lv-<level>-bg` für `trace`, `debug`, `info`, `warn`, `error`, `fatal`, `unknown`; dazu `--lv-info-badge`, `--lv-error-edge` | Zeilenfarbe je Level, Markierung am Zeilenrand |
-| Inline-Tokens | `--tok-time`, `--tok-number`, `--tok-string`, `--tok-id`, `--tok-url` | Hervorhebung in der Zeile (`highlight.ts`), JSON/XML im Detail-Panel |
-| Splitter | `--splitter-bg`, `--splitter-grip`, `--splitter-hover-bg` | Leiste, Griff in der Mitte, Hover/Ziehen (`shared/splitter.ts`) |
-| Quellen (Merge) | `--src-1` … `--src-8`, Klasse `src-N` setzt `--src` | Streifen im Zeilenrand, Chips, Dialog, Baum und Statistik (Prompt 006) |
-| Overview Ruler | `--ruler-bg`, `--ruler-band`, `--ruler-band-edge`, `--ruler-fatal`, `--ruler-error`, `--ruler-warn`, `--ruler-bookmark`, `--ruler-selection` | Leiste rechts (Prompt 007) |
-| Notizen | `--note` | Stift im Gutter, Raute im Ruler, Symbol im Detail-Panel (Prompt 015) |
-| Zeitstrahl | `--tl-all`, `--tl-gap` (dazu Ruler-Tokens, `--accent`, `--text-dim`) | Streifen über dem Log (Prompt 014) |
-| Dashboard | `--chart-1` … `--chart-8`, `--chart-lv-<level>`, `--chart-grid` | Reihen, Reihen je Level, Gitterlinien (Prompt 012) |
-| Schrift | `--font-ui`, `--font-mono` | Je Schema änderbar (nur Familiennamen) |
+| Surfaces | `--bg-app`, `--bg-panel`, `--bg-raised`, `--bg-hover`, `--bg-gutter`, `--border` | Window, bars, menus, hover, line numbers, dividers |
+| Text | `--text`, `--text-dim` | Primary and muted text |
+| Accent and status | `--accent`, `--accent-text`, `--danger`, `--ok` | Focus, active elements, primary button, errors, success |
+| Selection and matches | `--row-selected`, `--hit-bg`, `--hit-text`, `--hit-current-bg`, `--hit-current-text` | Selected entry, search hits, current hit |
+| Levels | `--lv-<level>-fg`, `--lv-<level>-bg` for `trace`, `debug`, `info`, `warn`, `error`, `fatal`, `unknown`; plus `--lv-info-badge`, `--lv-error-edge` | Line colour per level, left-edge marker |
+| Inline tokens | `--tok-time`, `--tok-number`, `--tok-string`, `--tok-id`, `--tok-url` | In-line highlighting (`highlight.ts`), JSON/XML in the detail panel |
+| Splitter | `--splitter-bg`, `--splitter-grip`, `--splitter-hover-bg` | Divider bar, centre grip, hover/drag state (`shared/splitter.ts`) |
+| Sources (merge) | `--src-1` … `--src-8`, class `src-N` sets `--src` | Gutter stripe, chips, dialog, tree and statistics (prompt 006) |
+| Overview Ruler | `--ruler-bg`, `--ruler-band`, `--ruler-band-edge`, `--ruler-fatal`, `--ruler-error`, `--ruler-warn`, `--ruler-bookmark`, `--ruler-selection` | Bar on the right (prompt 007) |
+| Notes | `--note` | Pencil in the gutter, diamond on the ruler, icon in the detail panel (prompt 015) |
+| Timeline | `--tl-all`, `--tl-gap` (plus ruler tokens, `--accent`, `--text-dim`) | Strip above the log (prompt 014) |
+| Dashboard | `--chart-1` … `--chart-8`, `--chart-lv-<level>`, `--chart-grid` | Series, per-level series, grid lines (prompt 012) |
+| Typography | `--font-ui`, `--font-mono` | Customisable per scheme (font family names only) |
 
-Alle Zellen einer Zeile tragen die Klasse `lv-<LEVEL>` (`table-logic.ts`), `log-table-view.css` setzt daraus Vorder- und
-Hintergrund. FATAL ist als einziges Level eine kräftige Fläche, ERROR und WARN haben eine getönte Fläche und ERROR eine
-Markierung am Rand. Filter-Tabs (Prompt 013), Kopfzeile und Spaltenmenü (009), Detail-Panel (004) und Seitenleiste (005)
-nutzen vorhandene Tokens.
+Every cell of a line carries the class `lv-<LEVEL>` (`table-logic.ts`), from which `log-table-view.css` sets foreground
+and background. FATAL is the only level with a solid fill; ERROR and WARN use a tinted background and ERROR adds a
+left-edge bar. Filter tabs (prompt 013), header and column menu (009), detail panel (004) and sidebar (005) all reuse
+existing tokens.
 
-## Kontrast (WCAG AA)
+## Contrast (WCAG AA)
 
-Die Paare stehen in **einer** Datei: `src/app/core/theme/contrast-pairs.json`, je Paar `[Vordergrund, Hintergrund,
-Schwelle]` – 32 Textpaare mit 4,5:1 und 83 Grafikpaare mit 3:1 (WCAG 1.4.11). Seit Prompt 020 neu: `--accent` auf
-`--bg-panel` und `--lv-error-edge` auf `--lv-error-bg` (beide 3:1).
+All checked pairs live in **one** file: `src/app/core/theme/contrast-pairs.json`, each as `[foreground, background,
+threshold]` — 32 text pairs at 4.5:1 and 83 graphical pairs at 3:1 (WCAG 1.4.11). Added in prompt 020: `--accent` on
+`--bg-panel` and `--lv-error-edge` on `--lv-error-bg` (both 3:1).
 
-- `npm run contrast` (`scripts/check-contrast.mjs`, erster Schritt von `npm run check`) prüft dark und light aus
-  `styles.css` und **jedes** Schema in `themes/`, ergänzt aus seiner Basis. Die Ausgabe nennt Schema, Paar und Wert
-  (`matrix: --text-dim on --bg-panel = 3.80 (below 4.5)`). Außerdem: dark/light gleich `styles.css`, nur Katalog-Tokens,
-  Farben nur als `#rrggbb` oder `var(--token)`. `--dir <ordner>` prüft einen anderen Ordner (Test mit dem absichtlich
-  schlechten Schema in `scripts/fixtures/bad-scheme/`).
-- Dieselbe Prüfung läuft als Vitest (`builtin-themes.spec.ts`) über `checkContrast` aus `theme-logic.ts`, die auch ein
-  späterer Editor und Import nutzen.
-- Inhalt der Paare: alle Level-Paare, Text auf Flächen und Auswahl, Treffer, Inline-Tokens auf dem Log und im
-  Detail-Panel, `--accent-text` auf `--accent`, `--danger` auf `--bg-panel`, Achsentext des Zeitstrahls; als Grafik der
-  Griff der Splitter, Level-Punkte der Statistik, Quellfarben gegen Gutter, Auswahl, Panel und Menüs, alle Marken des
-  Ruler gegen Fläche und Band, Säulen und Ausfall des Zeitstrahls, Notizen, Reihen des Dashboards. Gitterlinien
-  (`--chart-grid`) sind Zierde und werden nicht geprüft.
-- Wird ein neues Vordergrund/Hintergrund-Paar gebraucht, gehört es in `contrast-pairs.json`. Ein Token ohne Paar wird
-  nicht geprüft.
-- Farbe ist nie die einzige Information: Level steht als Wort in der Zeile, Quellen mit Namen, Zustände mit Text oder
-  Symbol, Dashboard-Reihen in der Legende.
-- Schemata erfüllen den Kontrast **ohne Korrektur zur Laufzeit**. Wo eine Farbe des Originals zu schwach ist, wurde sie
-  einmal beim Erzeugen angepasst (siehe unten).
+- `npm run contrast` (`scripts/check-contrast.mjs`, first step of `npm run check`) verifies dark and light from
+  `styles.css` and **every** scheme in `themes/`, completed from its base. Output names the scheme, pair and ratio
+  (`matrix: --text-dim on --bg-panel = 3.80 (below 4.5)`). It also checks that dark/light match `styles.css`, only
+  catalogue tokens are used, and colours are `#rrggbb` or `var(--token)` only. `--dir <folder>` checks another directory
+  (tested with the deliberately failing scheme in `scripts/fixtures/bad-scheme/`).
+- The exact same check runs under Vitest (`builtin-themes.spec.ts`) via `checkContrast` in `theme-logic.ts`, which a
+  future editor and import will also reuse.
+- What the pairs cover: all level pairs, text on surfaces and selection, search matches, inline tokens on the log and in
+  the detail panel, `--accent-text` on `--accent`, `--danger` on `--bg-panel`, timeline axis text; as graphical elements:
+  splitter grip, statistics level dots, source colours against gutter, selection, panel and menus, all ruler markers
+  against surface and band, timeline bars and outage hatching, notes, and dashboard series. Grid lines (`--chart-grid`)
+  are decorative and not tested.
+- Whenever a new foreground/background pair is introduced, add it to `contrast-pairs.json`. A token without a pair is
+  not checked.
+- Colour is never the sole means of conveying information: levels appear as words in the line, sources carry names,
+  states use text or icons, and dashboard series have a legend.
+- Schemes satisfy WCAG AA **without runtime adjustment**. Wherever a colour from an original theme was too weak, it was
+  adjusted once during generation (see below).
 
-## Eigene Level-Farben
+## Custom Level Colours
 
-In den Einstellungen lassen sich die Tokens aus `COLOR_TOKENS` (`settings.models.ts`) überschreiben: Text, Hintergrund,
-Badge und Rand der Level. Gespeichert wird `colorOverrides` (Token-Name ohne `--` → Farbe), der `ThemeService` setzt sie
-über das Schema.
+In the settings, tokens from `COLOR_TOKENS` (`settings.models.ts`) can be overridden: text, background, badge and edge
+for log levels. Stored in `colorOverrides` (token name without `--` → colour), applied by `ThemeService` on top of the
+active scheme.
 
-- Nur Tokens mit Präfix `lv-` und nur reine Farben (`#hex`, `rgb()`, `hsl()`); alles andere verwirft schon
+- Only tokens with the `lv-` prefix and pure colours (`#hex`, `rgb()`, `hsl()`); everything else is rejected already in
   `mergeSettings`.
-- Overrides gelten für **jedes** Schema und werden nicht auf Kontrast geprüft, es ist die Wahl des Nutzers. Der Picker
-  weist darauf hin, wenn welche aktiv sind.
-- „Farben zurücksetzen“ leert `colorOverrides`, danach gelten wieder die Werte des Schemas.
+- Overrides apply to **every** scheme and are not contrast-checked — they reflect the user's explicit choice. The picker
+  displays a notice whenever overrides are active.
+- “Reset colours” clears `colorOverrides`, restoring the active scheme's values.
 
-## Werte sind Nutzereingaben
+## Values Are User Input
 
-Was per `setProperty` in den Stil gelangt, geht durch `tokenValueOk` (`theme-logic.ts`): nur Katalog-Tokens; Farben nur
-als `#hex`, `rgb()`/`rgba()`, `hsl()`/`hsla()` mit Zahlen oder `var(--…)` auf einen Katalog-Farb-Token ohne Fallback;
-Schriften nur als Liste von Familiennamen. Abgelehnt werden u. a. `url(`, `expression(`, `image(`, `attr(`, `env(`,
-`;`, `{`, `}`, `<`, `>`, `\`, `@`, Steuerzeichen und Werte über 200 Zeichen. Specs mit bösartigen Werten in
-`theme-logic.spec.ts`. Für die eingebauten Schemata ist das doppelt, für einen künftigen Import Pflicht.
+Everything passed to `setProperty` goes through `tokenValueOk` (`theme-logic.ts`): catalogue tokens only; colours only
+as `#hex`, `rgb()`/`rgba()`, `hsl()`/`hsla()` with numeric arguments or `var(--…)` referencing a catalogue colour token
+without a fallback; fonts only as a list of family names. Rejected inputs include `url(`, `expression(`, `image(`,
+`attr(`, `env(`, `;`, `{`, `}`, `<`, `>`, `\`, `@`, control characters and values over 200 characters. Unit tests with
+malicious values live in `theme-logic.spec.ts`. For built-in schemes this is belt-and-suspenders; for future theme
+import it is mandatory.
 
-## Eingebaute Schemata, Herkunft und Lizenz
+## Built-in Schemes, Origin and Licence
 
-Die Schemata entstehen aus den Schemata von files-and-folders (gleicher Autor, MIT), die wiederum Editor-Themes
-nachbilden. Übernommen werden **nur Farbwerte**, keine Dateien der Originale im Build. Farbwerte sind kein schützbares
-Werk; die Herkunft steht hier aus Höflichkeit.
+The schemes are derived from the themes of *files-and-folders* (same author, MIT), which in turn recreate well-known
+editor themes. **Only colour values** are carried over; no files from the originals are shipped in the build. Colour
+values are not copyrightable works; provenance is listed here as a courtesy.
 
-| Id | Name | Original | Lizenz des Originals |
+| Id | Name | Original | Licence of original |
 |---|---|---|---|
-| `one-dark` | One Dark | JetBrains-Plugin „One Dark theme“ von Mark Skelton (nach Atom One Dark) | MIT |
-| `one-dark-vivid` | One Dark Vivid | dasselbe, Variante „Vivid“ | MIT |
-| `true-dark` | True Dark | JetBrains-Theme „True Dark“ von Ahmed Elshaer (`ahmed3elshaer/IntelliJ-True-Black-Theme`) | MIT |
-| `true-black` | True Black | dasselbe, „True Black“ | MIT |
-| `true-light` | True Light | dasselbe, „True Light“ | MIT |
-| `matrix` | Matrix | eigenes Schema von files-and-folders nach einem Screenshot eines grünen VS-Code-Themes | – |
-| `amber` | Amber | Schema „Amber“ aus Marcs Editor *editlicious* (Bernstein-Monitor) | MIT |
-| `solarized-light` | Solarized Light | VS Code „Solarized (light)“ (`microsoft/vscode`), Palette von Ethan Schoonover | MIT |
-| `mystico-c64` | Mystico – C64 | VS-Code-Theme „Mystico C64“ von chibanti (`chibanti/mystico-c64-vscode-theme`) | MIT |
-| `crimson` | Crimson | eigenes Schema von files-and-folders (nach Kursfolien zu Nest.js) | – |
-| `rainglow-bold` | Bold (Rainglow) | Rainglow „bold“ von Dayle Rees (`rainglow/vscode`) | MIT |
-| `rainglow-earthsong` | Earthsong (Rainglow) | Rainglow „earthsong“ von Dayle Rees | MIT |
-| `rainglow-legacy` | Legacy (Rainglow) | Rainglow „legacy“ von Dayle Rees | MIT |
-| `rainglow-heroku` | Heroku (Rainglow) | Rainglow „heroku“ von Dayle Rees | MIT |
-| `rainglow-piggy` | Piggy (Rainglow) | Rainglow „piggy“ von Dayle Rees | MIT |
+| `one-dark` | One Dark | JetBrains plugin “One Dark theme” by Mark Skelton (after Atom One Dark) | MIT |
+| `one-dark-vivid` | One Dark Vivid | Same, “Vivid” variant | MIT |
+| `true-dark` | True Dark | JetBrains theme “True Dark” by Ahmed Elshaer (`ahmed3elshaer/IntelliJ-True-Black-Theme`) | MIT |
+| `true-black` | True Black | Same, “True Black” | MIT |
+| `true-light` | True Light | Same, “True Light” | MIT |
+| `matrix` | Matrix | Original *files-and-folders* scheme inspired by a screenshot of a green VS Code theme | – |
+| `amber` | Amber | “Amber” scheme from Marc's editor *editlicious* (amber CRT monitor) | MIT |
+| `solarized-light` | Solarized Light | VS Code “Solarized (light)” (`microsoft/vscode`), palette by Ethan Schoonover | MIT |
+| `mystico-c64` | Mystico – C64 | VS Code theme “Mystico C64” by chibanti (`chibanti/mystico-c64-vscode-theme`) | MIT |
+| `crimson` | Crimson | Original *files-and-folders* scheme (after Nest.js course slides) | – |
+| `rainglow-bold` | Bold (Rainglow) | Rainglow “bold” by Dayle Rees (`rainglow/vscode`) | MIT |
+| `rainglow-earthsong` | Earthsong (Rainglow) | Rainglow “earthsong” by Dayle Rees | MIT |
+| `rainglow-legacy` | Legacy (Rainglow) | Rainglow “legacy” by Dayle Rees | MIT |
+| `rainglow-heroku` | Heroku (Rainglow) | Rainglow “heroku” by Dayle Rees | MIT |
+| `rainglow-piggy` | Piggy (Rainglow) | Rainglow “piggy” by Dayle Rees | MIT |
 
-Je Schema ein Bild in `docs/screenshots/schemes/<id>.png` (`node scripts/screenshots.mjs --schemes`).
+Each scheme has a screenshot in `docs/screenshots/schemes/<id>.png` (`node scripts/screenshots.mjs --schemes`).
 
-### So entstehen sie
+### How They Are Generated
 
-`scripts/theme-from-fnf.mjs` (Test: `scripts/theme-from-fnf.test.mjs`) arbeitet in zwei Schritten:
+`scripts/theme-from-fnf.mjs` (tested in `scripts/theme-from-fnf.test.mjs`) works in two stages:
 
-1. `node scripts/theme-from-fnf.mjs <fnf-theme.json>` liest ein Schema von files-and-folders und gibt ein **Rezept** aus:
-   die Palette aus seinen Tokens (`var()` aufgelöst). Abbildung: Log-Fläche `--bg-app` ← `--color-list-bg` (die
-   Inhaltsfläche; `--color-bg` ist dort der Fensterrahmen hinter den Panels), `--bg-panel` ← `--color-surface`,
+1. `node scripts/theme-from-fnf.mjs <fnf-theme.json>` reads a *files-and-folders* scheme and outputs a **recipe**: the
+   palette extracted from its tokens (with `var()` resolved). Mapping: log surface `--bg-app` ← `--color-list-bg` (the
+   content surface; `--color-bg` is the outer window frame behind the panels there), `--bg-panel` ← `--color-surface`,
    `--bg-raised` ← `--color-surface-raised`, `--bg-hover` ← `--color-row-hover`, `--border` ← `--color-border`, `--text`
    ← `--color-list-text`, `--text-dim` ← `--color-muted`, `--accent`/`--accent-text` ← `--color-accent*`,
-   `--row-selected` ← `--color-cursor-inactive-bg` (neutral, damit die Level-Farben darauf lesbar bleiben), `--hit-bg`
-   ← `--color-search-hit`, Rot ← `--color-error-text`, kräftiges Rot ← `--color-danger`. Level- und Inline-Farben gibt
-   es dort nicht; sie kommen aus den Farben der Icons, die die Palette des Originals tragen: Warnung aus Gelb
-   (`--color-favorite`), Debug aus Cyan (`--color-symlink-text`), Trace aus dem gedämpften Text, Zahl aus Orange
-   (`--color-icon-archive`), String aus Grün (`--color-icon-executable`), ID aus Violett (`--color-icon-image`), URL aus
-   Blau (`--color-icon-code`), Zeit aus dem gedämpften Text; Quellen und Dashboard-Reihen aus `--color-usage-1…8`.
-2. Die Rezepte stehen in `scripts/theme-recipes.json` und sind von Hand nachbearbeitet (`palette`, optional `set` für
-   einzelne Tokens, `fonts: "mono"`). `node scripts/theme-from-fnf.mjs --all [id] [--verbose]` macht daraus alle Tokens
-   (getönte Flächen für WARN mit 12 % bzw. 10 %, für ERROR mit 14 % bzw. 8 % der Level-Farbe auf dem Log) und **passt
-   einmalig** an: Verfehlt ein Vordergrund sein Paar, wird er schrittweise zu Weiß bzw. Schwarz hin verschoben; ist der
-   Vordergrund selbst die Lesefarbe (`--text`, FATAL-Text), bewegt sich stattdessen der Hintergrund. Tokens aus `set`
-   bewegen sich nie (dann Fehler). Geschrieben wird nur, was von der Basis abweicht. Ein Test hält fest, dass die Dateien
-   genau das sind, was die Rezepte ergeben.
+   `--row-selected` ← `--color-cursor-inactive-bg` (neutral so level colours stay legible on top), `--hit-bg` ←
+   `--color-search-hit`, red ← `--color-error-text`, vivid red ← `--color-danger`. Level and inline colours do not exist
+   there; they are pulled from the icon colours that carry the original palette: warning from yellow (`--color-favorite`),
+   debug from cyan (`--color-symlink-text`), trace from muted text, number from orange (`--color-icon-archive`), string
+   from green (`--color-icon-executable`), ID from violet (`--color-icon-image`), URL from blue (`--color-icon-code`),
+   time from muted text; sources and dashboard series from `--color-usage-1…8`.
+2. Recipes are stored in `scripts/theme-recipes.json` and hand-tuned (`palette`, optional `set` for individual tokens,
+   `fonts: "mono"`). `node scripts/theme-from-fnf.mjs --all [id] [--verbose]` derives all tokens (tinted surfaces for
+   WARN at 12% or 10%, for ERROR at 14% or 8% of the level colour over the log background) and runs a **one-time
+   adjustment**: if a foreground fails its pair, it is nudged step by step towards white or black; if the foreground is
+   itself the reading colour (`--text`, FATAL text), the background moves instead. Tokens listed in `set` never move (a
+   failing pair is an error). Only differences from the base are written. A test guarantees that the generated files
+   match the recipes exactly.
 
-### Abweichungen von den Originalen
+### Deviations from the Originals
 
-Von Hand im Rezept:
+Hand-tuned in the recipe:
 
-- **FATAL** hat überall eine eigene, satte Fläche mit weißem Text statt des oft pastelligen Danger-Tons, der verdunkelt
-  schlammig wurde: One Dark `#be5046`, Vivid `#c2453c`, True Dark/Black `#c62828`, True Light `#c4002a`, Matrix `#c70067`
-  (Badge-Farbe des Bildes), Amber `#b33c0f`, Solarized `#c0281f`, C64 `#883932` (C64-Rot), Crimson `#bb4552`, Rainglow
-  `#ba0e2e`, Piggy `#dd2958`.
-- **Solarized Light:** Text `#4a5d63` (Chrome-Text des Originals) statt base00 `#657b83`, das auf dem Panel `#eee8d5`
-  nur 4,1:1 erreicht.
-- **Crimson:** Log-Fläche `#1c1c21` statt der schieferblauen Liste `#565871` von files-and-folders: Ein Log ist eine
-  Lesefläche, Crimson lebt vom Rot auf fast Schwarz.
-- **Piggy:** Warnung gelb `#e6db74` (das Original-Gelb `--color-favorite` ist ein Rot `#ff453e` und wäre von ERROR nicht
-  zu unterscheiden), Quellen und Reihen mit eigener Folge, sonst fast alles rosa.
-- **Matrix, Amber:** Oberfläche und Log in Monospace.
+- **FATAL** gets its own saturated surface with white text everywhere instead of the often pastel danger tone that
+  turned muddy when darkened: One Dark `#be5046`, Vivid `#c2453c`, True Dark/Black `#c62828`, True Light `#c4002a`,
+  Matrix `#c70067` (badge colour from the screenshot), Amber `#b33c0f`, Solarized `#c0281f`, C64 `#883932` (C64 red),
+  Crimson `#bb4552`, Rainglow `#ba0e2e`, Piggy `#dd2958`.
+- **Solarized Light:** text `#4a5d63` (chrome text of the original) instead of base00 `#657b83`, which only reaches
+  4.1:1 on the `#eee8d5` panel.
+- **Crimson:** log surface `#1c1c21` instead of the slate-blue list `#565871` from *files-and-folders*: a log is a
+  reading surface, and Crimson thrives on red over near-black.
+- **Piggy:** yellow warning `#e6db74` (the original yellow `--color-favorite` is a red `#ff453e` and would be
+  indistinguishable from ERROR), plus a distinct sequence for sources and chart series so not everything is pink.
+- **Matrix, Amber:** monospace for both the UI and the log.
 
-Vom einmaligen Anpassen (Auswahl; vollständig mit `--verbose`):
+From the one-time contrast adjustment (selection; run with `--verbose` for the full list):
 
-- One Dark/Vivid: gedämpfter Text `#adb2bb` statt `#8f96a2` (auf dem Panel), Akzent etwas heller (`#6091f3` bzw.
-  `#6a98f4`, Text auf Akzent und 3:1 auf dem Panel), Fehlertext `#e98b93`.
-- True Dark: Akzent `#a07af7`. True Light: Akzent `#275ccf`, Warnung `#8f5f18`, Grün `#007c43`, URL `#007d81`, Text im
-  aktuellen Treffer dunkel `#1e1e1e` (Weiß auf dem Gelb `#b7791f` reicht nicht).
-- Solarized Light: gedämpfter Text `#4c5b5f`, Warnung `#856400`, Grün `#667600`, Magenta `#c6337a`, Cyan `#1b7a73`,
-  Quellen und Reihen dunkler (für 3:1 auf dem Panel).
-- Mystico – C64: gedämpfter Text `#d2cfe9`, Fehlertext `#ffadbc`. Crimson: Warnung `#b78a2b`.
-- Rainglow: ID- und FATAL-Marke, bei Legacy Zahl `#ff572a`, bei Piggy Akzent `#f98eaa` und URL `#ff6788` etwas
-  heller; dunkle Quellfarben (`--src-8` u. a.) aufgehellt.
-- Bekannte Schwäche: Bei den Rainglow-Schemata sind `--src-1` und `--src-5` (und die Reihen 1/5) gleich, weil die
-  Palette des Originals sie doppelt hat. Die Quelle steht immer als Name daneben.
+- One Dark/Vivid: muted text `#adb2bb` instead of `#8f96a2` (on the panel), slightly brighter accent (`#6091f3` /
+  `#6a98f4` for text on accent and 3:1 on the panel), error text `#e98b93`.
+- True Dark: accent `#a07af7`. True Light: accent `#275ccf`, warning `#8f5f18`, green `#007c43`, URL `#007d81`, dark
+  text `#1e1e1e` on the current match (white on `#b7791f` yellow is insufficient).
+- Solarized Light: muted text `#4c5b5f`, warning `#856400`, green `#667600`, magenta `#c6337a`, cyan `#1b7a73`, darker
+  sources and series (for 3:1 on the panel).
+- Mystico – C64: muted text `#d2cfe9`, error text `#ffadbc`. Crimson: warning `#b78a2b`.
+- Rainglow: ID and FATAL markers, Legacy number `#ff572a`, Piggy accent `#f98eaa` and URL `#ff6788` slightly brighter;
+  dark source colours (`--src-8`, etc.) lightened.
+- Known weakness: in the Rainglow schemes, `--src-1` and `--src-5` (and chart series 1/5) are identical because the
+  original palette duplicates them. The source name is always shown alongside.
 
-## Ein Token hinzufügen
+## Adding a Token
 
-1. In **beide** Blöcke von `src/styles.css` eintragen, mit sinnvollem Wert für dark und light; in `tokens.ts` in den
-   Katalog aufnehmen.
-2. `npm run contrast -- --write-base` (dark.json, light.json).
-3. In `tokensFromPalette` (`scripts/theme-from-fnf.mjs`) ableiten, dann `node scripts/theme-from-fnf.mjs --all`.
-4. Paar in `contrast-pairs.json`, wenn Text oder eine Grafik darauf steht; `npm run contrast`.
-5. Ansehen: `node scripts/screenshots.mjs` (dark, light, Picker, je Schema ein Bild).
-6. Soll der Token als eigene Level-Farbe einstellbar sein: in `COLOR_TOKENS` aufnehmen (Präfix `lv-`).
+1. Add it to **both** blocks of `src/styles.css` with sensible values for dark and light; register it in `tokens.ts`.
+2. Run `npm run contrast -- --write-base` (`dark.json`, `light.json`).
+3. Derive it in `tokensFromPalette` (`scripts/theme-from-fnf.mjs`), then run `node scripts/theme-from-fnf.mjs --all`.
+4. Add a pair in `contrast-pairs.json` whenever text or a graphical element sits on it; run `npm run contrast`.
+5. Inspect visually: `node scripts/screenshots.mjs` (dark, light, picker, one image per scheme).
+6. If the token should be user-configurable as a custom level colour, add it to `COLOR_TOKENS` (`lv-` prefix).
 
-## Ein weiteres Schema
+## Adding Another Scheme
 
-Ein Rezept in `scripts/theme-recipes.json` ergänzen (aus einem files-and-folders-Schema mit
-`node scripts/theme-from-fnf.mjs <datei>` oder von Hand mit derselben Palette), `node scripts/theme-from-fnf.mjs --all`,
-Id und Helligkeit in `BUILT_IN_DARK` (`theme.models.ts`), Import in `builtin-themes.ts`, Herkunft und Lizenz in die
-Tabelle oben, Abweichungen festhalten, Bild mit `node scripts/screenshots.mjs --schemes` und im Sichttest mit
-`npm run demo:log` ansehen. Eigene Schemata (Editor, Import, Export) sind Phase 2 von Prompt 020 und noch offen
-(`docs/roadmap.md`).
+Add a recipe to `scripts/theme-recipes.json` (either extracted from a *files-and-folders* theme via
+`node scripts/theme-from-fnf.mjs <file>` or written by hand with the same palette structure), run
+`node scripts/theme-from-fnf.mjs --all`, add its ID and polarity to `BUILT_IN_DARK` (`theme.models.ts`), import it in
+`builtin-themes.ts`, record its origin and licence in the table above, document any deviations, generate its screenshot
+with `node scripts/screenshots.mjs --schemes`, and inspect it live with `npm run demo:log`. User-defined schemes
+(editor, import, export) are phase 2 of prompt 020 and remain open (`docs/roadmap.md`).

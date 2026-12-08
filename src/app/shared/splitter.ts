@@ -1,4 +1,12 @@
-import { ChangeDetectionStrategy, Component, OnDestroy, input, output } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  OnDestroy,
+  computed,
+  input,
+  output,
+} from '@angular/core';
+import { tr } from '../core/i18n/i18n';
 import { SplitPane, clampSize, dragSize, keySize } from './splitter-logic';
 
 /**
@@ -20,7 +28,7 @@ import { SplitPane, clampSize, dragSize, keySize } from './splitter-logic';
     '[attr.aria-valuenow]': 'size()',
     '[attr.aria-valuemin]': 'min()',
     '[attr.aria-valuemax]': 'max()',
-    '[attr.aria-label]': 'label()',
+    '[attr.aria-label]': 'effectiveLabel()',
     '[attr.aria-controls]': 'controls()',
     '[attr.title]': 'title()',
     '(pointerdown)': 'onPointerDown($event)',
@@ -103,7 +111,8 @@ export class SplitterComponent implements OnDestroy {
   readonly max = input(Number.MAX_SAFE_INTEGER);
   /** Double click goes back to this. */
   readonly defaultSize = input<number | null>(null);
-  readonly label = input('Größe ändern');
+  readonly label = input<string | null>(null);
+  protected readonly effectiveLabel = computed(() => this.label() ?? tr('common.resize'));
   readonly title = input<string | null>(null);
   /** Id of the pane it resizes. */
   readonly controls = input<string | null>(null);

@@ -4,6 +4,7 @@
 //      site/favicon.png and site/img/icon.png from the app icon.
 //   2. the shortcut rows in site/keyboard.html from the generated table in README.md.
 // `--no-images` skips step 1.
+// `--check` writes nothing and exits with code 1 if site/keyboard.html differs from README.md.
 import { execFileSync } from 'node:child_process';
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -13,6 +14,7 @@ const site = dirname(fileURLToPath(import.meta.url));
 const root = join(site, '..');
 const shots = join(root, 'docs', 'screenshots');
 const img = join(site, 'img');
+const check = process.argv.includes('--check');
 
 function images() {
   mkdirSync(join(img, 'schemes'), { recursive: true });
@@ -47,20 +49,31 @@ function keyboard() {
   const readme = readFileSync(join(root, 'README.md'), 'utf8');
   const main = readme.match(/<!-- keymap:start[^>]*-->([\s\S]*?)<!-- keymap:end -->/);
   if (!main) throw new Error('README.md: keymap markers not found');
-  const html = rows(main[1])
+  const parsed = rows(main[1]);
+  const html = parsed
     .map(([key, action]) => `            <tr><td>${cell(key, 'kbd')}</td><td>${cell(action, 'code')}</td></tr>`)
     .join('\n');
   const file = join(site, 'keyboard.html');
   if (!existsSync(file)) return;
   const page = readFileSync(file, 'utf8');
+  if (!page.includes('<!-- keymap:start -->') || !page.includes('<!-- keymap:end -->')) {
+    throw new Error('keyboard.html: markers not found');
+  }
   const next = page.replace(
     /(<!-- keymap:start -->)[\s\S]*?(<!-- keymap:end -->)/,
     (_, a, b) => `${a}\n${html}\n            ${b}`,
   );
-  if (next === page && !page.includes('<!-- keymap:start -->')) throw new Error('keyboard.html: markers not found');
-  writeFileSync(file, next);
-  console.log(`keyboard.html: ${rows(main[1]).length} shortcuts`);
+  if (check) {
+    if (next !== page) {
+      console.error('site/keyboard.html: shortcut table differs from README.md, run `node site/build.mjs --no-images`');
+      process.exit(1);
+    }
+    console.log(`keyboard.html: ${parsed.length} shortcuts (up to date)`);
+    return;
+  }
+  if (next !== page) writeFileSync(file, next);
+  console.log(`keyboard.html: ${parsed.length} shortcuts`);
 }
 
-if (!process.argv.includes('--no-images')) images();
+if (!check && !process.argv.includes('--no-images')) images();
 keyboard();

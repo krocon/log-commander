@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import { I18nService } from '../core/i18n/i18n.service';
 import { SessionState } from '../features/sessions/session-state';
 import { statusPill } from '../features/statusbar/status-pill';
 
@@ -14,8 +15,8 @@ import { statusPill } from '../features/statusbar/status-pill';
       <span
         class="alert"
         role="img"
-        title="Neue ERROR-/FATAL-Zeilen"
-        aria-label="Neue Fehler"
+        [title]="i18n.t('marks.newErrorsTitle')"
+        [attr.aria-label]="i18n.t('marks.newErrorsAria')"
       ></span>
     }
     @if (status()) {
@@ -23,7 +24,13 @@ import { statusPill } from '../features/statusbar/status-pill';
         <span class="dot" aria-hidden="true"></span>{{ pill().label }}
       </span>
     } @else if (session().frozen()) {
-      <span class="frozen" role="img" title="Eingefroren" aria-label="Eingefroren">⏸</span>
+      <span
+        class="frozen"
+        role="img"
+        [title]="i18n.t('marks.frozen')"
+        [attr.aria-label]="i18n.t('marks.frozen')"
+        >⏸</span
+      >
     }
   `,
   styles: `
@@ -71,6 +78,7 @@ import { statusPill } from '../features/statusbar/status-pill';
   `,
 })
 export class SessionMarksComponent {
+  protected readonly i18n = inject(I18nService);
   readonly session = input.required<SessionState>();
   /** Also the state of the file (sidebar); the tabs show only the marks. */
   readonly status = input(false);

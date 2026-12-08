@@ -9,6 +9,7 @@ import {
   input,
   signal,
 } from '@angular/core';
+import { tr } from '../../core/i18n/i18n';
 import { DEFAULT_SETTINGS } from '../../core/settings/settings.models';
 import { SettingsService } from '../../core/settings/settings.service';
 import { SplitterComponent } from '../../shared/splitter';
@@ -22,14 +23,14 @@ import { StatsPanelComponent } from './stats-panel';
   selector: 'app-sidebar',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [LogTreeComponent, SplitterComponent, StatsPanelComponent],
-  host: { role: 'complementary', 'aria-label': 'Seitenleiste' },
+  host: { role: 'complementary', '[attr.aria-label]': "tr('sidebar.aria')" },
   template: `
     <app-log-tree id="sidebar-tree" [style.height.px]="treeH()" />
     <app-splitter
       orientation="horizontal"
       pane="before"
-      label="Höhe des Baums"
-      title="Höhe ziehen, Pfeiltasten verschieben, Doppelklick: Standard"
+      [label]="tr('sidebar.treeHeightLabel')"
+      [title]="tr('sidebar.treeHeightTitle')"
       controls="sidebar-tree"
       [size]="treeH()"
       [min]="treeMin"
@@ -59,6 +60,7 @@ import { StatsPanelComponent } from './stats-panel';
   `,
 })
 export class SidebarComponent implements OnInit, OnDestroy {
+  protected readonly tr = tr;
   private readonly settingsService = inject(SettingsService);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   readonly session = input.required<SessionState>();

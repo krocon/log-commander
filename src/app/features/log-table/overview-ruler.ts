@@ -12,6 +12,7 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
+import { tr } from '../../core/i18n/i18n';
 import { LogApi } from '../../core/log/log-api';
 import { Overview } from '../../core/log/log.models';
 import { ActionService } from '../../core/actions/action.service';
@@ -83,8 +84,8 @@ interface Loaded extends Overview {
     <button
       type="button"
       class="to-end"
-      aria-label="Ans Ende"
-      [title]="'Ans Ende springen und neuen Zeilen folgen' + actions.hint('FOLLOW_END')"
+      [attr.aria-label]="tr('ruler.toEndAria')"
+      [title]="tr('ruler.toEndTitle') + actions.hint('FOLLOW_END')"
       [attr.aria-pressed]="session().follow()"
       (click)="toEnd()"
     >
@@ -137,6 +138,7 @@ interface Loaded extends Overview {
 export class OverviewRulerComponent implements OnInit, OnDestroy {
   readonly session = input.required<SessionState>();
 
+  protected readonly tr = tr;
   private readonly api = inject(LogApi);
   private readonly sessions = inject(LogSessionService);
   protected readonly actions = inject(ActionService);

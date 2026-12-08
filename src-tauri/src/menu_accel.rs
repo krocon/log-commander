@@ -13,6 +13,7 @@ pub const MENU_ACTIONS: &[&str] = &[
     "EXPORT",
     "OPEN_WORKSPACE",
     "SAVE_WORKSPACE",
+    "OPEN_SETTINGS",
     "CLOSE_TAB",
     "COLOR_SCHEME",
     "OPEN_SHORTCUTS",

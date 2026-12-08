@@ -1,3 +1,4 @@
+import { tr } from '../../core/i18n/i18n';
 import {
   Anchor,
   LEVELS,
@@ -205,19 +206,19 @@ export function parseWorkspace(text: string): ParseResult {
   try {
     raw = JSON.parse(text);
   } catch {
-    return { ok: false, error: 'Die Datei ist kein JSON' };
+    return { ok: false, error: tr('workspace.err.notJson') };
   }
   if (!isObj(raw) || raw['format'] !== WORKSPACE_FORMAT) {
-    return { ok: false, error: 'Die Datei ist kein Arbeitsstand von Log Commander' };
+    return { ok: false, error: tr('workspace.err.notWorkspace') };
   }
   const version = raw['version'];
   if (!isInt(version, 1, Number.MAX_SAFE_INTEGER)) {
-    return { ok: false, error: 'Die Versionsangabe fehlt oder ist ungültig' };
+    return { ok: false, error: tr('workspace.err.invalidVersion') };
   }
   if (version > WORKSPACE_VERSION) {
     return {
       ok: false,
-      error: `Der Arbeitsstand stammt aus einer neueren Version (${version}), bitte Log Commander aktualisieren`,
+      error: tr('workspace.err.newerVersion', { version }),
     };
   }
   const migratedFrom = version < WORKSPACE_VERSION ? version : null;

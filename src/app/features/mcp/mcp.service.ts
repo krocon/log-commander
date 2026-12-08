@@ -9,6 +9,7 @@ import {
   untracked,
 } from '@angular/core';
 import { toAppError } from '../../core/errors/app-error';
+import { tr } from '../../core/i18n/i18n';
 import { McpApi } from '../../core/mcp/mcp-api';
 import { McpEvent, McpInfo } from '../../core/mcp/mcp.models';
 import { SettingsService } from '../../core/settings/settings.service';
@@ -106,8 +107,8 @@ export class McpService {
     }
     this.sessions.showNotice(
       session.aiHidden()
-        ? `„${session.tabLabel()}“ ist vor der KI verborgen`
-        : `„${session.tabLabel()}“ ist für die KI wieder sichtbar`,
+        ? tr('mcp.hiddenNotice', { label: session.tabLabel() })
+        : tr('mcp.visibleNotice', { label: session.tabLabel() }),
     );
   }
 

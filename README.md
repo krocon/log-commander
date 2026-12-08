@@ -5,6 +5,8 @@
 <p align="center"><b>A fast, colourful live log viewer for macOS, Windows and Linux.</b><br>
 Like <code>tail -f</code> with a GUI: millions of lines, instant filters, no waiting.</p>
 
+> **[English](README.md)** · [Deutsch](README-de.md) · [Français](README-fr.md) · [Español](README-es.md) · [Polski](README-pl.md) · [Русский](README-ru.md)
+
 ![Log Commander, dark theme](docs/screenshots/dark.png)
 
 ## Features
@@ -182,6 +184,8 @@ Like <code>tail -f</code> with a GUI: millions of lines, instant filters, no wai
   `Esc` goes back; „System folgen“ takes a light and a dark scheme of your choice. Every scheme passes WCAG AA, the
   window frame follows it. See [docs/themes.md](docs/themes.md).
 - **Encodings** – UTF-8, UTF-16 by BOM, Latin-1 detection; invalid bytes never stop it. ANSI colours in logs are removed.
+- **Full 6-language localization** – English, German, French, Spanish, Polish and Russian (plus automatic system language
+  detection) across the UI, native menus, documentation and website.
 
 | | |
 |---|---|
@@ -328,8 +332,8 @@ secrets are set; see the comments there).
 
 **Updates:** Help → Check for Updates… asks GitHub for the latest release and, if there is a newer one, shows a link
 to its page in the status bar. Nothing is downloaded or installed. The app does not ask on its own unless you switch
-on „Beim Start nach einer neueren Version suchen“ in the settings (off by default, then at most once a day). The
-request goes to `api.github.com` and carries nothing but the app's version.
+on “Check for a newer version at startup” in the settings (off by default, then at most once a day). The request goes
+to `api.github.com` and carries nothing but the app's version.
 
 ## Usage
 

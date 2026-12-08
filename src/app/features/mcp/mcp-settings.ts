@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { describeError, toAppError } from '../../core/errors/app-error';
+import { tr, trPlural } from '../../core/i18n/i18n';
 import { McpApi } from '../../core/mcp/mcp-api';
 import { McpSettings } from '../../core/settings/settings.models';
 import { SettingsService } from '../../core/settings/settings.service';
@@ -15,23 +16,19 @@ import { claudeCodeLine, desktopConfig, probeText } from './mcp-texts';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section>
-      <h3>KI-Steuerung (MCP)</h3>
+      <h3>{{ tr('mcp.settingsHeading') }}</h3>
       <label class="check">
         <input type="checkbox" [checked]="mcp().enabled" (change)="set('enabled', $event)" />
-        Eine KI (Claude Code, Claude Desktop, Cursor …) darf Log Commander lesen und steuern
+        {{ tr('mcp.settingsEnable') }}
       </label>
-      <p class="hint">
-        Die KI sieht die offenen Tabs und ihren Text; was sie liest, geht an den Anbieter der KI.
-        Tabs lassen sich über „KI“ in der Statusleiste verbergen. Dateien öffnen und exportieren
-        fragt hier im Fenster.
-      </p>
+      <p class="hint">{{ tr('mcp.settingsHint') }}</p>
       <label class="check">
         <input
           type="checkbox"
           [checked]="mcp().maskSecrets"
           (change)="set('maskSecrets', $event)"
         />
-        Bekannte Geheimnisse maskieren (Bearer, JWT, password=, api_key= …)
+        {{ tr('mcp.settingsMaskSecrets') }}
       </label>
       <label class="check">
         <input
@@ -39,13 +36,13 @@ import { claudeCodeLine, desktopConfig, probeText } from './mcp-texts';
           [checked]="mcp().skipConfirm"
           (change)="set('skipConfirm', $event)"
         />
-        Exporte der KI ohne Rückfrage ausführen (Öffnen fragt immer)
+        {{ tr('mcp.settingsSkipConfirm') }}
       </label>
       @if (mcp().enabled) {
         <p class="state" role="status">{{ state() }}</p>
         @if (sidecar(); as path) {
           <label>
-            Claude Code (Terminal)
+            {{ tr('mcp.claudeCodeLabel') }}
             <span class="copy">
               <input
                 type="text"
@@ -53,11 +50,14 @@ import { claudeCodeLine, desktopConfig, probeText } from './mcp-texts';
                 [value]="codeLine()"
                 (focus)="$any($event.target).select()"
               />
-              <button type="button" (click)="copy(codeLine())">Kopieren</button>
+              <button type="button" (click)="copy(codeLine())">{{ tr('common.copy') }}</button>
             </span>
           </label>
           <label>
-            <span>Claude Desktop / Cursor (<code>mcpServers</code> in der Konfiguration)</span>
+            <span
+              >{{ tr('mcp.desktopConfigBefore') }}<code>mcpServers</code
+              >{{ tr('mcp.desktopConfigAfter') }}</span
+            >
             <span class="copy">
               <textarea
                 readonly
@@ -65,21 +65,24 @@ import { claudeCodeLine, desktopConfig, probeText } from './mcp-texts';
                 [value]="desktop()"
                 (focus)="$any($event.target).select()"
               ></textarea>
-              <button type="button" (click)="copy(desktop())">Kopieren</button>
+              <button type="button" (click)="copy(desktop())">{{ tr('common.copy') }}</button>
             </span>
           </label>
           <p class="test">
-            <button type="button" [disabled]="testing()" (click)="test()">Verbindung testen</button>
+            <button type="button" [disabled]="testing()" (click)="test()">
+              {{ tr('mcp.testConnection') }}
+            </button>
             @if (testResult(); as r) {
               <span role="status" [class.bad]="!r.ok">{{ r.text }}</span>
             }
           </p>
         } @else {
           <p class="bad" role="status">
-            Das Hilfsprogramm <code>log-commander-mcp</code> fehlt neben der App.
+            {{ tr('mcp.sidecarMissingBefore') }}<code>log-commander-mcp</code
+            >{{ tr('mcp.sidecarMissingAfter') }}
             @if (mcpService.info()?.debug) {
-              Im Entwicklungsstand: <code>cargo build -p lc-mcp</code> im Ordner
-              <code>src-tauri</code>.
+              {{ tr('mcp.sidecarDevBefore') }}<code>cargo build -p lc-mcp</code
+              >{{ tr('mcp.sidecarDevMiddle') }}<code>src-tauri</code>.
             }
           </p>
         }
@@ -137,6 +140,7 @@ import { claudeCodeLine, desktopConfig, probeText } from './mcp-texts';
   `,
 })
 export class McpSettingsComponent {
+  protected readonly tr = tr;
   private readonly settings = inject(SettingsService);
   private readonly api = inject(McpApi);
   protected readonly mcpService = inject(McpService);
@@ -147,11 +151,7 @@ export class McpSettingsComponent {
   protected readonly desktop = computed(() => desktopConfig(this.sidecar() ?? ''));
   protected readonly state = computed(() => {
     const n = this.mcpService.info()?.connections ?? 0;
-    return n === 0
-      ? 'An – noch keine KI verbunden.'
-      : n === 1
-        ? 'Eine KI ist verbunden.'
-        : `${n} KIs sind verbunden.`;
+    return n === 0 ? tr('mcp.stateNone') : trPlural('mcp.stateConnected', n);
   });
   protected readonly testing = signal(false);
   protected readonly testResult = signal<{ ok: boolean; text: string } | null>(null);
@@ -164,11 +164,11 @@ export class McpSettingsComponent {
   protected async copy(text: string): Promise<void> {
     try {
       await navigator.clipboard.writeText(text);
-      this.testResult.set({ ok: true, text: 'In die Zwischenablage kopiert.' });
+      this.testResult.set({ ok: true, text: tr('mcp.copiedClipboard') });
     } catch {
       this.testResult.set({
         ok: false,
-        text: 'Kopieren ging nicht – Text markieren und selbst kopieren.',
+        text: tr('mcp.copyFailed'),
       });
     }
   }

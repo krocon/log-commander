@@ -2,6 +2,7 @@
  * The nodes of the sidebar tree (prompt 005) as a pure function of the open sessions and the saved
  * filters. The component only draws the flat list; `aria-level` carries the depth.
  */
+import { activeLocale, tr, trPlural } from '../../core/i18n/i18n';
 import { LEVELS, Level, SearchMode, SearchQuery } from '../../core/log/log.models';
 import { SAVED_FILTER_VERSION, SavedFilter } from '../../core/settings/settings.models';
 import { ALL_LEVELS, describeLevels, sameLevels } from '../sessions/filter-logic';
@@ -98,13 +99,13 @@ export function exprNodeId(sessionId: number, exprId: string): string {
 export { describeLevels };
 
 export function describeQuery(query: SearchQuery, mode: SearchMode): string {
-  const flags = [query.isRegex ? 'Regex' : '', query.caseSensitive ? 'Aa' : '']
+  const flags = [query.isRegex ? tr('tree.queryRegex') : '', query.caseSensitive ? 'Aa' : '']
     .filter(Boolean)
     .join(', ');
   const text = query.isRegex ? `/${query.text}/` : `„${query.text}“`;
   const parts = [text];
   if (flags) parts.push(flags);
-  if (mode === 'highlight') parts.push('hervorheben');
+  if (mode === 'highlight') parts.push(tr('tree.queryHighlight'));
   return parts.join(' · ');
 }
 
@@ -128,7 +129,7 @@ export function suggestName(
   if (query.text) parts.push(query.isRegex ? `/${query.text}/` : `„${query.text}“`);
   const conditions = describeTree(tree ?? null);
   if (conditions) parts.push(conditions);
-  return parts.join(' · ').slice(0, 80) || 'Filter';
+  return parts.join(' · ').slice(0, 80) || tr('tree.defaultFilterName');
 }
 
 export function sameFilter(
@@ -150,8 +151,9 @@ export function sameFilter(
 
 /** Adds a filter; one with the same name (ignoring case) is replaced, keeping its id. */
 export function upsertSavedFilter(list: readonly SavedFilter[], entry: SavedFilter): SavedFilter[] {
-  const key = entry.name.trim().toLocaleLowerCase('de');
-  const index = list.findIndex((f) => f.name.trim().toLocaleLowerCase('de') === key);
+  const loc = activeLocale();
+  const key = entry.name.trim().toLocaleLowerCase(loc);
+  const index = list.findIndex((f) => f.name.trim().toLocaleLowerCase(loc) === key);
   if (index < 0) return [...list, entry];
   const next = [...list];
   next[index] = { ...entry, id: list[index].id };
@@ -177,7 +179,17 @@ export function savedFilterOf(
   };
 }
 
-const collator = new Intl.Collator('de', { sensitivity: 'base', numeric: true });
+let collatorLocale = '';
+let cachedCollator: Intl.Collator | null = null;
+
+function currentCollator(): Intl.Collator {
+  const loc = activeLocale();
+  if (!cachedCollator || collatorLocale !== loc) {
+    collatorLocale = loc;
+    cachedCollator = new Intl.Collator(loc, { sensitivity: 'base', numeric: true });
+  }
+  return cachedCollator;
+}
 
 /**
  * The visible nodes in order. Files in tab order, each with its active filter if it has one; then the
@@ -263,20 +275,14 @@ export function buildTree(
   if (saved.length) {
     const groupOpen = !collapsed.has('saved');
     nodes.push({
-      ...base(
-        'saved',
-        'saved-group',
-        'Gespeicherte Filter',
-        'Klick wendet auf den aktiven Tab an',
-        1,
-        null,
-      ),
+      ...base('saved', 'saved-group', tr('tree.savedFilters'), tr('tree.savedFilterHint'), 1, null),
       expandable: true,
       expanded: groupOpen,
       posInSet: roots.length + 1,
       setSize: roots.length + 1,
     });
     if (groupOpen) {
+      const collator = currentCollator();
       const sorted = [...saved].sort((a, b) => collator.compare(a.name, b.name));
       sorted.forEach((filter, i) => {
         const parts = [describeLevels(new Set(filter.levels))];
@@ -313,8 +319,8 @@ function pushFilter(
     ...base(
       filterId,
       'active-filter',
-      'Aktiver Filter',
-      (session.viewId ?? 0) === 0 ? 'Filter dieser Datei' : 'Eigener Filter dieses Tabs',
+      tr('tree.activeFilter'),
+      (session.viewId ?? 0) === 0 ? tr('tree.fileFilter') : tr('tree.ownTabFilter'),
       level,
       fileId,
     ),
@@ -333,7 +339,7 @@ function pushFilter(
         `levels:${session.id}`,
         'filter-levels',
         label,
-        `Level: ${label}`,
+        tr('tree.levelPrefix', { label }),
         level + 1,
         filterId,
       ),
@@ -343,7 +349,14 @@ function pushFilter(
   if (session.query.text) {
     const label = describeQuery(session.query, session.mode);
     children.push({
-      ...base(`query:${session.id}`, 'filter-query', label, `Suche: ${label}`, level + 1, filterId),
+      ...base(
+        `query:${session.id}`,
+        'filter-query',
+        label,
+        tr('tree.searchPrefix', { label }),
+        level + 1,
+        filterId,
+      ),
       sessionId: session.id,
     });
   }
@@ -355,8 +368,10 @@ function pushFilter(
       ...base(
         rootId,
         'expr-group',
-        'Bedingungen',
-        `${count} aktive Bedingung${count === 1 ? '' : 'en'}, verknüpft mit ${tree.op === 'and' ? 'UND' : 'ODER'}`,
+        tr('tree.conditions'),
+        trPlural('tree.conditionsSummary', count, {
+          op: tree.op === 'and' ? tr('tree.opAnd') : tr('tree.opOr'),
+        }),
         level + 1,
         filterId,
       ),
@@ -398,10 +413,13 @@ function pushExprChildren(
   group.children.forEach((child, i) => {
     const id = exprNodeId(session.id, child.id);
     const label = describeNode(child, session.columnLabel);
-    const joiner = i > 0 ? (group.op === 'and' ? 'UND' : 'ODER') : undefined;
+    const joiner = i > 0 ? (group.op === 'and' ? tr('tree.opAnd') : tr('tree.opOr')) : undefined;
     const isGroup = child.kind === 'group';
     const expanded = isGroup && !collapsed.has(id);
-    const state = [child.enabled ? '' : 'aus', child.negate ? 'verneint' : '']
+    const state = [
+      child.enabled ? '' : tr('tree.stateOff'),
+      child.negate ? tr('tree.stateNegated') : '',
+    ]
       .filter(Boolean)
       .join(', ');
     nodes.push({
@@ -409,7 +427,7 @@ function pushExprChildren(
         id,
         isGroup ? 'expr-group' : 'expr-cond',
         label,
-        `${joiner ? `${joiner} ` : ''}${child.negate ? 'NICHT ' : ''}${label}${state ? ` (${state})` : ''}`,
+        `${joiner ? `${joiner} ` : ''}${child.negate ? tr('tree.notPrefix') : ''}${label}${state ? ` (${state})` : ''}`,
         level,
         parentId,
       ),

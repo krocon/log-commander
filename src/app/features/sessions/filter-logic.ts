@@ -1,3 +1,4 @@
+import { tr } from '../../core/i18n/i18n';
 import { LEVELS, Level } from '../../core/log/log.models';
 
 /** The six real levels from least to most severe. */
@@ -25,12 +26,10 @@ export function sameLevels(a: ReadonlySet<Level>, b: ReadonlySet<Level>): boolea
   return a.size === b.size && [...a].every((level) => b.has(level));
 }
 
-const UNKNOWN_LABEL = 'Ohne Level';
-
 /** Severity order, unknown last: `WARN, ERROR, FATAL`. */
 export function describeLevels(levels: ReadonlySet<Level>): string {
-  if (levels.size === 0) return 'Keine Level';
+  if (levels.size === 0) return tr('filter.noLevels');
   const names: string[] = SEVERITIES.filter((level) => levels.has(level));
-  if (levels.has('UNKNOWN')) names.push(UNKNOWN_LABEL);
+  if (levels.has('UNKNOWN')) names.push(tr('filter.unknownLevel'));
   return names.join(', ');
 }

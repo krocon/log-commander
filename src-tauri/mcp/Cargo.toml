@@ -1,6 +1,6 @@
 [package]
 name = "lc-mcp"
-version = "1.0.0"
+version = "1.1.0"
 description = "MCP server of Log Commander (stdio sidecar `log-commander-mcp`) and the bridge between it and the running app"
 authors = ["Marc Kronberg"]
 license = "MIT"

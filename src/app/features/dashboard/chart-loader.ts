@@ -1,4 +1,5 @@
 import type uPlot from 'uplot';
+import { tr } from '../../core/i18n/i18n';
 
 export type UPlotCtor = typeof uPlot;
 
@@ -58,5 +59,5 @@ export const loadUPlot: () => Promise<UPlotCtor> = retryingLoader(() =>
 /** Text for the panel when a chart cannot be drawn. */
 export function chartErrorText(error: unknown): string {
   const detail = error instanceof Error ? error.message || error.name : String(error);
-  return `Das Diagramm kann nicht gezeichnet werden: ${detail}`;
+  return tr('dashboard.chartError', { detail });
 }

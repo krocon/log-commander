@@ -1,3 +1,4 @@
+import { tr, trPlural } from '../../core/i18n/i18n';
 import { SourceInfo, SourceUpdate, Status } from '../../core/log/log.models';
 
 /** Sources of one merge: the source filter of the backend is a 16-bit mask. */
@@ -22,7 +23,7 @@ export function sourceColor(index: number): number {
 
 /** The tab label of a merge. */
 export function mergeTitle(count: number): string {
-  return `Merge (${count} Dateien)`;
+  return trPlural('merge.tabTitle', count);
 }
 
 /**
@@ -87,15 +88,15 @@ export function lateLines(sources: readonly SourceUpdate[]): number {
 export function sourceStatusText(status: Status): string | null {
   switch (status.kind) {
     case 'file_missing':
-      return 'fehlt';
+      return tr('merge.status.missing');
     case 'error':
-      return 'Fehler';
+      return tr('merge.status.error');
     case 'rotated':
-      return 'rotiert';
+      return tr('merge.status.rotated');
     case 'truncated':
-      return 'geleert';
+      return tr('merge.status.truncated');
     case 'loading':
-      return 'lädt';
+      return tr('merge.status.loading');
     default:
       return null;
   }
@@ -126,9 +127,9 @@ export interface MergeEntry {
 
 /** Why the dialog cannot merge yet, or null. */
 export function mergeProblem(entries: readonly MergeEntry[]): string | null {
-  if (entries.length < MIN_SOURCES) return 'Mindestens zwei Dateien wählen';
-  if (entries.length > MAX_SOURCES) return `Höchstens ${MAX_SOURCES} Dateien`;
-  if (entries.some((e) => e.error)) return 'Dateien mit Fehler entfernen';
+  if (entries.length < MIN_SOURCES) return tr('merge.problem.minTwo');
+  if (entries.length > MAX_SOURCES) return tr('merge.problem.maxSources', { max: MAX_SOURCES });
+  if (entries.some((e) => e.error)) return tr('merge.problem.removeErrors');
   return null;
 }
 

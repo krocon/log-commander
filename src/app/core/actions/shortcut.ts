@@ -1,3 +1,4 @@
+import { TranslationKey, tr } from '../i18n/i18n';
 import { Platform } from './platform';
 
 /**
@@ -234,38 +235,40 @@ export function typesText(s: Stroke): boolean {
 
 // ---- display ----
 
-const MAC_KEYS: Readonly<Record<string, string>> = {
+const MAC_SYMBOLS: Readonly<Record<string, string>> = {
   Enter: '↩',
   Backspace: '⌫',
   Delete: '⌦',
-  Escape: 'Esc',
   Tab: '⇥',
   Home: '↖',
   End: '↘',
   PageUp: '⇞',
   PageDown: '⇟',
-  Space: 'Leertaste',
 };
-const KEYS: Readonly<Record<string, string>> = {
-  Enter: 'Eingabe',
-  Backspace: 'Rücktaste',
-  Delete: 'Entf',
-  Insert: 'Einfg',
-  Escape: 'Esc',
-  Tab: 'Tab',
-  Home: 'Pos1',
-  End: 'Ende',
-  PageUp: 'Bild↑',
-  PageDown: 'Bild↓',
-  Space: 'Leertaste',
-  ContextMenu: 'Menütaste',
+const MAC_KEY_TRANSLATIONS: Readonly<Record<string, TranslationKey>> = {
+  Escape: 'key.Escape',
+  Space: 'key.Space',
+  ContextMenu: 'key.ContextMenu',
+};
+const KEY_TRANSLATIONS: Readonly<Record<string, TranslationKey>> = {
+  Enter: 'key.Enter',
+  Backspace: 'key.Backspace',
+  Delete: 'key.Delete',
+  Insert: 'key.Insert',
+  Escape: 'key.Escape',
+  Tab: 'key.Tab',
+  Home: 'key.Home',
+  End: 'key.End',
+  PageUp: 'key.PageUp',
+  PageDown: 'key.PageDown',
+  Space: 'key.Space',
+  ContextMenu: 'key.ContextMenu',
 };
 const BOTH: Readonly<Record<string, string>> = {
   ArrowUp: '↑',
   ArrowDown: '↓',
   ArrowLeft: '←',
   ArrowRight: '→',
-  ContextMenu: 'Menütaste',
   NumpadAdd: 'Num+',
   NumpadSubtract: 'Num−',
   NumpadMultiply: 'Num*',
@@ -274,8 +277,15 @@ const BOTH: Readonly<Record<string, string>> = {
 };
 
 function keyLabel(key: string, platform: Platform): string {
-  const own = platform === 'macos' ? MAC_KEYS[key] : KEYS[key];
-  if (own) return own;
+  if (platform === 'macos') {
+    const macSymbol = MAC_SYMBOLS[key];
+    if (macSymbol) return macSymbol;
+    const macKey = MAC_KEY_TRANSLATIONS[key];
+    if (macKey) return tr(macKey);
+  } else {
+    const trKey = KEY_TRANSLATIONS[key];
+    if (trKey) return tr(trKey);
+  }
   if (BOTH[key]) return BOTH[key];
   return key.startsWith('Numpad') ? `Num${key.slice(6)}` : key;
 }
@@ -286,7 +296,7 @@ export function formatStroke(s: Stroke, platform: Platform): string {
   if (platform === 'macos') {
     return `${s.ctrl ? '⌃' : ''}${s.alt ? '⌥' : ''}${s.shift ? '⇧' : ''}${s.mod ? '⌘' : ''}${key}`;
   }
-  return `${s.mod ? 'Strg+' : ''}${s.alt ? 'Alt+' : ''}${s.shift ? 'Umschalt+' : ''}${key}`;
+  return `${s.mod ? tr('key.modCtrl') : ''}${s.alt ? tr('key.modAlt') : ''}${s.shift ? tr('key.modShift') : ''}${key}`;
 }
 
 export function formatShortcut(text: string, platform: Platform): string {

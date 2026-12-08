@@ -1,6 +1,7 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { call } from '../../core/backend/call';
 import { toAppError } from '../../core/errors/app-error';
+import { tr } from '../../core/i18n/i18n';
 import { SettingsService } from '../../core/settings/settings.service';
 import { LogSessionService } from '../sessions/log-session.service';
 import { UpdateInfo, dueAtStart, hintVersion, resultText } from './update-logic';
@@ -38,7 +39,7 @@ export class UpdateService {
       this.available.set(hintVersion(info, update.dismissed, manual));
       if (manual) this.say(resultText(info));
     } catch (e) {
-      const text = `Update-Prüfung fehlgeschlagen: ${toAppError(e).message}`;
+      const text = tr('update.checkFailed', { error: toAppError(e).message });
       if (manual) {
         this.result.set(text);
         this.sessions.showError(text);

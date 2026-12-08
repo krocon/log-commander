@@ -1,3 +1,4 @@
+import { tr } from '../../core/i18n/i18n';
 import { UpdateSettings } from '../../core/settings/settings.models';
 
 /** Mirrors `UpdateInfo` in src-tauri/src/update.rs. */
@@ -31,6 +32,6 @@ export function hintVersion(info: UpdateInfo, dismissed: string, manual: boolean
 /** What a check by hand says. */
 export function resultText(info: UpdateInfo): string {
   return info.newer
-    ? `Version ${info.latest} ist verfügbar (installiert: ${info.current})`
-    : `Log Commander ${info.current} ist aktuell`;
+    ? tr('update.resultNewer', { latest: info.latest, current: info.current })
+    : tr('update.resultCurrent', { current: info.current });
 }

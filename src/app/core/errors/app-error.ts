@@ -1,3 +1,5 @@
+import { tr } from '../i18n/i18n';
+
 /** Mirrors `AppError` in src-tauri/src/error.rs. */
 export type ErrorCode =
   | 'not_found'
@@ -60,21 +62,22 @@ export interface RemoteDetail {
 /** The refusal of a host key in words (security review 017 M1). */
 function hostKeyRefusal(error: AppError): string {
   const r = error.remote;
-  const where = `${r?.knownHosts ?? 'known_hosts'}${r?.knownHostsLine ? `, Zeile ${r.knownHostsLine}` : ''}`;
+  const knownHosts = r?.knownHosts ?? 'known_hosts';
+  const where = `${knownHosts}${r?.knownHostsLine ? tr('error.knownHostsLine', { line: r.knownHostsLine }) : ''}`;
   const shown = r?.fingerprint ?? '?';
   switch (r?.reason) {
     case 'revoked':
-      return `Host-Schlüssel ist gesperrt (@revoked in ${where}), Verbindung abgebrochen (${shown})`;
+      return tr('error.hostKey.revoked', { where, shown });
     case 'unusable':
-      return `Für diesen Server steht ein unlesbarer Eintrag in ${where}, Verbindung abgebrochen (${shown})`;
+      return tr('error.hostKey.unusable', { where, shown });
     case 'cert_authority':
-      return `Für diesen Server gilt eine Zertifizierungsstelle (@cert-authority in ${where}); Host-Zertifikate werden nicht unterstützt, Verbindung abgebrochen`;
+      return tr('error.hostKey.certAuthority', { where });
     case 'unknown_marker':
-      return `Für diesen Server steht ein Eintrag mit unbekannter Markierung in ${where}, Verbindung abgebrochen`;
+      return tr('error.hostKey.unknownMarker', { where });
     case 'unreadable':
-      return `${r?.knownHosts ?? 'known_hosts'} lässt sich nicht lesen, der Host-Schlüssel kann nicht geprüft werden`;
+      return tr('error.hostKey.unreadable', { knownHosts });
     default:
-      return `Host-Schlüssel hat sich geändert (${shown}), Verbindung abgebrochen. Eingetragen ist ein anderer in ${where}`;
+      return tr('error.hostKey.changed', { shown, where });
   }
 }
 
@@ -89,51 +92,53 @@ export function describeError(error: AppError): string {
   const where = error.path ? `: ${error.path}` : '';
   switch (error.code) {
     case 'not_found':
-      return `Datei nicht gefunden${where}`;
+      return tr('error.notFound', { where });
     case 'permission_denied':
-      return `Keine Leserechte${where}`;
+      return tr('error.permissionDenied', { where });
     case 'is_a_directory':
-      return `Das ist ein Ordner, keine Datei${where}`;
+      return tr('error.isDirectory', { where });
     case 'no_timestamps':
-      return `Keine Zeitstempel in den ersten 200 Zeilen, Zusammenführen nicht möglich${where}`;
+      return tr('error.noTimestamps', { where });
     case 'invalid_merge':
-      return `Zusammenführen nicht möglich: ${error.message}${where}`;
+      return tr('error.invalidMerge', { message: error.message, where });
     case 'invalid_rule':
-      return `Regel ungültig: ${error.message}`;
+      return tr('error.invalidRule', { message: error.message });
     case 'invalid_query':
-      return `Abfrage nicht ausführbar: ${error.message}`;
+      return tr('error.invalidQuery', { message: error.message });
     case 'unknown_view':
-      return 'Dieser Filter-Tab ist nicht mehr offen';
+      return tr('error.unknownView');
     case 'too_many_views':
-      return 'Höchstens 8 Tabs je Datei, zuerst einen Filter-Tab schließen';
+      return tr('error.tooManyViews');
     case 'invalid_export':
-      return `Export nicht möglich: ${error.message}${where}`;
+      return tr('error.invalidExport', { message: error.message, where });
     case 'file_changed':
-      return 'Die Datei wurde während des Exports geleert oder neu begonnen, Export abgebrochen';
+      return tr('error.fileChanged');
     case 'invalid_workspace':
-      return `Kein gültiger Arbeitsstand: ${error.message}${where}`;
+      return tr('error.invalidWorkspace', { message: error.message, where });
     case 'invalid_source':
-      return `Quelle nicht möglich: ${error.message}`;
+      return tr('error.invalidSource', { message: error.message });
     case 'port_in_use':
-      return `Port belegt: ${error.message}. Anderen Port wählen oder das andere Programm beenden`;
+      return tr('error.portInUse', { message: error.message });
     case 'host_key_unknown':
-      return `Unbekannter Host-Schlüssel: ${error.remote?.keyType ?? ''} ${error.remote?.fingerprint ?? ''}`;
+      return tr('error.hostKeyUnknown', {
+        keyType: error.remote?.keyType ?? '',
+        fingerprint: error.remote?.fingerprint ?? '',
+      });
     case 'host_key_changed':
       return hostKeyRefusal(error);
     case 'auth_failed':
-      return `Anmeldung abgelehnt: ${error.message}`;
+      return tr('error.authFailed', { message: error.message });
     case 'secret_required':
-      if (error.remote?.secret === 'passphrase')
-        return error.remote.wrong
-          ? 'Falsche Passphrase'
-          : 'Die Schlüsseldatei braucht eine Passphrase';
-      return error.remote?.wrong ? 'Passwort nicht angenommen' : 'Passwort nötig';
+      if (error.remote?.secret === 'passphrase') {
+        return error.remote.wrong ? tr('error.wrongPassphrase') : tr('error.passphraseRequired');
+      }
+      return error.remote?.wrong ? tr('error.wrongPassword') : tr('error.passwordRequired');
     case 'connection_failed':
-      return `Verbindung fehlgeschlagen: ${error.message}`;
+      return tr('error.connectionFailed', { message: error.message });
     case 'unsupported':
-      return `Nicht unterstützt: ${error.message}`;
+      return tr('error.unsupported', { message: error.message });
     case 'backend_unavailable':
-      return 'Desktop-Backend nicht verfügbar (läuft die App im Browser?)';
+      return tr('error.backendUnavailable');
     default:
       return `${error.message}${where}`;
   }

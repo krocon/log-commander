@@ -1,3 +1,5 @@
+import { tr } from '../i18n/i18n';
+import { LanguageSetting, isLanguageSetting } from '../i18n/i18n.types';
 import {
   ExtractRule,
   LEVELS,
@@ -43,6 +45,8 @@ export interface SavedFilter {
 export const SAVED_FILTER_VERSION = 2;
 
 export interface Settings {
+  /** UI language: explicit locale or `'system'` (OS/browser language with English fallback). */
+  language: LanguageSetting;
   /** Colour scheme (prompt 020): fixed or following the system; replaces `theme` (system/dark/light). */
   themeSelection: ThemeSelection;
   fontSize: number;
@@ -113,6 +117,7 @@ const MAX_SHORTCUTS_PER_ACTION = 8;
 const MAX_SHORTCUT_LENGTH = 64;
 
 export const DEFAULT_SETTINGS: Settings = {
+  language: 'system',
   themeSelection: DEFAULT_SELECTION,
   fontSize: 13,
   showLineNumbers: true,
@@ -179,6 +184,9 @@ const LEGACY_KEYS = ['wrapLines', 'tableView', 'theme'] as const;
 /** Forgiving merge: unknown or broken values in the store fall back to the defaults. */
 export function mergeSettings(saved: Partial<Settings> | null | undefined): Settings {
   const merged: Settings = { ...DEFAULT_SETTINGS, ...(saved ?? {}) };
+  merged.language = isLanguageSetting(merged.language)
+    ? merged.language
+    : DEFAULT_SETTINGS.language;
   // Gone with the own viewport (prompt 003): no wrapping, the table is the only view.
   // Prompt 020: `theme` (system/dark/light) became `themeSelection`.
   merged.themeSelection = sanitizeSelection(
@@ -284,7 +292,7 @@ export function mergeKeymap(raw: unknown): { keymap: KeymapSetting; notice: stri
   ) {
     return {
       keymap: empty(),
-      notice: 'Die eigene Tastenbelegung ist nicht lesbar, es gelten die Vorgaben.',
+      notice: tr('keymap.unreadable'),
     };
   }
   const bindings: Record<string, string[]> = {};
@@ -306,9 +314,7 @@ export function mergeKeymap(raw: unknown): { keymap: KeymapSetting; notice: stri
   }
   return {
     keymap: { version: KEYMAP_VERSION, bindings },
-    notice: dropped
-      ? `${dropped} Einträge der eigenen Tastenbelegung waren nicht lesbar und gelten nicht.`
-      : null,
+    notice: dropped ? tr('keymap.droppedEntries', { count: dropped }) : null,
   };
 }
 

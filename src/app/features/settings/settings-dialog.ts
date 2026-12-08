@@ -11,6 +11,13 @@ import {
   viewChild,
 } from '@angular/core';
 import { LogApi } from '../../core/log/log-api';
+import {
+  I18nService,
+  LanguageOption,
+  TranslationKey,
+  isLanguageSetting,
+  resolveLocale,
+} from '../../core/i18n/i18n.service';
 import { formatBytes } from '../../shared/format';
 import { Profile } from '../../core/log/log.models';
 import { describeError, isSuperseded, toAppError } from '../../core/errors/app-error';
@@ -34,31 +41,43 @@ import { McpSettingsComponent } from '../mcp/mcp-settings';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [McpSettingsComponent],
   template: `
-    <dialog #dialog (close)="closed.emit()" aria-label="Einstellungen">
+    <dialog #dialog (close)="closed.emit()" [attr.aria-label]="i18n.t('settings.title')">
       <header>
-        <h2>Einstellungen</h2>
-        <button type="button" aria-label="Schließen" (click)="dialog.close()">×</button>
+        <h2>{{ i18n.t('settings.title') }}</h2>
+        <button type="button" [attr.aria-label]="i18n.t('common.close')" (click)="dialog.close()">
+          ×
+        </button>
       </header>
       <div class="body">
         <section>
-          <h3>Darstellung</h3>
+          <h3>{{ i18n.t('settings.appearance') }}</h3>
+          <label>
+            {{ i18n.t('settings.language') }}
+            <select [value]="i18n.languageSetting()" (change)="setLanguage($event)">
+              @for (opt of i18n.options; track opt.code) {
+                <option [value]="opt.code" [selected]="opt.code === i18n.languageSetting()">
+                  {{ languageOptionLabel(opt) }}
+                </option>
+              }
+            </select>
+          </label>
           <div class="scheme-row">
             <span>
-              Farbschema:
+              {{ i18n.t('settings.colorScheme') }}
               <strong>{{ schemeName() }}</strong>
             </span>
             <button type="button" aria-haspopup="dialog" (click)="theme.pickerOpen.set(true)">
-              Farbschema wählen …
+              {{ i18n.t('settings.chooseColorScheme') }}
             </button>
           </div>
           <div class="scheme-row">
-            <span>Tastenkürzel ansehen und neu belegen</span>
+            <span>{{ i18n.t('settings.shortcutsHint') }}</span>
             <button type="button" aria-haspopup="dialog" (click)="openShortcuts.emit()">
-              Tastenkürzel …
+              {{ i18n.t('settings.shortcutsButton') }}
             </button>
           </div>
           <label>
-            Schriftgröße
+            {{ i18n.t('settings.fontSize') }}
             <input
               type="number"
               [min]="minFont"
@@ -73,7 +92,7 @@ import { McpSettingsComponent } from '../mcp/mcp-settings';
               [checked]="settings().showLineNumbers"
               (change)="setCheck('showLineNumbers', $event)"
             />
-            Zeilennummern anzeigen
+            {{ i18n.t('settings.showLineNumbers') }}
           </label>
           <label class="check">
             <input
@@ -81,7 +100,7 @@ import { McpSettingsComponent } from '../mcp/mcp-settings';
               [checked]="settings().showOverviewRuler"
               (change)="setCheck('showOverviewRuler', $event)"
             />
-            Übersichtsleiste rechts (Fehler, Warnungen, Lesezeichen)
+            {{ i18n.t('settings.showOverviewRuler') }}
           </label>
           <label class="check">
             <input
@@ -89,25 +108,25 @@ import { McpSettingsComponent } from '../mcp/mcp-settings';
               [checked]="settings().showTimeline"
               (change)="setCheck('showTimeline', $event)"
             />
-            Zeitstrahl über dem Log (Einträge über die Zeit, Z)
+            {{ i18n.t('settings.showTimeline') }}
           </label>
         </section>
 
         <section>
-          <h3>Verhalten</h3>
+          <h3>{{ i18n.t('settings.behavior') }}</h3>
           <label class="check">
             <input type="checkbox" [checked]="settings().keepOnRotate" (change)="setKeep($event)" />
-            Bei Rotation alte Zeilen behalten (sonst neu beginnen)
+            {{ i18n.t('settings.keepOnRotate') }}
           </label>
           <label>
-            Spool je Quelle (MB)
+            {{ i18n.t('settings.spoolLimit') }}
             <input
               type="number"
               [min]="minSpool"
               [max]="maxSpool"
               step="64"
               [value]="settings().spoolLimitMb"
-              title="Syslog und andere Quellen ohne Datei schreiben in eine Spool-Datei im Cache-Ordner; darüber fällt die älteste Datei weg und die Anzeige beginnt neu. Gilt für neu geöffnete Quellen."
+              [title]="i18n.t('settings.spoolLimitTitle')"
               (change)="setSpoolLimit($event)"
             />
           </label>
@@ -115,24 +134,26 @@ import { McpSettingsComponent } from '../mcp/mcp-settings';
             <input
               type="checkbox"
               [checked]="settings().update.checkAtStart"
-              title="Fragt beim Start höchstens einmal am Tag bei api.github.com nach der neuesten Version. Es wird nichts geladen oder installiert, ein Hinweis erscheint in der Statusleiste."
+              [title]="i18n.t('settings.updateCheckAtStartTitle')"
               (change)="setUpdateCheck($event)"
             />
-            Beim Start nach einer neueren Version suchen (Anfrage an GitHub)
+            {{ i18n.t('settings.updateCheckAtStart') }}
           </label>
           <p class="kept" role="status">
             <button type="button" [disabled]="update.checking()" (click)="update.check(true)">
-              Jetzt nach Updates suchen
+              {{ i18n.t('settings.updateCheckNow') }}
             </button>
             {{ update.result() }}
           </p>
           <!-- Security review of 016 (L4): kept spools stay until deleted here. -->
           <p class="kept" role="status">
             @if (kept(); as k) {
-              Behaltene Spools: {{ k.count }} ({{ keptSize() }})
-              <button type="button" [disabled]="!k.count" (click)="deleteKept()">Löschen</button>
+              {{ i18n.t('settings.keptSpools', { count: k.count, size: keptSize() }) }}
+              <button type="button" [disabled]="!k.count" (click)="deleteKept()">
+                {{ i18n.t('common.delete') }}
+              </button>
             } @else {
-              Behaltene Spools: –
+              {{ i18n.t('settings.keptSpoolsNone') }}
             }
           </p>
         </section>
@@ -141,7 +162,7 @@ import { McpSettingsComponent } from '../mcp/mcp-settings';
         <app-mcp-settings />
 
         <section>
-          <h3>Eigene Level-Farben (über jedem Farbschema)</h3>
+          <h3>{{ i18n.t('settings.customLevelColors') }}</h3>
           <div class="colors">
             @for (item of colorTokens; track item.token) {
               <label>
@@ -150,30 +171,36 @@ import { McpSettingsComponent } from '../mcp/mcp-settings';
                   [value]="colorOf(item.token)"
                   (input)="setColor(item.token, $event)"
                 />
-                {{ item.label }}
+                {{ colorTokenLabel(item.token) }}
               </label>
             }
           </div>
-          <button type="button" (click)="resetColors()">Farben zurücksetzen</button>
+          <button type="button" (click)="resetColors()">
+            {{ i18n.t('settings.resetColors') }}
+          </button>
         </section>
 
         <section>
-          <h3>Eigene Profile</h3>
+          <h3>{{ i18n.t('settings.customProfiles') }}</h3>
           @for (profile of settings().customProfiles; track profile.id) {
             <div class="profile-row">
               <span class="name">{{ profile.name }}</span>
               <code>{{ profile.patterns[0] ?? profile.layouts?.[0] }}</code>
-              <button type="button" (click)="editProfile(profile)">Bearbeiten</button>
-              <button type="button" (click)="deleteProfile(profile.id)">Löschen</button>
+              <button type="button" (click)="editProfile(profile)">
+                {{ i18n.t('common.edit') }}
+              </button>
+              <button type="button" (click)="deleteProfile(profile.id)">
+                {{ i18n.t('common.delete') }}
+              </button>
             </div>
           }
           <div class="profile-form">
             <label>
-              Name
+              {{ i18n.t('common.name') }}
               <input #name type="text" [value]="draft().name" />
             </label>
             <label>
-              Regex mit Gruppe (?P&lt;level&gt;…)
+              {{ i18n.t('settings.profilePattern') }}
               <input
                 #pattern
                 type="text"
@@ -183,11 +210,11 @@ import { McpSettingsComponent } from '../mcp/mcp-settings';
               />
             </label>
             <label>
-              Level-Zuordnung, je Zeile WORT=LEVEL (optional)
+              {{ i18n.t('settings.profileMapping') }}
               <textarea #mapping rows="3" spellcheck="false" [value]="draft().mapping"></textarea>
             </label>
             <label>
-              Layouts für Spalten, je Zeile eine Regex mit benannten Gruppen (optional)
+              {{ i18n.t('settings.profileLayouts') }}
               <textarea
                 #layouts
                 rows="3"
@@ -198,7 +225,7 @@ import { McpSettingsComponent } from '../mcp/mcp-settings';
             </label>
             <div class="preview-input">
               <label>
-                Beispielzeile
+                {{ i18n.t('settings.sampleLine') }}
                 <input #sampleLine type="text" spellcheck="false" />
               </label>
               <button
@@ -213,13 +240,17 @@ import { McpSettingsComponent } from '../mcp/mcp-settings';
                   )
                 "
               >
-                Testen
+                {{ i18n.t('common.test') }}
               </button>
             </div>
             @if (preview(); as p) {
-              <div class="preview" role="status" aria-label="Vorschau der Felder">
+              <div
+                class="preview"
+                role="status"
+                [attr.aria-label]="i18n.t('settings.fieldPreviewAria')"
+              >
                 @if (!p.matched) {
-                  <p class="hint">Die Zeile passt zu keinem Layout, sie bleibt eine Nachricht.</p>
+                  <p class="hint">{{ i18n.t('settings.layoutNoMatch') }}</p>
                 }
                 <dl>
                   @for (f of p.fields; track f.label) {
@@ -231,7 +262,7 @@ import { McpSettingsComponent } from '../mcp/mcp-settings';
             }
             @if (inferredLayout(); as layout) {
               <button type="button" (click)="adoptInference(layout)">
-                Erkanntes Format als eigenes Profil übernehmen
+                {{ i18n.t('settings.adoptInference') }}
               </button>
             }
             @if (profileError(); as error) {
@@ -241,7 +272,7 @@ import { McpSettingsComponent } from '../mcp/mcp-settings';
               type="button"
               (click)="saveProfile(name.value, pattern.value, mapping.value, layouts.value)"
             >
-              {{ draft().id ? 'Profil speichern' : 'Profil hinzufügen' }}
+              {{ draft().id ? i18n.t('settings.saveProfile') : i18n.t('settings.addProfile') }}
             </button>
           </div>
         </section>
@@ -401,6 +432,7 @@ import { McpSettingsComponent } from '../mcp/mcp-settings';
 })
 export class SettingsDialogComponent implements OnInit {
   private readonly settingsService = inject(SettingsService);
+  protected readonly i18n = inject(I18nService);
   private readonly sessions = inject(LogSessionService);
   private readonly api = inject(LogApi);
   protected readonly update = inject(UpdateService);
@@ -431,7 +463,9 @@ export class SettingsDialogComponent implements OnInit {
   protected readonly theme = inject(ThemeService);
   protected readonly schemeName = computed(() => {
     const name = this.theme.active()?.name ?? '';
-    return this.theme.selection().mode === 'system' ? `System folgen (${name})` : name;
+    return this.theme.selection().mode === 'system'
+      ? this.i18n.t('settings.schemeFollowSystem', { name })
+      : name;
   });
 
   private readonly computedColors = computed(() => {
@@ -464,6 +498,22 @@ export class SettingsDialogComponent implements OnInit {
       this.sessions.showError(toAppError(e));
     }
     await this.loadKept();
+  }
+
+  protected languageOptionLabel(option: LanguageOption): string {
+    if (option.code !== 'system') return option.nativeLabel;
+    const resolved = resolveLocale('system');
+    const name = this.i18n.options.find((o) => o.code === resolved)?.nativeLabel ?? resolved;
+    return this.i18n.t('settings.languageSystem', { lang: name });
+  }
+
+  protected setLanguage(event: Event): void {
+    const value = (event.target as HTMLSelectElement).value;
+    if (isLanguageSetting(value)) this.i18n.setLanguage(value);
+  }
+
+  protected colorTokenLabel(token: string): string {
+    return this.i18n.t(`colorToken.${token}` as TranslationKey);
   }
 
   protected setFont(event: Event): void {
@@ -547,7 +597,7 @@ export class SettingsDialogComponent implements OnInit {
     }
     const profile: Profile = {
       id: 'preview',
-      name: name.trim() || 'Profil',
+      name: name.trim() || this.i18n.t('settings.profileFallbackName'),
       patterns: pattern.trim() ? [pattern] : [],
       mapping: parsed.mapping,
       layouts: parseLayouts(layoutsText),
@@ -587,7 +637,7 @@ export class SettingsDialogComponent implements OnInit {
   ): Promise<void> {
     const layouts = parseLayouts(layoutsText);
     if (!name.trim() || (!pattern.trim() && layouts.length === 0)) {
-      this.profileError.set('Name und eine Regex für Level oder Layout sind Pflicht.');
+      this.profileError.set(this.i18n.t('settings.profileRequiredError'));
       return;
     }
     const parsed = parseMapping(mappingText);

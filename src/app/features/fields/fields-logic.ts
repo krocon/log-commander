@@ -1,3 +1,4 @@
+import { tr, trPlural } from '../../core/i18n/i18n';
 import {
   Column,
   ColumnSet,
@@ -10,11 +11,36 @@ import { MAX_EXTRACT_RULES } from '../../core/settings/settings.models';
 export const MAX_RULE_NAME = 40;
 
 export const VALUE_KINDS: readonly { kind: ValueKind; label: string }[] = [
-  { kind: 'text', label: 'Text' },
-  { kind: 'number', label: 'Zahl' },
-  { kind: 'percent', label: 'Prozent' },
-  { kind: 'duration', label: 'Dauer' },
-  { kind: 'size', label: 'Größe' },
+  {
+    kind: 'text',
+    get label() {
+      return tr('fields.kind.text');
+    },
+  },
+  {
+    kind: 'number',
+    get label() {
+      return tr('fields.kind.number');
+    },
+  },
+  {
+    kind: 'percent',
+    get label() {
+      return tr('fields.kind.percent');
+    },
+  },
+  {
+    kind: 'duration',
+    get label() {
+      return tr('fields.kind.duration');
+    },
+  },
+  {
+    kind: 'size',
+    get label() {
+      return tr('fields.kind.size');
+    },
+  },
 ];
 
 export function kindLabel(kind: ValueKind): string {
@@ -45,14 +71,14 @@ export function ruleIssues(
       (c) => c.id.toLowerCase() === lower || c.label.toLowerCase() === lower,
     );
     let issue: string | null = null;
-    if (i >= MAX_EXTRACT_RULES) issue = `Höchstens ${MAX_EXTRACT_RULES} Regeln je Format`;
-    else if (!name) issue = 'Name fehlt';
+    if (i >= MAX_EXTRACT_RULES) issue = tr('fields.errMaxRules', { max: MAX_EXTRACT_RULES });
+    else if (!name) issue = tr('fields.errNameMissing');
     else if (name.length > MAX_RULE_NAME)
-      issue = `Name zu lang (höchstens ${MAX_RULE_NAME} Zeichen)`;
-    else if (column) issue = `„${name}“ ist schon eine Spalte (${column.label})`;
-    else if (names.has(lower)) issue = `Name „${name}“ doppelt`;
-    else if (!rule.pattern) issue = 'Muster fehlt';
-    else if (!rule.column) issue = 'Quellspalte fehlt';
+      issue = tr('fields.errNameTooLong', { max: MAX_RULE_NAME });
+    else if (column) issue = tr('fields.errColumnExists', { name, label: column.label });
+    else if (names.has(lower)) issue = tr('fields.errNameDuplicate', { name });
+    else if (!rule.pattern) issue = tr('fields.errPatternMissing');
+    else if (!rule.column) issue = tr('fields.errSourceMissing');
     if (issue) issues.set(rule.id, issue);
     if (name) names.set(lower, rule.id);
   });
@@ -156,5 +182,5 @@ export function formatValue(value: number | null, kind: ValueKind): string {
 
 /** The status bar's hint: „1 Feld erkannt“, „4 Felder erkannt“. */
 export function hintText(count: number): string {
-  return count === 1 ? '1 Feld erkannt' : `${count} Felder erkannt`;
+  return trPlural('fields.hint', count);
 }
