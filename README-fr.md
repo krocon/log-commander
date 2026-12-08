@@ -388,6 +388,12 @@ secrets connus sont masqués. Détails, liste complète des outils et modèle de
 Les paquets pour chaque plateforme sont construits par le [workflow de publication](.github/workflows/release.yml) (non
 signés tant que les secrets de signature ne sont pas définis ; voir les commentaires dans ce fichier).
 
+**Mises à jour :** Aide → Rechercher des mises à jour… interroge GitHub pour connaître la dernière version et affiche,
+si une version plus récente existe, un lien vers sa page dans la barre d'état. Rien n'est téléchargé ni installé.
+L'application ne vérifie pas automatiquement, sauf si vous activez « Rechercher une nouvelle version au démarrage » dans
+les paramètres (désactivé par défaut, puis au maximum une fois par jour). La requête est envoyée à `api.github.com` et
+ne transmet rien d'autre que la version de l'application.
+
 ## Utilisation
 
 ```bash
@@ -456,6 +462,7 @@ composants ci-dessous.
 | `Esc` | Dans le champ de recherche : vider le champ |
 | `Cmd/Ctrl+Shift+K` | Raccourcis clavier : consulter, enregistrer, supprimer, réinitialiser (aussi Aide → Raccourcis clavier…) |
 | `?` | Aperçu des raccourcis clavier |
+| – | Vérifier sur GitHub si une version plus récente existe (pas de touche par défaut ; aussi Aide → Rechercher des mises à jour…) |
 | – | Afficher l'historique du contrôle par IA (pas de touche par défaut) |
 | – | Déconnecter l'IA (pas de touche par défaut) |
 | – | Masquer l'onglet au premier plan à l'IA, ou le réafficher (pas de touche par défaut) |

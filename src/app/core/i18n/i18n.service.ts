@@ -28,7 +28,7 @@ export class I18nService {
 
   readonly languageSetting = computed<LanguageSetting>(() => {
     const raw = this.settings.settings().language;
-    return isLanguageSetting(raw) ? raw : 'de';
+    return isLanguageSetting(raw) ? raw : 'system';
   });
 
   readonly locale = computed<SupportedLocale>(() => resolveLocale(this.languageSetting()));

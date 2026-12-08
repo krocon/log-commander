@@ -118,6 +118,8 @@ Następnie zadawaj pytania w rodzaju: „Co poszło nie tak w app.log w ciągu o
 
 Pakiety dla każdej platformy są budowane przez [workflow wydawniczy](.github/workflows/release.yml) (niepodpisane do czasu skonfigurowania sekretów podpisywania – szczegóły w komentarzach pliku).
 
+**Aktualizacje:** Pomoc → Sprawdź aktualizacje… pyta GitHub o najnowsze wydanie i, jeśli dostępna jest nowsza wersja, wyświetla link do jej strony na pasku stanu. Nic nie jest pobierane ani instalowane. Aplikacja nie sprawdza aktualizacji samodzielnie, dopóki nie włączysz w ustawieniach opcji „Sprawdzaj dostępność nowszej wersji przy starcie” (domyślnie wyłączona, potem co najwyżej raz dziennie). Zapytanie trafia do `api.github.com` i przekazuje wyłącznie wersję aplikacji.
+
 ## Użytkowanie
 
 ```bash
@@ -180,6 +182,7 @@ Każdy poniższy skrót jest akcją o stabilnym identyfikatorze i można go zmie
 | `Esc` | W polu wyszukiwania: wyczyść pole |
 | `Cmd/Ctrl+Shift+K` | Skróty klawiszowe: przeglądaj, nagrywaj, usuwaj, resetuj (także Pomoc → Skróty klawiszowe…) |
 | `?` | Zestawienie skrótów klawiszowych |
+| – | Sprawdź w GitHub, czy istnieje nowsza wersja (brak domyślnego skrótu; także Pomoc → Sprawdź aktualizacje…) |
 | – | Pokaż historię sterowania przez AI (brak domyślnego skrótu) |
 | – | Rozłącz AI (brak domyślnego skrótu) |
 | – | Ukryj aktywną kartę przed AI lub pokaż ją ponownie (brak domyślnego skrótu) |

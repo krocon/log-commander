@@ -1,6 +1,12 @@
 import { signal } from '@angular/core';
 import type { ActionGroup, ActionId } from '../actions/action-catalog';
-import { INTL_LOCALES, PluralCategory, SupportedLocale, pluralCategory } from './i18n.types';
+import {
+  INTL_LOCALES,
+  PluralCategory,
+  SupportedLocale,
+  pluralCategory,
+  resolveLocale,
+} from './i18n.types';
 import { DE_TRANSLATIONS, TranslationKey } from './translations.de';
 import { EN_TRANSLATIONS } from './translations.en';
 import { ES_TRANSLATIONS } from './translations.es';
@@ -20,7 +26,7 @@ export const TRANSLATION_CATALOGS: Readonly<
 };
 
 /** Reactive active UI locale; synced by `I18nService` from `SettingsService`. */
-export const activeLocale = signal<SupportedLocale>('de');
+export const activeLocale = signal<SupportedLocale>(resolveLocale('system'));
 
 export function setActiveLocale(locale: SupportedLocale): void {
   activeLocale.set(locale);

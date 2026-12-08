@@ -12,6 +12,7 @@ import {
   tr,
   trPlural,
 } from './i18n.service';
+import { DEFAULT_SETTINGS } from '../settings/settings.models';
 import { DE_TRANSLATIONS } from './translations.de';
 
 function placeholders(template: string): string[] {
@@ -93,10 +94,12 @@ describe('I18nService', () => {
   });
 
   it('updates reactive translations, helper functions, and <html lang> live on switch', () => {
+    expect(DEFAULT_SETTINGS.language).toBe('system');
     TestBed.configureTestingModule({});
     const i18n = TestBed.inject(I18nService);
     TestBed.flushEffects();
 
+    expect(i18n.languageSetting()).toBe('system');
     expect(i18n.locale()).toBe('de');
     expect(document.documentElement.lang).toBe('de');
     expect(i18n.t('settings.title')).toBe('Einstellungen');

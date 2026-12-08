@@ -98,7 +98,11 @@ pub struct MenuTexts {
     pub workspace_save: &'static str,
     pub close_tab: &'static str,
     pub color_scheme: &'static str,
+    pub language_menu: &'static str,
+    pub language_system: &'static str,
+    pub settings: &'static str,
     pub shortcuts: &'static str,
+    pub check_update: &'static str,
 }
 
 pub const fn menu_texts(locale: Locale) -> MenuTexts {
@@ -117,7 +121,11 @@ pub const fn menu_texts(locale: Locale) -> MenuTexts {
             workspace_save: "Arbeitsstand speichern…",
             close_tab: "Tab schließen",
             color_scheme: "Farbschema…",
+            language_menu: "Sprache",
+            language_system: "System",
+            settings: "Einstellungen…",
             shortcuts: "Tastenkürzel…",
+            check_update: "Nach Updates suchen…",
         },
         Locale::En => MenuTexts {
             file_menu: "File",
@@ -133,7 +141,11 @@ pub const fn menu_texts(locale: Locale) -> MenuTexts {
             workspace_save: "Save Workspace…",
             close_tab: "Close Tab",
             color_scheme: "Colour Scheme…",
+            language_menu: "Language",
+            language_system: "System",
+            settings: "Settings…",
             shortcuts: "Keyboard Shortcuts…",
+            check_update: "Check for Updates…",
         },
         Locale::Fr => MenuTexts {
             file_menu: "Fichier",
@@ -149,7 +161,11 @@ pub const fn menu_texts(locale: Locale) -> MenuTexts {
             workspace_save: "Enregistrer l’espace de travail…",
             close_tab: "Fermer l’onglet",
             color_scheme: "Palette de couleurs…",
+            language_menu: "Langue",
+            language_system: "Système",
+            settings: "Paramètres…",
             shortcuts: "Raccourcis clavier…",
+            check_update: "Rechercher des mises à jour…",
         },
         Locale::Es => MenuTexts {
             file_menu: "Archivo",
@@ -165,7 +181,11 @@ pub const fn menu_texts(locale: Locale) -> MenuTexts {
             workspace_save: "Guardar espacio de trabajo…",
             close_tab: "Cerrar pestaña",
             color_scheme: "Esquema de colores…",
+            language_menu: "Idioma",
+            language_system: "Sistema",
+            settings: "Configuración…",
             shortcuts: "Atajos de teclado…",
+            check_update: "Buscar actualizaciones…",
         },
         Locale::Pl => MenuTexts {
             file_menu: "Plik",
@@ -181,7 +201,11 @@ pub const fn menu_texts(locale: Locale) -> MenuTexts {
             workspace_save: "Zapisz obszar roboczy…",
             close_tab: "Zamknij kartę",
             color_scheme: "Motyw kolorystyczny…",
+            language_menu: "Język",
+            language_system: "Systemowy",
+            settings: "Ustawienia…",
             shortcuts: "Skróty klawiszowe…",
+            check_update: "Sprawdź aktualizacje…",
         },
         Locale::Ru => MenuTexts {
             file_menu: "Файл",
@@ -197,7 +221,11 @@ pub const fn menu_texts(locale: Locale) -> MenuTexts {
             workspace_save: "Сохранить рабочую область…",
             close_tab: "Закрыть вкладку",
             color_scheme: "Цветовая схема…",
+            language_menu: "Язык",
+            language_system: "Система",
+            settings: "Настройки…",
             shortcuts: "Горячие клавиши…",
+            check_update: "Проверить обновления…",
         },
     }
 }
@@ -244,7 +272,11 @@ mod tests {
                 t.workspace_save,
                 t.close_tab,
                 t.color_scheme,
+                t.language_menu,
+                t.language_system,
+                t.settings,
                 t.shortcuts,
+                t.check_update,
             ] {
                 assert!(!field.trim().is_empty(), "empty menu text for {locale:?}");
             }

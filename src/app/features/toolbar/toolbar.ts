@@ -318,17 +318,42 @@ const SEARCH_DEBOUNCE_MS = 200;
       </button>
       <button
         type="button"
-        class="scheme"
+        class="scheme icon-btn"
         [title]="
           i18n.t('toolbar.colorSchemeTitle', { name: themeLabel() }) + actions.hint('COLOR_SCHEME')
         "
+        [attr.aria-label]="i18n.t('toolbar.colorSchemeTitle', { name: themeLabel() })"
         aria-haspopup="dialog"
         (click)="theme.pickerOpen.set(true)"
       >
-        ◐
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+          <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2" />
+          <path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor" />
+        </svg>
       </button>
-      <button type="button" [title]="i18n.t('toolbar.settingsTitle')" (click)="openSettings.emit()">
-        ⚙
+      <button
+        type="button"
+        class="icon-btn"
+        [title]="i18n.t('toolbar.settingsTitle')"
+        [attr.aria-label]="i18n.t('toolbar.settingsTitle')"
+        (click)="openSettings.emit()"
+      >
+        <svg
+          viewBox="0 0 24 24"
+          width="18"
+          height="18"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.9"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <circle cx="12" cy="12" r="3.2" />
+          <path
+            d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.08a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.08a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"
+          />
+        </svg>
       </button>
     </div>
   `,
@@ -365,6 +390,17 @@ const SEARCH_DEBOUNCE_MS = 200;
     }
     .end select {
       max-width: 150px;
+    }
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 26px;
+      padding: 0;
+    }
+    .icon-btn svg {
+      display: block;
     }
     .chip {
       border: 1px solid var(--border);

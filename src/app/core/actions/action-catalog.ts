@@ -76,7 +76,13 @@ export const ACTIONS = [
     scope: 'global',
     menu: true,
   },
-  { id: 'OPEN_SETTINGS', label: 'Einstellungen', group: 'Datei', scope: 'global' },
+  {
+    id: 'OPEN_SETTINGS',
+    label: 'Einstellungen',
+    group: 'Datei',
+    scope: 'global',
+    menu: true,
+  },
   // Tabs
   { id: 'CLOSE_TAB', label: 'Tab schließen', group: 'Tabs', scope: 'global', menu: true },
   { id: 'NEXT_TAB', label: 'Nächster Tab', group: 'Tabs', scope: 'global', repeat: true },
@@ -237,6 +243,8 @@ export const ACTIONS = [
     menu: true,
   },
   { id: 'SHOW_SHORTCUTS', label: 'Tastenkürzel anzeigen', group: 'Hilfe', scope: 'view' },
+  // Update check, without a default shortcut
+  { id: 'CHECK_UPDATE', label: 'Nach Updates suchen', group: 'Hilfe', scope: 'global', menu: true },
   // KI-Steuerung (prompt 022), without default shortcuts
   { id: 'MCP_SHOW_HISTORY', label: 'KI-Verlauf zeigen', group: 'Hilfe', scope: 'global' },
   { id: 'MCP_DISCONNECT', label: 'KI trennen', group: 'Hilfe', scope: 'global' },

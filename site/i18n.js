@@ -856,6 +856,8 @@
     'Keyboard shortcuts: view, record, remove, reset (also Help → Keyboard Shortcuts…)':
       'Keyboard shortcuts: view, record, remove, reset (also Help → Keyboard Shortcuts…)',
     'Keyboard shortcuts as an overview': 'Keyboard shortcuts as an overview',
+    'Ask GitHub whether a newer version exists (no default key; also Help → Check for Updates…)':
+      'Ask GitHub whether a newer version exists (no default key; also Help → Check for Updates…)',
     'Show the AI control history (no default key)':
       'Show the AI control history (no default key)',
     'Disconnect the AI (no default key)': 'Disconnect the AI (no default key)',
@@ -1708,6 +1710,8 @@
     'Keyboard shortcuts: view, record, remove, reset (also Help → Keyboard Shortcuts…)':
       'Tastenkürzel: ansehen, aufnehmen, entfernen, zurücksetzen (auch Hilfe → Tastenkürzel…)',
     'Keyboard shortcuts as an overview': 'Tastenkürzel als Übersicht',
+    'Ask GitHub whether a newer version exists (no default key; also Help → Check for Updates…)':
+      'Bei GitHub prüfen, ob eine neuere Version vorliegt (kein Standardkürzel; auch Hilfe → Nach Updates suchen…)',
     'Show the AI control history (no default key)':
       'Verlauf der KI-Steuerung anzeigen (kein Standardkürzel)',
     'Disconnect the AI (no default key)': 'KI trennen (kein Standardkürzel)',
@@ -2568,6 +2572,8 @@
     'Keyboard shortcuts: view, record, remove, reset (also Help → Keyboard Shortcuts…)':
       'Raccourcis clavier : voir, enregistrer, supprimer, réinitialiser (aussi Aide → Raccourcis clavier…)',
     'Keyboard shortcuts as an overview': 'Aperçu des raccourcis clavier',
+    'Ask GitHub whether a newer version exists (no default key; also Help → Check for Updates…)':
+      'Vérifier sur GitHub si une version plus récente existe (pas de touche par défaut ; aussi Aide → Rechercher des mises à jour…)',
     'Show the AI control history (no default key)':
       'Afficher l’historique du contrôle IA (pas de touche par défaut)',
     'Disconnect the AI (no default key)': 'Déconnecter l’IA (pas de touche par défaut)',
@@ -3425,6 +3431,8 @@
     'Keyboard shortcuts: view, record, remove, reset (also Help → Keyboard Shortcuts…)':
       'Atajos de teclado: ver, grabar, eliminar, restablecer (también Ayuda → Atajos de teclado…)',
     'Keyboard shortcuts as an overview': 'Resumen de atajos de teclado',
+    'Ask GitHub whether a newer version exists (no default key; also Help → Check for Updates…)':
+      'Consultar en GitHub si existe una versión más reciente (sin tecla predeterminada; también Ayuda → Buscar actualizaciones…)',
     'Show the AI control history (no default key)':
       'Mostrar historial del control de IA (sin tecla predeterminada)',
     'Disconnect the AI (no default key)': 'Desconectar la IA (sin tecla predeterminada)',
@@ -4281,6 +4289,8 @@
     'Keyboard shortcuts: view, record, remove, reset (also Help → Keyboard Shortcuts…)':
       'Skróty klawiszowe: przeglądaj, nagraj, usuń, resetuj (także Pomoc → Skróty klawiszowe…)',
     'Keyboard shortcuts as an overview': 'Przegląd skrótów klawiszowych',
+    'Ask GitHub whether a newer version exists (no default key; also Help → Check for Updates…)':
+      'Sprawdź w GitHub, czy istnieje nowsza wersja (brak domyślnego skrótu; także Pomoc → Sprawdź aktualizacje…)',
     'Show the AI control history (no default key)':
       'Pokaż historię sterowania AI (brak domyślnego klawisza)',
     'Disconnect the AI (no default key)': 'Rozłącz AI (brak domyślnego klawisza)',
@@ -5139,6 +5149,8 @@
     'Keyboard shortcuts: view, record, remove, reset (also Help → Keyboard Shortcuts…)':
       'Сочетания клавиш: просмотр, запись, удаление, сброс (также Справка → Сочетания клавиш…)',
     'Keyboard shortcuts as an overview': 'Обзор сочетаний клавиш',
+    'Ask GitHub whether a newer version exists (no default key; also Help → Check for Updates…)':
+      'Проверить на GitHub наличие новой версии (без клавиши по умолчанию; также Справка → Проверить обновления…)',
     'Show the AI control history (no default key)':
       'Показать историю управления ИИ (без клавиши по умолчанию)',
     'Disconnect the AI (no default key)': 'Отключить ИИ (без клавиши по умолчанию)',

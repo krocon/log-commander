@@ -118,6 +118,8 @@ Después puedes preguntar cosas como “¿Qué falló en app.log en los últimos
 
 Los paquetes para cada plataforma se compilan mediante el [flujo de publicación](.github/workflows/release.yml) (sin firmar hasta que se configuren los secretos de firma; consulta los comentarios en ese archivo).
 
+**Actualizaciones:** Ayuda → Buscar actualizaciones… consulta GitHub para comprobar la última versión y, si hay una más reciente, muestra un enlace a su página en la barra de estado. No se descarga ni instala nada. La aplicación no consulta por su cuenta salvo que actives «Buscar una versión más reciente al iniciar» en la configuración (desactivado por defecto, como máximo una vez al día). La solicitud va a `api.github.com` y solo envía la versión de la aplicación.
+
 ## Uso
 
 ```bash
@@ -180,6 +182,7 @@ Cada atajo listado a continuación es una acción con un identificador estable y
 | `Esc` | En el campo de búsqueda: limpiarlo |
 | `Cmd/Ctrl+Shift+K` | Atajos de teclado: ver, grabar, quitar, restablecer (también Ayuda → Atajos de teclado…) |
 | `?` | Vista general de los atajos de teclado |
+| – | Consultar en GitHub si existe una versión más reciente (sin tecla predeterminada; también Ayuda → Buscar actualizaciones…) |
 | – | Mostrar el historial de control de IA (sin tecla predeterminada) |
 | – | Desconectar la IA (sin tecla predeterminada) |
 | – | Ocultar la pestaña en primer plano para la IA o volver a mostrarla (sin tecla predeterminada) |

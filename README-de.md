@@ -362,6 +362,11 @@ die Zwischenablage oder beliebige Dateien. Was die KI liest, geht an ihren Anbie
 Pakete für jede Plattform baut der [Release-Workflow](.github/workflows/release.yml) (unsigniert, solange die
 Signatur-Secrets nicht gesetzt sind; siehe Kommentare dort).
 
+**Updates:** Hilfe → Nach Updates suchen… fragt GitHub nach dem neuesten Release und zeigt bei einer neueren Version
+einen Link zur Release-Seite in der Statusleiste. Es wird nichts heruntergeladen oder installiert. Von selbst fragt die
+App nur nach, wenn in den Einstellungen „Beim Start nach einer neueren Version suchen“ aktiviert ist (standardmäßig
+aus, dann höchstens einmal täglich). Die Anfrage geht an `api.github.com` und überträgt nichts außer der App-Version.
+
 ## Bedienung
 
 ```bash
@@ -428,6 +433,7 @@ fehl, wenn sie veraltet ist. Einzelne Tasten wirken nur im Log, nicht in Textfel
 | `Esc` | Im Suchfeld: leeren |
 | `Cmd/Ctrl+Shift+K` | Tastenkürzel: ansehen, aufnehmen, entfernen, zurücksetzen (auch Hilfe → Tastenkürzel…) |
 | `?` | Tastenkürzel als Übersicht |
+| – | Bei GitHub prüfen, ob eine neuere Version vorliegt (kein Standardkürzel; auch Hilfe → Nach Updates suchen…) |
 | – | Verlauf der KI-Steuerung anzeigen (kein Standardkürzel) |
 | – | KI trennen (kein Standardkürzel) |
 | – | Vorderen Tab vor der KI verbergen oder wieder anzeigen (kein Standardkürzel) |

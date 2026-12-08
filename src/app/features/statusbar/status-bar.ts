@@ -12,6 +12,7 @@ import { progressText } from '../export/export-logic';
 import { sourceCounters, sourcePill } from '../sources/source-logic';
 import { McpBadgeComponent } from '../mcp/mcp-badge';
 import { McpService } from '../mcp/mcp.service';
+import { UpdateService } from '../update/update.service';
 
 @Component({
   selector: 'app-status-bar',
@@ -131,6 +132,28 @@ import { McpService } from '../mcp/mcp.service';
     @if (sessions.notice(); as notice) {
       <span class="notice" role="status">{{ notice }}</span>
     }
+    <!-- Update check: a newer release, opened in the browser or dismissed for this version. -->
+    @if (update.available(); as version) {
+      <span class="update" role="status">
+        <button
+          type="button"
+          class="link"
+          [title]="i18n.t('update.openReleasePageTitle')"
+          (click)="update.open()"
+        >
+          {{ i18n.t('update.availableShort', { version }) }}
+        </button>
+        <button
+          type="button"
+          class="link dismiss"
+          [title]="i18n.t('update.dismissTitle')"
+          [attr.aria-label]="i18n.t('update.dismissAria')"
+          (click)="update.dismiss()"
+        >
+          ×
+        </button>
+      </span>
+    }
     <!-- Prompt 022: AI control – connections, history, hide a tab, disconnect. -->
     @if (mcp.visible()) {
       @defer (on immediate) {
@@ -210,6 +233,9 @@ import { McpService } from '../mcp/mcp.service';
       text-decoration: underline;
       font-size: inherit;
     }
+    .dismiss {
+      text-decoration: none;
+    }
     @keyframes pulse {
       50% {
         opacity: 0.35;
@@ -222,6 +248,7 @@ export class StatusBarComponent {
   protected readonly sessions = inject(LogSessionService);
   protected readonly exports = inject(ExportService);
   protected readonly mcp = inject(McpService);
+  protected readonly update = inject(UpdateService);
   protected readonly progressText = progressText;
   protected readonly session = this.sessions.active;
 

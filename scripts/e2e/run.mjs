@@ -153,6 +153,18 @@ function writeBigFile(path, lines) {
   closeSync(fd);
 }
 
+// The E2E scenario asserts German UI labels; pre-seed the isolated store so it passes on any OS locale
+// while production defaults to `language: 'system'`.
+const e2eAppDataDir =
+  process.platform === 'darwin'
+    ? join(dir, 'Library/Application Support/io.github.krocon.logcommander')
+    : join(dir, 'io.github.krocon.logcommander');
+mkdirSync(e2eAppDataDir, { recursive: true });
+writeFileSync(
+  join(e2eAppDataDir, 'settings.json'),
+  JSON.stringify({ settings: { language: 'de' } }),
+);
+
 const app = spawn(join(root, 'src-tauri/target/debug', exe), [log, other, big], {
   env: {
     ...process.env,
@@ -162,6 +174,8 @@ const app = spawn(join(root, 'src-tauri/target/debug', exe), [log, other, big], 
     LOCALAPPDATA: dir,
     XDG_CONFIG_HOME: dir,
     XDG_DATA_HOME: dir,
+    LANG: 'de_DE.UTF-8',
+    LC_ALL: 'de_DE.UTF-8',
     LC_E2E_SCRIPT: join(root, scenarioArg() ?? 'scripts/e2e/scenario.js'),
     // The window opens behind the others without focus; `--foreground` keeps the usual start (frame
     // measurements of the spikes need a visible, unobscured window).
