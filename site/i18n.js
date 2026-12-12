@@ -255,7 +255,8 @@
     'index.page3Desc': 'MCP: what an AI can do, and what it cannot.',
     'index.page4Desc': 'All shortcuts, and the measurements.',
     'index.ctaReadSource': 'Read the source',
-    'index.ctaNote': 'Free and open source under the MIT license. The packages are not signed yet.',
+    'index.ctaNote':
+      'Free and open source under the MIT license. The macOS app is signed and notarized; the Windows installers are not signed yet.',
 
     // features.html
     'features.heroEyebrow': 'features',
@@ -762,7 +763,7 @@
       'Version 1.2.1 is on the {{a:https://github.com/krocon/log-commander/releases/latest|GitHub releases page}}: a universal .dmg for macOS, an installer or .msi for Windows, .deb or AppImage for Linux. You can also build it from source with Node.js and Rust; the steps are in the {{a:https://github.com/krocon/log-commander#development|README}}.',
     'keyboard.faq3Q': 'Are the packages signed?',
     'keyboard.faq3A':
-      'Not yet. On macOS open the app with right click, Open. On Windows choose More info, Run anyway in SmartScreen.',
+      'On macOS, yes: the app is signed with an Apple Developer ID and notarized by Apple. The Windows installers are not signed yet: in SmartScreen choose More info, Run anyway.',
     'keyboard.faq4Q': 'What happens with my logs?',
     'keyboard.faq4A':
       'They stay on your computer. The app has no account, no telemetry and does not phone home. If you turn on AI control, what the AI reads goes to the provider of your AI app, and you can hide tabs from it.',
@@ -1108,7 +1109,8 @@
     'index.page3Desc': 'MCP: Was eine KI darf und was nicht.',
     'index.page4Desc': 'Alle Kürzel und die Messwerte.',
     'index.ctaReadSource': 'Quellcode ansehen',
-    'index.ctaNote': 'Kostenlos und Open Source unter der MIT-Lizenz. Die Pakete sind noch nicht signiert.',
+    'index.ctaNote':
+      'Kostenlos und Open Source unter der MIT-Lizenz. Die macOS-App ist signiert und notarisiert; die Windows-Installer sind noch nicht signiert.',
 
     // features.html
     'features.heroEyebrow': 'Funktionen',
@@ -1617,7 +1619,7 @@
       'Version 1.2.1 liegt auf der {{a:https://github.com/krocon/log-commander/releases/latest|GitHub-Releases-Seite}}: ein universelles .dmg für macOS, Installer oder .msi für Windows, .deb oder AppImage für Linux. Du kannst es auch mit Node.js und Rust selbst bauen; die Schritte stehen in der {{a:https://github.com/krocon/log-commander#development|README}}.',
     'keyboard.faq3Q': 'Sind die Pakete signiert?',
     'keyboard.faq3A':
-      'Noch nicht. Unter macOS die App per Rechtsklick und „Öffnen“ starten. Unter Windows in SmartScreen „Weitere Informationen“ und „Trotzdem ausführen“ wählen.',
+      'Unter macOS ja: Die App ist mit einer Apple Developer ID signiert und von Apple notarisiert. Die Windows-Installer sind noch nicht signiert: in SmartScreen „Weitere Informationen“ und „Trotzdem ausführen“ wählen.',
     'keyboard.faq4Q': 'Was passiert mit meinen Logs?',
     'keyboard.faq4A':
       'Sie bleiben auf deinem Rechner. Die App hat kein Konto, keine Telemetrie und telefoniert nicht nach Hause. Wenn du die KI-Steuerung einschaltest, geht das, was die KI liest, an den Anbieter deiner KI-App – und du kannst Tabs vor ihr verbergen.',
@@ -1963,7 +1965,7 @@
     'index.page4Desc': 'Tous les raccourcis et les mesures.',
     'index.ctaReadSource': 'Lire le code source',
     'index.ctaNote':
-      'Gratuit et open source sous licence MIT. Les paquets ne sont pas encore signés.',
+      'Gratuit et open source sous licence MIT. L’app macOS est signée et notarisée ; les installeurs Windows ne sont pas encore signés.',
 
     // features.html
     'features.heroEyebrow': 'fonctionnalités',
@@ -2474,7 +2476,7 @@
       'La version 1.2.1 se trouve sur la {{a:https://github.com/krocon/log-commander/releases/latest|page des releases GitHub}} : un .dmg universel pour macOS, un installeur ou .msi pour Windows, .deb ou AppImage pour Linux. Vous pouvez aussi le compiler depuis les sources avec Node.js et Rust ; les étapes sont dans le {{a:https://github.com/krocon/log-commander#development|README}}.',
     'keyboard.faq3Q': 'Les paquets sont-ils signés ?',
     'keyboard.faq3A':
-      'Pas encore. Sur macOS, ouvrez l’app par clic droit puis Ouvrir. Sur Windows, choisissez Informations complémentaires puis Exécuter quand même dans SmartScreen.',
+      'Sur macOS, oui : l’app est signée avec un Apple Developer ID et notarisée par Apple. Les installeurs Windows ne sont pas encore signés : dans SmartScreen, choisissez Informations complémentaires puis Exécuter quand même.',
     'keyboard.faq4Q': 'Que deviennent mes logs ?',
     'keyboard.faq4A':
       'Ils restent sur votre ordinateur. L’app n’a ni compte, ni télémétrie, et ne contacte aucun serveur. Si vous activez le contrôle IA, ce que l’IA lit est envoyé au fournisseur de votre outil IA, et vous pouvez lui masquer des onglets.',
@@ -2825,7 +2827,7 @@
     'index.page4Desc': 'Todos los atajos y las mediciones.',
     'index.ctaReadSource': 'Ver el código fuente',
     'index.ctaNote':
-      'Gratis y de código abierto bajo licencia MIT. Los paquetes aún no están firmados.',
+      'Gratis y de código abierto bajo licencia MIT. La app de macOS está firmada y notarizada; los instaladores de Windows aún no están firmados.',
 
     // features.html
     'features.heroEyebrow': 'funciones',
@@ -3334,7 +3336,7 @@
       'La versión 1.2.1 está en la {{a:https://github.com/krocon/log-commander/releases/latest|página de lanzamientos de GitHub}}: .dmg universal para macOS, instalador o .msi para Windows y .deb o AppImage para Linux. También puedes compilarlo con Node.js y Rust siguiendo el {{a:https://github.com/krocon/log-commander#development|README}}.',
     'keyboard.faq3Q': '¿Están firmados los paquetes?',
     'keyboard.faq3A':
-      'Todavía no. En macOS abre la app con clic derecho y Abrir. En Windows elige Más información y Ejecutar de todas formas en SmartScreen.',
+      'En macOS, sí: la app está firmada con un Apple Developer ID y notarizada por Apple. Los instaladores de Windows aún no están firmados: en SmartScreen elige Más información y Ejecutar de todas formas.',
     'keyboard.faq4Q': '¿Qué ocurre con mis logs?',
     'keyboard.faq4A':
       'Se quedan en tu equipo. La app no tiene cuentas, ni telemetría, ni envía datos. Si activas el control de IA, lo que la IA lee se envía al proveedor de tu herramienta de IA y puedes ocultarle pestañas.',
@@ -3684,7 +3686,7 @@
     'index.page4Desc': 'Wszystkie skróty i pomiary.',
     'index.ctaReadSource': 'Przeglądaj kod źródłowy',
     'index.ctaNote':
-      'Darmowy i open source na licencji MIT. Pakiety nie są jeszcze podpisane cyfrowo.',
+      'Darmowy i open source na licencji MIT. Aplikacja dla macOS jest podpisana i notaryzowana; instalatory dla Windows nie są jeszcze podpisane.',
 
     // features.html
     'features.heroEyebrow': 'funkcje',
@@ -4193,7 +4195,7 @@
       'Wersja 1.2.1 znajduje się na {{a:https://github.com/krocon/log-commander/releases/latest|stronie wydań GitHub}}: uniwersalny .dmg dla macOS, instalator lub .msi dla Windows, .deb lub AppImage dla Linuxa. Możesz go też zbudować ze źródeł z Node.js i Rustem; instrukcje są w {{a:https://github.com/krocon/log-commander#development|README}}.',
     'keyboard.faq3Q': 'Czy pakiety są podpisane?',
     'keyboard.faq3A':
-      'Jeszcze nie. Na macOS otwórz aplikację prawym kliknięciem i wybierz Otwórz. W Windows wybierz Więcej informacji i Uruchom mimo to w SmartScreen.',
+      'Na macOS tak: aplikacja jest podpisana certyfikatem Apple Developer ID i notaryzowana przez Apple. Instalatory dla Windows nie są jeszcze podpisane: w SmartScreen wybierz Więcej informacji i Uruchom mimo to.',
     'keyboard.faq4Q': 'Co dzieje się z moimi logami?',
     'keyboard.faq4A':
       'Zostają na Twoim komputerze. Aplikacja nie ma konta, telemetrii i nigdzie nie wysyła danych. Jeśli włączysz sterowanie AI, to co AI przeczyta trafi do dostawcy Twojej aplikacji AI, a karty możesz przed nim ukryć.',
@@ -4542,7 +4544,7 @@
     'index.page4Desc': 'Все клавиши и замеры производительности.',
     'index.ctaReadSource': 'Смотреть исходники',
     'index.ctaNote':
-      'Бесплатно и с открытым кодом под лицензией MIT. Пакеты пока не подписаны.',
+      'Бесплатно и с открытым кодом под лицензией MIT. Приложение для macOS подписано и нотаризовано; установщики для Windows пока не подписаны.',
 
     // features.html
     'features.heroEyebrow': 'возможности',
@@ -5052,7 +5054,7 @@
       'Версия 1.2.1 доступна на {{a:https://github.com/krocon/log-commander/releases/latest|странице релизов GitHub}}: универсальный .dmg для macOS, установщик или .msi для Windows, .deb или AppImage для Linux. Также можно собрать из исходников с Node.js и Rust — шаги описаны в {{a:https://github.com/krocon/log-commander#development|README}}.',
     'keyboard.faq3Q': 'Пакеты подписаны?',
     'keyboard.faq3A':
-      'Пока нет. На macOS откройте приложение правым кликом → Открыть. На Windows выберите Подробнее → Выполнить в любом случае в SmartScreen.',
+      'На macOS — да: приложение подписано сертификатом Apple Developer ID и нотаризовано Apple. Установщики для Windows пока не подписаны: в SmartScreen выберите Подробнее → Выполнить в любом случае.',
     'keyboard.faq4Q': 'Что происходит с моими логами?',
     'keyboard.faq4A':
       'Они остаются на вашем компьютере. В приложении нет аккаунтов, телеметрии и фоновых обращений в сеть. Если вы включите управление ИИ, прочитанное ИИ отправляется провайдеру вашего ИИ-клиента, а чувствительные вкладки можно скрыть.',

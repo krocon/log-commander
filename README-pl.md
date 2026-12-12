@@ -116,7 +116,7 @@ Następnie zadawaj pytania w rodzaju: „Co poszło nie tak w app.log w ciągu o
 
 ## Instalacja
 
-Pakiety dla każdej platformy są budowane przez [workflow wydawniczy](.github/workflows/release.yml) (niepodpisane do czasu skonfigurowania sekretów podpisywania – szczegóły w komentarzach pliku).
+Pakiety dla każdej platformy są budowane przez [workflow wydawniczy](.github/workflows/release.yml). Aplikacja dla macOS jest podpisana certyfikatem Apple Developer ID i notaryzowana przez Apple. Instalatory dla Windows nie są jeszcze podpisane: SmartScreen → Więcej informacji → Uruchom mimo to.
 
 **Aktualizacje:** Pomoc → Sprawdź aktualizacje… pyta GitHub o najnowsze wydanie i, jeśli dostępna jest nowsza wersja, wyświetla link do jej strony na pasku stanu. Nic nie jest pobierane ani instalowane. Aplikacja nie sprawdza aktualizacji samodzielnie, dopóki nie włączysz w ustawieniach opcji „Sprawdzaj dostępność nowszej wersji przy starcie” (domyślnie wyłączona, potem co najwyżej raz dziennie). Zapytanie trafia do `api.github.com` i przekazuje wyłącznie wersję aplikacji.
 

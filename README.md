@@ -327,8 +327,9 @@ sensitive tabs (status bar → KI), known secrets are masked. Details, all tools
 
 ## Install
 
-Packages for each platform are built by the [release workflow](.github/workflows/release.yml) (unsigned until the signing
-secrets are set; see the comments there).
+Packages for each platform are built by the [release workflow](.github/workflows/release.yml). The macOS app is signed
+with an Apple Developer ID and notarized by Apple. The Windows installers are not signed yet: SmartScreen → More info →
+Run anyway.
 
 **Updates:** Help → Check for Updates… asks GitHub for the latest release and, if there is a newer one, shows a link
 to its page in the status bar. Nothing is downloaded or installed. The app does not ask on its own unless you switch

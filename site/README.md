@@ -32,7 +32,7 @@ und sollte nach dem Hochladen auf die absolute Adresse gesetzt werden.
 
 ## Hinweise
 
-- **Aussagen wie in der README:** Messwerte, Grenzen, Plattformen und „nicht signiert“ stammen von dort. Ändert sich
+- **Aussagen wie in der README:** Messwerte, Grenzen, Plattformen und der Signaturstatus stammen von dort. Ändert sich
   die README, die Seite mitziehen.
 - **Motion:** Jede Bewegung hat eine Fassung für `prefers-reduced-motion` (die Demo steht dann still und gefüllt).
 - **Die Seite als Log:** Jeder Abschnitt hat `data-lv` und `data-title`; daraus baut `site.js` den Ruler am rechten

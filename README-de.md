@@ -359,8 +359,9 @@ die Zwischenablage oder beliebige Dateien. Was die KI liest, geht an ihren Anbie
 
 ## Installation
 
-Pakete für jede Plattform baut der [Release-Workflow](.github/workflows/release.yml) (unsigniert, solange die
-Signatur-Secrets nicht gesetzt sind; siehe Kommentare dort).
+Pakete für jede Plattform baut der [Release-Workflow](.github/workflows/release.yml). Die macOS-App ist mit einer Apple
+Developer ID signiert und von Apple notarisiert. Die Windows-Installer sind noch nicht signiert: SmartScreen → Weitere
+Informationen → Trotzdem ausführen.
 
 **Updates:** Hilfe → Nach Updates suchen… fragt GitHub nach dem neuesten Release und zeigt bei einer neueren Version
 einen Link zur Release-Seite in der Statusleiste. Es wird nichts heruntergeladen oder installiert. Von selbst fragt die

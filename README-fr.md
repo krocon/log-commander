@@ -385,8 +385,9 @@ secrets connus sont masqués. Détails, liste complète des outils et modèle de
 
 ## Installation
 
-Les paquets pour chaque plateforme sont construits par le [workflow de publication](.github/workflows/release.yml) (non
-signés tant que les secrets de signature ne sont pas définis ; voir les commentaires dans ce fichier).
+Les paquets pour chaque plateforme sont construits par le [workflow de publication](.github/workflows/release.yml).
+L'application macOS est signée avec un Apple Developer ID et notarisée par Apple. Les installeurs Windows ne sont pas
+encore signés : SmartScreen → Informations complémentaires → Exécuter quand même.
 
 **Mises à jour :** Aide → Rechercher des mises à jour… interroge GitHub pour connaître la dernière version et affiche,
 si une version plus récente existe, un lien vers sa page dans la barre d'état. Rien n'est téléchargé ni installé.
